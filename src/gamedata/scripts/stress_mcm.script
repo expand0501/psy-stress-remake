@@ -62,6 +62,11 @@ local default = {
 	nightmare_psy_loss = false,
 	nightmare_scare_effect = true,
 	reading_rest = true,
+	fake_sounds_enabled = true,
+	fake_sounds_frequency = 100,
+	fake_sounds_volume = 80,
+	fake_sounds_mutants = true,
+	fake_sounds_in_camps = false,
 }
 --]]
 
@@ -189,6 +194,11 @@ function on_mcm_load()
 		{ id = "nightmare_psy_loss", type = "check", val = 1, def = false},
 		{ id = "nightmare_scare_effect", type = "check", val = 1, def = true},
 		{ id = "reading_rest", type = "check", val = 1, def = true},
+		{ id = "fake_sounds_enabled", type = "check", val = 1, def = true},
+		{ id = "fake_sounds_frequency", type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = 100},
+		{ id = "fake_sounds_volume", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = 80},
+		{ id = "fake_sounds_mutants", type = "check", val = 1, def = true},
+		{ id = "fake_sounds_in_camps", type = "check", val = 1, def = false},
 		{ type = "line"},
 		--{ id = "additional_options", type = "title", text = "Addtional options"},
 		{ id = "title_additionaloptions", type = "title", text = "ui_mcm_menu_psy_stress_title_additionaloptions"},

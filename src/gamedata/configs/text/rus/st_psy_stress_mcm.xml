@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.1.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.2.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -499,6 +499,47 @@
 	<string id="ui_mcm_psy_stress_reading_rest_desc">
 		<text>\n
 		Часы за чтением журналов и газет или игрой в карты (G.A.M.M.A. Books Pass Time) восстанавливают пси-здоровье как сон, а не считаются временем в Зоне.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_enabled">
+		<text>Ложные звуки</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_enabled_desc">
+		<text>\n
+		Под стрессом вы слышите то, чего нет: приближающиеся шаги, шорох в кустах, жуткие звуки, далёкие выстрелы, мутантов. Звуки раздаются за спиной. NPC и мутанты их не слышат.\n
+		Примерно раз в 5 минут на первой стадии стресса, раз в 2-3 минуты на второй, чаще при сильном стрессе. Не звучат в бою, в меню и диалогах, во время выброса и пси-шторма, во сне.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_frequency">
+		<text>Частота ложных звуков (X% от обычной)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_frequency_desc">
+		<text>\n
+		Как часто звучат ложные звуки. 200% = примерно вдвое чаще, 0% = никогда. Между двумя звуками всегда проходит не меньше 45 секунд.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_volume">
+		<text>Громкость ложных звуков (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_volume_desc">
+		<text>\n
+		Громкость ложных звуков. Как и настоящие звуки, они тише на расстоянии.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_mutants">
+		<text>Ложные звуки мутантов</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_mutants_desc">
+		<text>\n
+		Среди ложных звуков есть вой и рычание мутантов. Выключите, если ложные тревоги слишком раздражают.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_in_camps">
+		<text>Ложные звуки в лагерях</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_in_camps_desc">
+		<text>\n
+		Выкл.: в дружественных лагерях и на базах ложных звуков нет. Вкл.: они могут звучать везде.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">

@@ -59,6 +59,15 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **1.2.0 (2026-11-30), fake sounds, built, autotested, not yet heard by Expand**: `dist\current\Psy_Stress_Remake_by_Expand_1.2.0.zip`.
+  NPCs can't hear them: one-argument `sound_object` = game type 0, dropped before AI hearing (**verified** engine
+  `SoundRender_Emitter.cpp:81`, and in game: a stalker 3 m from three of the sounds got no danger, no enemy). Installed by Claude (Expand's OK) as
+  MO2 mod `Psy_Stress_Remake_by_Expand_1.2.0`, top of profile `Claude Test` (Expand had removed the 1.0.3 / 1.1.0 folders; backup
+  `reports\modlist-Claude-Test-before-1.2.0.txt`). Run `20261130-221345` (save `claude_test`, QUARK): `basics` 17, `fx_basics` 21,
+  `fake_files` 14 (all 163 candidate files exist: steps 14, bushes 6, spooks 37, shots 37, mutants 40, below 29), `fake_rate` 7 (per simulated
+  hour: stage 2 = 20, stage 1 = 9, calm 0, x2 = 30, off / frequency 0 = 0, menu / combat pause 0), `fake_play` 5, `nightmare_sleep` 7,
+  `reading_rest` 6; all PASS, 0 Lua errors, 0 FATAL. For Expand's ears: volume, choice of files, whether the steps sound like someone
+  coming closer, distances (6-30 m), feel over a longer stretch at low psy. Not tested: underground plays (only file existence), camp pause.
 - **1.1.0 (2026-11-30), built, autotested, not yet checked by Expand**: `dist\current\Psy_Stress_Remake_by_Expand_1.1.0.zip`, installed by
   Claude (Expand's OK) as MO2 mod `Psy_Stress_Remake_by_Expand_1.1.0`, enabled in profile `Claude Test` only (1.0.3 disabled there; modlist
   backup `reports\modlist-Claude-Test-before-1.1.0.txt`). New autotest scenarios `fx_basics`, `nightmare_sleep`, `nightmare_rules`,

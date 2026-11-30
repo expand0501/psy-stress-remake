@@ -1,10 +1,12 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.1.0 - stress effects
+-- Psy Stress Remake by Expand 1.2.0 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
 --                  G.A.M.M.A. Sleep Balance / Sleep Animation), recovers less psy health and wakes with a jolt
 --   reading rest   time skipped by reading (G.A.M.M.A. Books Pass Time) counts as rest, not as awake time
+--   fake sounds    (1.2.0) under stress the player hears things that aren't there: steps, rustling, eerie noises,
+--                  distant shots, mutants; 3D sounds behind the player, never heard by NPCs or mutants
 --
 -- Psy Stress is read through arszi_psy's public functions only (get_stress_stage, get_psy_health,
 -- change_psy_health, rest_time_skip). arszi_psy.actor_on_sleep asks get_sleep_recovery_factor() below.
@@ -25,6 +27,11 @@ local defaults = {
 	nightmare_psy_loss = false,
 	nightmare_scare_effect = true,
 	reading_rest = true,
+	fake_sounds_enabled = true,
+	fake_sounds_frequency = 100,
+	fake_sounds_volume = 80,
+	fake_sounds_mutants = true,
+	fake_sounds_in_camps = false,
 	psy_debug = false,
 }
 
@@ -44,6 +51,10 @@ local c_id_cam_scare = 5610         -- arszi_psy uses 5600-5609
 local c_id_ppe_scare = 5611
 local c_ev_id = "psy_stress_effects"
 local c_ev_wake = "wake"
+local c_ev_walk = "walk"
+local c_fake_tick_ms = 1000         -- one roll per real second
+local c_fake_gap_ms = 45000         -- at least this long between two fake sounds
+local c_fake_mean_s = { 300, 135, 90 }  -- mean seconds between fake sounds at stress level 1 / 2 / severe (frequency 100 %)
 
 local cfg = {}
 local cfg_loaded = false
@@ -266,12 +277,188 @@ end
 
 
 --------------------------------------------------------------------------------
+-- Fake sounds
+--------------------------------------------------------------------------------
+-- Files: the vanilla ambient sets of configs\environment\sound_channels.ltx (the engine's own ambient plays them) and
+-- footstep material sounds. Every candidate is checked once (FS exist): missing files are left out, never played.
+-- A sound_object made without a sound type has game type 0, and the engine never reports such a sound to AI hearing
+-- (xray-monolith SoundRender_Emitter.cpp: "if (0 == owner_data->g_type) return"): NPCs and mutants don't react.
+local function numbered(t, prefix, from, to)
+	for i = from, to do t[#t + 1] = sformat("%s%02d", prefix, i) end
+	return t
+end
+local function step_files(names)
+	local t = {}
+	for i = 1, #names do t[i] = "material\\human\\step\\" .. names[i] end
+	return t
+end
+-- weight: share of picks; dist: metres from the player; burst: number of steps (a walk); where: surface / underground / any
+local fake_kinds = {
+	{ name = "steps", weight = 3, dist = { 7, 14 }, burst = { 3, 5 }, where = "any",
+	  files = step_files({ "earth1", "earth2", "earth3", "earth4", "grass1", "grass2", "grass3", "grass4", "gravel1", "gravel2",
+	    "default1", "default2", "default3", "default4" }) },
+	{ name = "bushes", weight = 2, dist = { 6, 12 }, where = "surface",
+	  files = step_files({ "bushes1", "bushes2", "bush01gr", "bush02gr", "bush03gr", "bush04gr" }) },
+	{ name = "spooks", weight = 2, dist = { 12, 25 }, where = "surface", files = numbered({}, "ambient\\trx\\spooks_above\\spooks\\sound_", 1, 37) },
+	{ name = "shots", weight = 1, dist = { 20, 30 }, where = "surface", files = numbered({}, "ambient\\trx\\spooks_above\\shooting\\sound_", 1, 37) },
+	{ name = "mutants", weight = 2, dist = { 15, 30 }, where = "surface", mutant = true,
+	  files = numbered({}, "ambient\\trx\\spooks_above\\mutants\\sound_", 1, 40) },
+	{ name = "below", weight = 3, dist = { 8, 20 }, where = "underground",
+	  files = numbered(numbered({}, "ambient\\trx\\spooks_below\\spooks\\sound_", 1, 22), "ambient\\trx\\spooks_below\\banging\\sound_", 1, 7) },
+}
+local fake_ready = false
+local fake_next_tick = 0
+local fake_last = -c_fake_gap_ms    -- time_global of the last fake sound
+local snd_cache = {}                -- file -> sound_object (made once per file)
+local walk = nil                    -- running footsteps: { files, x, y, z, dx, dz, left, vol }
+
+local function init_fake_sounds()
+	local fs = getFS()
+	local found = {}
+	for _, kind in ipairs(fake_kinds) do
+		local ok = {}
+		for _, file in ipairs(kind.files) do
+			if fs and fs:exist("$game_sounds$", file .. ".ogg") then ok[#ok + 1] = file end
+		end
+		kind.ok = ok
+		found[#found + 1] = kind.name .. " " .. #ok .. "/" .. #kind.files
+	end
+	fake_ready = true
+	log("fake sound files found: " .. table.concat(found, ", "))
+end
+
+-- why fake sounds are paused now, or nil
+local function fake_paused()
+	local actor = db.actor
+	if not (actor and actor:alive()) then return "dead" end
+	if actor:has_info("actor_is_sleeping") or actor:has_info("sleep_active") then return "sleep" end
+	if actor_menu and actor_menu.is_hud_free and not actor_menu.is_hud_free() then return "menu" end
+	local fighting = xr_combat_ignore and xr_combat_ignore.fighting_with_actor_npcs
+	if type(fighting) == "table" and next(fighting) then return "combat" end
+	if GetEvent and (GetEvent("surge", "state") or GetEvent("psi_storm", "state")) then return "emission" end
+	if not cfg.fake_sounds_in_camps then
+		local psy = arszi_psy
+		if psy and type(psy.is_in_safe_camp) == "function" and psy.is_in_safe_camp() then return "camp" end
+	end
+	return nil
+end
+
+local function pick_kind(underground)
+	local list, total = {}, 0
+	for _, kind in ipairs(fake_kinds) do
+		local place_ok = kind.where == "any" or ((kind.where == "underground") == underground)
+		if kind.ok and #kind.ok > 0 and place_ok and (cfg.fake_sounds_mutants or not kind.mutant) then
+			list[#list + 1] = kind
+			total = total + kind.weight
+		end
+	end
+	if total <= 0 then return nil end
+	local r = random() * total
+	for i = 1, #list do
+		r = r - list[i].weight
+		if r <= 0 then return list[i] end
+	end
+	return list[#list]
+end
+
+local function play_at(file, x, y, z, volume)
+	local actor = db.actor
+	if not actor then return end
+	local snd = snd_cache[file]
+	if not snd then
+		snd = sound_object(file)  -- one argument: sound type 0, inaudible to AI
+		snd_cache[file] = snd
+	end
+	snd:play_at_pos(actor, vector():set(x, y, z), 0, sound_object.s3d)
+	snd.volume = volume
+end
+
+local function walk_event()
+	local w = walk
+	if not (w and db.actor and db.actor:alive()) then
+		walk = nil
+		return true
+	end
+	play_at(w.files[random(#w.files)], w.x, w.y, w.z, w.vol)
+	w.left = w.left - 1
+	if w.left <= 0 then
+		walk = nil
+		return true
+	end
+	w.x, w.z = w.x + w.dx, w.z + w.dz
+	ResetTimeEvent(c_ev_id, c_ev_walk, 0.45 + random() * 0.15)
+	return false
+end
+
+-- Public: plays one fake sound now (behind the player, kind picked at random). Returns the kind name or nil.
+function play_fake_sound()
+	local actor = db.actor
+	if not actor then return nil end
+	if not fake_ready then init_fake_sounds() end
+	local underground = level_weathers and level_weathers.bLevelUnderground and true or false
+	local kind = pick_kind(underground)
+	if not kind then return nil end
+
+	-- a point behind the player (within 60 degrees of straight behind)
+	local dir = device().cam_dir
+	local angle = math.atan2(-dir.x, -dir.z) + (random() - 0.5) * 2.1
+	local dist = kind.dist[1] + random() * (kind.dist[2] - kind.dist[1])
+	local pos = actor:position()
+	local sx, sz = math.sin(angle), math.cos(angle)
+	local x, y, z = pos.x + sx * dist, pos.y + 0.3, pos.z + sz * dist
+	local vol = clamp((tonumber(cfg.fake_sounds_volume) or 80) / 100, 0, 1)
+
+	if kind.burst then
+		-- footsteps: a few steps, coming closer
+		RemoveTimeEvent(c_ev_id, c_ev_walk)
+		walk = { files = kind.ok, x = x, y = y, z = z, dx = -sx * 0.7, dz = -sz * 0.7, vol = vol,
+			left = random(kind.burst[1], kind.burst[2]) }
+		CreateTimeEvent(c_ev_id, c_ev_walk, 0, walk_event)
+	else
+		play_at(kind.ok[random(#kind.ok)], x, y, z, vol)
+	end
+	dbg("fake sound: %s at %.0f m", kind.name, dist)
+	return kind.name
+end
+
+-- Public: number of usable files per kind (after the existence check)
+function get_fake_sound_files()
+	if not fake_ready then init_fake_sounds() end
+	local t = {}
+	for _, kind in ipairs(fake_kinds) do t[kind.name] = #kind.ok end
+	return t
+end
+
+-- actor_on_update: real-time gate first, then one roll per second
+function fake_sounds_update()
+	local tg = time_global()
+	if tg < fake_next_tick then return end
+	fake_next_tick = tg + c_fake_tick_ms
+	if not (cfg.fake_sounds_enabled and tg - fake_last >= c_fake_gap_ms) then return end
+	local mean = c_fake_mean_s[stress_level()]
+	if not mean then return end
+	local freq = (tonumber(cfg.fake_sounds_frequency) or 100) / 100
+	if freq <= 0 or random() * mean >= freq then return end  -- chance per second = frequency / mean seconds
+	local why = fake_paused()
+	if why then
+		dbg("fake sound skipped: %s", why)
+		return
+	end
+	if play_fake_sound() then fake_last = tg end
+end
+
+
+--------------------------------------------------------------------------------
 -- Callbacks
 --------------------------------------------------------------------------------
 local function reset_state()
 	RemoveTimeEvent(c_ev_id, c_ev_wake)
+	RemoveTimeEvent(c_ev_id, c_ev_walk)
 	roll = nil
 	wake = nil
+	walk = nil
+	fake_next_tick = 0
+	fake_last = time_global()       -- no fake sound right after a load
 end
 
 local function actor_on_first_update()
@@ -293,5 +480,6 @@ function on_game_start()
 	install_reading_wrapper()
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+	RegisterScriptCallback("actor_on_update", fake_sounds_update)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end

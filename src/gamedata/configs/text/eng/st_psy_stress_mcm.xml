@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.1.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.2.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -495,6 +495,47 @@
 	<string id="ui_mcm_psy_stress_reading_rest_desc">
 		<text>\n
 		The hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep, instead of counting as time out in the Zone.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_enabled">
+		<text>Fake sounds</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_enabled_desc">
+		<text>\n
+		Under stress you hear things that aren't there: footsteps coming closer, rustling in the bushes, eerie noises, distant shots, mutants. They come from behind you. NPCs and mutants don't hear them.\n
+		About one every 5 minutes at the first stage of stress, every 2-3 minutes at the second, more often at severe stress. Paused in combat, menus and dialogs, during emissions and psi-storms, while sleeping.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_frequency">
+		<text>Fake sound frequency (X% of normal)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_frequency_desc">
+		<text>\n
+		How often fake sounds come. 200% = about twice as often, 0% = never. There are always at least 45 seconds between two of them.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_volume">
+		<text>Fake sound volume (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_volume_desc">
+		<text>\n
+		Volume of the fake sounds. They also get quieter with distance like real sounds.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_mutants">
+		<text>Fake mutant sounds</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_mutants_desc">
+		<text>\n
+		Fake sounds include mutant howls and growls. Turn off if false mutant alarms are too annoying.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_fake_sounds_in_camps">
+		<text>Fake sounds in camps</text>
+	</string>
+	<string id="ui_mcm_psy_stress_fake_sounds_in_camps_desc">
+		<text>\n
+		Off: no fake sounds inside friendly camps and bases. On: they can come anywhere.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">
