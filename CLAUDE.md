@@ -17,7 +17,11 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
   `psy_stress_effects.get_sleep_recovery_factor(hours)` (roll fallback when the dialog wrapper didn't run); wake-up effect by
   time event after `sleep_active` / `actor_is_sleeping` are gone. Reading wraps `Wait.wait` (Books Pass Time), measures the
   game-time jump (engine moves the clock at once, **verified** `alife_time_manager_inline.h`) and calls `arszi_psy.rest_time_skip`.
-  Cam effector id 5610, ppe id 5611.
+  Cam effector id 5610, ppe id 5611. Shaking (1.4.0): HUD anim layer `psy_stress\hands_tremor.anm` (part 2, looped,
+  power per stress level 0.5 / 1.0 / 1.6 x strength), camera effector id 5612 with `psy_stress\camera_tremor.anm` below the
+  severe threshold; own 1 s tick `stress_shake_update`, engine calls only when the target power changes.
+- `src/gamedata/anims/psy_stress/{hands,camera}_tremor.anm` (1.4.0): our own tremor curves, written by `tools/make_tremor_anm.py`
+  (sums of sines that loop in 4 s; format from xray-monolith `motion.cpp` / `envelope.h`). Re-run it after changing amplitudes.
 - `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк").
 - `src/gamedata/configs/text/{eng,rus}/st_psy_stress_mcm.xml`: strings (rus = Windows-1251).
 
@@ -61,6 +65,19 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **1.4.0 shaking hands (2026-12-01), built (`dist\current\Psy_Stress_Remake_by_Expand_1.4.0.zip`), autotested, confirmed
+  working in game by Expand 2026-12-01; committed and tagged `v1.4.0`**. GitHub Release not published (ask first). Decision (Expand): our own tremor `.anm`,
+  no reuse of lizzardman's files. The camera also uses our own anm (vanilla `camera_effects` files live in the .db archives
+  and can't be checked here). Engine facts (**verified** in xray-monolith): a missing `.anm` is a FATAL (the mod checks
+  `$game_anims$` first); HUD layers are found by name, `power` scales rotation and offset, stop fades out in 0.4 s; the
+  player_hud is rebuilt with every level, the effector with the actor, so net_destroy only resets state. mod-check 0 errors,
+  ALAO nothing new. New autotest scenarios `shake_basics`, `shake_stages`, `shake_aim`, `shake_stop` (README).
+  Run `20261201-010247` (profile `Claude Test`, live link = `src\gamedata`, save `claude_test`, QUARK): `shake_basics` 16,
+  `shake_stages` 25, `shake_aim` 6, `shake_stop` 7; all PASS, 0 Lua errors, 0 FATAL. The engine loaded both generated `.anm`
+  files (no FATAL). **Verified**: hands x2 alone change `device().cam_dir` by 0.00000 in 2 s, the camera shake by 0.00378;
+  engine effector factor follows the strength slider (0.5); Weapon Inertia Expanded's noise layer still plays after ours
+  stops. Not tested: default GAMMA engine, profile `G.A.M.M.A`, real death (only the code path), level change. For Expand's eyes: how
+  the tremor looks per stage, with and without 3DSS, ADS; whether 1.6 at severe is too much.
 - **Test setup moves to a live link (2026-11-30)**: until now the workspace build ran in profile `Claude Test` as
   copies in `tools\autotest\mod\gamedata` (`arszi_psy`, `psy_stress_effects`, `psy_stress_dao_patch`,
   `psy_stress_dogma_patch`, `psy_stress_gamma_hit_patch`, `stress_mcm`, `st_psy_stress_mcm.xml` eng+rus). **Don't

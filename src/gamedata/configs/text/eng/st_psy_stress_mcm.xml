@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.3.1 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.4.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -428,7 +428,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_severe_threshold_desc">
 		<text>\n
-		Below this psy health % the stress effects are at their strongest (nightmares most likely). Should be lower than the second stage of stress.</text>
+		Below this psy health % the stress effects are at their strongest (nightmares most likely, the camera shakes). Should be lower than the second stage of stress.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_nightmares_enabled">
@@ -576,6 +576,38 @@
 	<string id="ui_mcm_psy_stress_breathing_mute_with_mask_desc">
 		<text>\n
 		With a gas mask on, the game (and gas mask sound mods) already play mask breathing: this mod's breathing stays silent then.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_hands_enabled">
+		<text>Shaking hands</text>
+	</string>
+	<string id="ui_mcm_psy_stress_hands_enabled_desc">
+		<text>\n
+		Under stress the hands tremble a little: weaker at the first stage of stress, stronger at the second stage and below the severe stress threshold. The hands and weapon move, not the camera.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_hands_strength">
+		<text>Hand shaking strength (%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_hands_strength_desc">
+		<text>\n
+		How strongly the hands shake. 100 % = intended strength, 0 % = no shaking.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_camera_shake_enabled">
+		<text>Camera shake at severe stress</text>
+	</string>
+	<string id="ui_mcm_psy_stress_camera_shake_enabled_desc">
+		<text>\n
+		Below the severe stress threshold the view trembles slightly too. This moves your aim.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_camera_shake_strength">
+		<text>Camera shake strength (%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_camera_shake_strength_desc">
+		<text>\n
+		How strongly the camera shakes. 100 % = intended strength, 0 % = no shaking.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">

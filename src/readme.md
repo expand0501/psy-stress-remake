@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.3.1**
+**Psy Stress Remake by Expand 1.4.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -34,6 +34,7 @@ MCM > Psy Stress Remake > Stress effects.
 - Works with the sleep dialog of G.A.M.M.A. Sleep Balance and Sleep Animation (wraps get_immersive_sleep_hours). With another sleep mod a nightmare halves the psy recovery instead of waking you early.
 - Fake sounds: under stress you hear things that aren't there, from behind you: footsteps coming closer, rustling in the bushes, eerie noises, distant shots, mutant howls (underground: banging and noises of the deep). About one every 5 minutes at the first stress stage, every 2-3 minutes at the second, more often at severe stress, at least 45 s apart. NPCs and mutants don't hear them. Paused in combat, menus and dialogs, during emissions and psi-storms, while sleeping, and (option) in friendly camps. Options: frequency, volume, mutant sounds, camps. Uses vanilla sound files only.
 - Stamina and breathing: under stress stamina recovers slower (first stage 10%, second stage 25%; only recovery, running costs the same), so the game's own heavy breathing also lasts longer. While catching your breath (stamina 40-70%, standing or walking) you breathe unevenly, with the game's breathing sounds; silent under a gas mask (option) and when the game's "Mask breathing sound" option is off. Options: penalty per stage, breathing on/off, volume, gas mask.
+- Shaking hands: under stress your hands tremble, a little at the first stress stage, more at the second, most at severe stress. Only the hands and weapon move, not your view. At severe stress the camera trembles slightly too, which does move your aim. Works together with weapon sway mods (Weapon Inertia Expanded). Options: hands on/off and strength, camera shake on/off and strength.
 - Reading counts as rest: the hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep instead of draining it as time out in the Zone.
 
 **Changes from the original**
@@ -72,6 +73,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.2.0: fake sounds under stress (steps, rustling, eerie noises, distant shots, mutants) from behind the player; NPCs don't hear them. New options in Stress effects.
 - 1.3.0: stamina recovers slower under stress; uneven breathing while catching your breath. New options in Stress effects.
 - 1.3.1: readme text fixes only (wrong version labels next to features). Gameplay same as 1.3.0.
+- 1.4.0: shaking hands under stress; camera shake at severe stress. New options in Stress effects.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

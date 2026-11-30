@@ -46,6 +46,7 @@ the reticle sits on the weapon, so it wanders. A moves the real aim point.
 **Open question**: B needs a HUD `.anm` file of our own. Options: (a) author one (hand tremor curve, small), (b) ask lizzardman
 to reuse his noise anm under our name, (c) play his file only when his mod is installed (fragile: same name = same entry,
 it would change his layer). I recommend (a) or (b).
+**Decided 2026-12-01 (Expand): (a)**, own files written by `tools/make_tremor_anm.py`; the camera (A) uses an own anm too.
 
 **MCM**: `hands_enabled` (on), `hands_strength` (0-200 %, 100), `camera_shake_enabled` (on), `camera_shake_strength` (0-200 %, 100),
 `severe_threshold` (10-40 %, 25).

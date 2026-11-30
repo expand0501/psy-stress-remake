@@ -6,6 +6,7 @@
 *.ogg  binary
 *.ogf  binary
 *.omf  binary
+*.anm  binary
 *.xr   binary
 *.db   binary
 *.png  binary

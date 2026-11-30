@@ -72,6 +72,10 @@ local default = {
 	breathing_enabled = true,
 	breathing_volume = 60,
 	breathing_mute_with_mask = true,
+	hands_enabled = true,
+	hands_strength = 100,
+	camera_shake_enabled = true,
+	camera_shake_strength = 100,
 }
 --]]
 
@@ -209,6 +213,10 @@ function on_mcm_load()
 		{ id = "breathing_enabled", type = "check", val = 1, def = true},
 		{ id = "breathing_volume", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = 60},
 		{ id = "breathing_mute_with_mask", type = "check", val = 1, def = true},
+		{ id = "hands_enabled", type = "check", val = 1, def = true},
+		{ id = "hands_strength", type = "track", val = 2, min = 0, max = 200, step = 10, prec = 0, def = 100},
+		{ id = "camera_shake_enabled", type = "check", val = 1, def = true},
+		{ id = "camera_shake_strength", type = "track", val = 2, min = 0, max = 200, step = 10, prec = 0, def = 100},
 		{ type = "line"},
 		--{ id = "additional_options", type = "title", text = "Addtional options"},
 		{ id = "title_additionaloptions", type = "title", text = "ui_mcm_menu_psy_stress_title_additionaloptions"},

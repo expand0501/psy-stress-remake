@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.3.1 - stress effects
+-- Psy Stress Remake by Expand 1.4.0 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
@@ -8,6 +8,8 @@
 --   fake sounds    under stress the player hears things that aren't there: steps, rustling, eerie noises,
 --                  distant shots, mutants; 3D sounds behind the player, never heard by NPCs or mutants
 --   stamina        stamina recovers slower under stress; uneven breathing at medium stamina
+--   shaking        the hands tremble under stress (own additive HUD anim); below the severe threshold the
+--                  camera trembles too (own camera effector, moves the aim)
 --
 -- Psy Stress is read through arszi_psy's public functions only (get_stress_stage, get_psy_health,
 -- change_psy_health, rest_time_skip). arszi_psy.actor_on_sleep asks get_sleep_recovery_factor() below.
@@ -38,6 +40,10 @@ local defaults = {
 	breathing_enabled = true,
 	breathing_volume = 60,
 	breathing_mute_with_mask = true,
+	hands_enabled = true,
+	hands_strength = 100,
+	camera_shake_enabled = true,
+	camera_shake_strength = 100,
 	psy_debug = false,
 }
 
@@ -579,6 +585,116 @@ end
 
 
 --------------------------------------------------------------------------------
+-- Shaking hands and camera
+--------------------------------------------------------------------------------
+-- Hands: an additive HUD anim layer under our own name (engine player_hud script layers: a layer is found by
+-- name, power scales its rotation and offset, stop fades it out in 0.4 s). Only our name is ever played or
+-- stopped, so Weapon Inertia Expanded's layers are untouched. Camera: a looped camera effector with our own id;
+-- it moves the view and so the aim. Both are made by tools\make_tremor_anm.py.
+-- Changed only when the target power changes (checked in the 1 s body tick), nothing per frame.
+-- The HUD layers live in the level's player_hud and the effector in the actor's cameras: both are gone after a
+-- load or level change, so net_destroy only resets the state below.
+local c_hands_anm = "psy_stress\\hands_tremor.anm"
+local c_cam_anm = "psy_stress\\camera_tremor.anm"
+local c_hands_part = 2              -- both hands
+local c_hands_power = { 0.5, 1.0, 1.6 }   -- per stress level 1 / 2 / severe, strength 100 %
+local c_cam_power = 1.0             -- severe only, strength 100 %
+local c_id_cam_shake = 5612
+local shake_hands = 0               -- power playing now (0 = stopped)
+local shake_cam = 0
+local anm_ok = {}                   -- file -> exists (a missing anm file is a FATAL in the engine)
+
+local function anm_exists(file)
+	local ok = anm_ok[file]
+	if ok == nil then
+		local fs = getFS()
+		ok = fs and fs:exist("$game_anims$", file) and true or false
+		anm_ok[file] = ok
+		if not ok then log("animation " .. file .. " not found: this shaking effect stays off") end
+	end
+	return ok
+end
+
+local function strength(key)
+	return clamp((tonumber(cfg[key]) or 100) / 100, 0, 2)
+end
+
+local function hands_target(level)
+	if not cfg.hands_enabled then return 0 end
+	return (c_hands_power[level] or 0) * strength("hands_strength")
+end
+
+local function cam_target(level)
+	if not (cfg.camera_shake_enabled and level >= 3) then return 0 end
+	return c_cam_power * strength("camera_shake_strength")
+end
+
+local function set_hands(power)
+	if power == shake_hands then return end
+	if power > 0 then
+		if not anm_exists(c_hands_anm) then return end
+		-- looped, no restart: a running layer only takes the new power
+		game.play_hud_anm(c_hands_anm, c_hands_part, 1, power, true, true)
+	else
+		game.stop_hud_anm(c_hands_anm, false)
+	end
+	dbg("shaking hands: power %.2f -> %.2f", shake_hands, power)
+	shake_hands = power
+end
+
+local function set_cam(power)
+	if power == shake_cam then return end
+	if power > 0 then
+		if not anm_exists(c_cam_anm) then return end
+		if shake_cam > 0 then
+			level.set_cam_effector_factor(c_id_cam_shake, power)
+		else
+			level.remove_cam_effector(c_id_cam_shake)
+			level.add_cam_effector(c_cam_anm, c_id_cam_shake, true, "", 0, true, power)
+		end
+	else
+		level.remove_cam_effector(c_id_cam_shake)
+	end
+	dbg("camera shake: power %.2f -> %.2f", shake_cam, power)
+	shake_cam = power
+end
+
+-- called from the body tick with a live actor; level 0 = calm, death scene, zombification
+local function shake_update(actor, level)
+	if actor:has_info("actor_is_sleeping") or actor:has_info("sleep_active") then level = 0 end
+	set_hands(hands_target(level))
+	set_cam(cam_target(level))
+end
+
+local function shake_stop()
+	set_hands(0)
+	set_cam(0)
+end
+
+local c_shake_tick_ms = 1000
+local shake_next_tick = 0
+
+-- actor_on_update: real-time gate first, then once per second
+function stress_shake_update()
+	local tg = time_global()
+	if tg < shake_next_tick then return end
+	shake_next_tick = tg + c_shake_tick_ms
+	local actor = db.actor
+	if not actor then return end
+	if not actor:alive() then
+		shake_stop()
+		return
+	end
+	shake_update(actor, stress_level())
+end
+
+-- Public (autotest): power of the hands layer and the camera effector now
+function get_shake_state()
+	return shake_hands, shake_cam
+end
+
+
+--------------------------------------------------------------------------------
 -- Callbacks
 --------------------------------------------------------------------------------
 local function reset_state()
@@ -594,6 +710,10 @@ local function reset_state()
 	last_x, last_z = nil, nil
 	breath_next = 0
 	breath_half = 1
+	-- the HUD layer and the camera effector died with the old level / actor
+	shake_hands = 0
+	shake_cam = 0
+	shake_next_tick = 0
 end
 
 local function actor_on_first_update()
@@ -608,6 +728,7 @@ end
 -- public: MCM apply (also used by the autotest runner after it changes values in memory)
 function on_option_change()
 	read_config()
+	shake_next_tick = 0             -- new shaking settings apply on the next update
 end
 
 function on_game_start()
@@ -617,5 +738,6 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
 	RegisterScriptCallback("actor_on_update", fake_sounds_update)
 	RegisterScriptCallback("actor_on_update", stress_body_update)
+	RegisterScriptCallback("actor_on_update", stress_shake_update)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end
