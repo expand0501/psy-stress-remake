@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.2.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.3.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -536,6 +536,46 @@
 	<string id="ui_mcm_psy_stress_fake_sounds_in_camps_desc">
 		<text>\n
 		Off: no fake sounds inside friendly camps and bases. On: they can come anywhere.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1">
+		<text>Slower stamina recovery, first stage (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1_desc">
+		<text>\n
+		At the first stage of stress, stamina recovers this much slower. 0% = no change. Only recovery is slowed: running costs the same.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2">
+		<text>Slower stamina recovery, second stage (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2_desc">
+		<text>\n
+		At the second stage of stress and below, stamina recovers this much slower. Because stamina stays low longer, the game's own heavy breathing also lasts longer.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_breathing_enabled">
+		<text>Uneven breathing</text>
+	</string>
+	<string id="ui_mcm_psy_stress_breathing_enabled_desc">
+		<text>\n
+		Under stress, you breathe unevenly while catching your breath (stamina 40-70%, standing or walking), where the game's own breathing is silent. Uses the game's breathing sounds. Off together with the game option "Mask breathing sound" (Options > Sound), which turns off all of the game's breathing.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_breathing_volume">
+		<text>Breathing volume (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_breathing_volume_desc">
+		<text>\n
+		Volume of the uneven breathing.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_breathing_mute_with_mask">
+		<text>No uneven breathing under a gas mask</text>
+	</string>
+	<string id="ui_mcm_psy_stress_breathing_mute_with_mask_desc">
+		<text>\n
+		With a gas mask on, the game (and gas mask sound mods) already play mask breathing: this mod's breathing stays silent then.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">

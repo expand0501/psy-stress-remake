@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.2.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.3.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -752,7 +752,7 @@ apply_rest = function(seconds, factor, what)
 end
 
 
---Public (1.2.0): game time that passed while the player rested awake (reading a book, psy_stress_effects.script).
+--Public (1.3.0): game time that passed while the player rested awake (reading a book, psy_stress_effects.script).
 --Psy health changes at the sleeping rate for that time instead of the awake rate. Returns the psy health change.
 function rest_time_skip(seconds)
 	if not db.actor then return 0 end
@@ -762,7 +762,7 @@ function rest_time_skip(seconds)
 end
 
 
---Public (1.2.0): current stress stage for other scripts (psy_stress_effects.script), always from the current psy health:
+--Public (1.3.0): current stress stage for other scripts (psy_stress_effects.script), always from the current psy health:
 --0 = calm (at or above the first stage slider), 1 = first stage, 2 = second stage, 8 = psy death scene, 9 = zombified.
 function get_stress_stage()
 	if psy_table.actor_zombied then return c_stage_zombie end

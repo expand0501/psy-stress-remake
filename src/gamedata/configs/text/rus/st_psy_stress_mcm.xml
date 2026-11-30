@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.2.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.3.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -540,6 +540,46 @@
 	<string id="ui_mcm_psy_stress_fake_sounds_in_camps_desc">
 		<text>\n
 		Выкл.: в дружественных лагерях и на базах ложных звуков нет. Вкл.: они могут звучать везде.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1">
+		<text>Медленнее восстановление выносливости, первая стадия (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1_desc">
+		<text>\n
+		На первой стадии стресса выносливость восстанавливается на столько медленнее. 0% = без изменений. Замедляется только восстановление: бег тратит столько же.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2">
+		<text>Медленнее восстановление выносливости, вторая стадия (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2_desc">
+		<text>\n
+		На второй стадии стресса и ниже выносливость восстанавливается на столько медленнее. Выносливость дольше остаётся низкой, поэтому и тяжёлое дыхание самой игры длится дольше.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_breathing_enabled">
+		<text>Неровное дыхание</text>
+	</string>
+	<string id="ui_mcm_psy_stress_breathing_enabled_desc">
+		<text>\n
+		Под стрессом вы дышите неровно, пока переводите дух (выносливость 40-70%, стоя или шагом), там, где дыхание самой игры молчит. Использует звуки дыхания игры. Выключается вместе с настройкой игры "Аудиоэффекты дыхания в маске" (Настройки > Звук), которая выключает всё дыхание игры.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_breathing_volume">
+		<text>Громкость дыхания (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_breathing_volume_desc">
+		<text>\n
+		Громкость неровного дыхания.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_breathing_mute_with_mask">
+		<text>Без неровного дыхания в противогазе</text>
+	</string>
+	<string id="ui_mcm_psy_stress_breathing_mute_with_mask_desc">
+		<text>\n
+		В противогазе игра (и моды звуков противогаза) уже проигрывает дыхание в маске: дыхание этого мода тогда молчит.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">

@@ -1,12 +1,13 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.2.0 - stress effects
+-- Psy Stress Remake by Expand 1.3.0 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
 --                  G.A.M.M.A. Sleep Balance / Sleep Animation), recovers less psy health and wakes with a jolt
 --   reading rest   time skipped by reading (G.A.M.M.A. Books Pass Time) counts as rest, not as awake time
---   fake sounds    (1.2.0) under stress the player hears things that aren't there: steps, rustling, eerie noises,
+--   fake sounds    (1.3.0) under stress the player hears things that aren't there: steps, rustling, eerie noises,
 --                  distant shots, mutants; 3D sounds behind the player, never heard by NPCs or mutants
+--   stamina        (1.3.0) stamina recovers slower under stress; uneven breathing at medium stamina
 --
 -- Psy Stress is read through arszi_psy's public functions only (get_stress_stage, get_psy_health,
 -- change_psy_health, rest_time_skip). arszi_psy.actor_on_sleep asks get_sleep_recovery_factor() below.
@@ -32,6 +33,11 @@ local defaults = {
 	fake_sounds_volume = 80,
 	fake_sounds_mutants = true,
 	fake_sounds_in_camps = false,
+	stamina_penalty_stage_1 = 10,
+	stamina_penalty_stage_2 = 25,
+	breathing_enabled = true,
+	breathing_volume = 60,
+	breathing_mute_with_mask = true,
 	psy_debug = false,
 }
 
@@ -449,6 +455,130 @@ end
 
 
 --------------------------------------------------------------------------------
+-- Stamina and breathing (1.3.0)
+--------------------------------------------------------------------------------
+-- Stamina: once per second, a share of what the stamina rose since the last second is taken back (change_power).
+-- Only gains are touched; a jump above c_power_jump in one second is a direct set by another mod (sleep sets 1,
+-- items), never clawed back. Mods that lower stamina (Body Health System, GAMMA sleepiness / thirst) are not fought.
+-- Longer low stamina also makes vanilla's breathing (actor_effects, below 40 % stamina) last longer.
+-- Breathing: uneven breath pairs with vanilla's own run breathing files, only where vanilla is silent
+-- (stamina 40-70 %, not running), not under a gas mask, not while Voiced Actor Refined speaks.
+local c_body_tick_ms = 1000
+local c_power_jump = 0.2            -- a rise above this in one second is not regeneration
+local c_breath_low, c_breath_high = 0.4, 0.7   -- vanilla breathes below 40 % (opt.speed.stamina)
+local c_moving_sqr = 1.5 * 1.5      -- more than 1.5 m in one second = moving (vanilla's breathing covers running)
+local breath_files = {              -- vanilla actor_effects plays "actor\run_<1-3>_<1|2>"
+	{ "actor\\run_1_1", "actor\\run_1_2" },
+	{ "actor\\run_2_1", "actor\\run_2_2" },
+}
+local body_next_tick = 0
+local last_power = nil
+local last_x, last_z = nil, nil
+local breath_next = 0               -- time_global of the next breath
+local breath_half = 1               -- 1 = inhale next, 2 = exhale next
+local breath_snd = {}
+local breath_ok = nil               -- set per file after the existence check
+local breath_why = nil              -- last reason the breathing stayed silent (logged on change only)
+
+local function breath_sound(file)
+	if breath_ok == nil then
+		breath_ok = {}
+		local fs = getFS()
+		for _, pair in ipairs(breath_files) do
+			for _, f in ipairs(pair) do breath_ok[f] = fs and fs:exist("$game_sounds$", f .. ".ogg") and true or false end
+		end
+	end
+	if not breath_ok[file] then return nil end
+	local snd = breath_snd[file]
+	if not snd then
+		snd = sound_object(file)
+		breath_snd[file] = snd
+	end
+	return snd
+end
+
+-- why stress breathing stays silent now, or nil
+local function breath_blocked(actor, power, moved)
+	if not cfg.breathing_enabled then return "off" end
+	if power < c_breath_low or power > c_breath_high then return "stamina" end
+	if moved then return "moving" end
+	if actor:has_info("actor_is_sleeping") then return "sleep" end
+	if ui_options and ui_options.get and ui_options.get("sound/environment/breathing_sound") == false then return "game option" end
+	if cfg.breathing_mute_with_mask and actor_effects and actor_effects.is_respi_on and actor_effects.is_respi_on() then return "mask" end
+	-- lowercase: the engine's script list is lowercase, so that is the instance that runs (another case could load a copy)
+	local va = agdd_voiced_actor
+	local voice = type(va) == "table" and rawget(va, "file_to_say")  -- a module global only in Voiced Actor Refined
+	if voice and voice.playing and voice:playing() then return "voice" end
+	return nil
+end
+
+local function stamina_penalty(level)
+	if level == 1 then return clamp((tonumber(cfg.stamina_penalty_stage_1) or 10) / 100, 0, 1) end
+	if level >= 2 then return clamp((tonumber(cfg.stamina_penalty_stage_2) or 25) / 100, 0, 1) end
+	return 0
+end
+
+-- Public: what one second of stamina change becomes (the runner checks the formula with fixed inputs)
+function stamina_clawback(gain, level)
+	if not gain or gain <= 0 or gain > c_power_jump then return 0 end
+	return gain * stamina_penalty(level)
+end
+
+-- actor_on_update: real-time gate first, then once per second
+function stress_body_update()
+	local tg = time_global()
+	if tg < body_next_tick then return end
+	body_next_tick = tg + c_body_tick_ms
+	local actor = db.actor
+	if not (actor and actor:alive()) then
+		last_power = nil
+		return
+	end
+	local power = actor.power
+	local pos = actor:position()
+	local moved = last_x and ((pos.x - last_x) ^ 2 + (pos.z - last_z) ^ 2 > c_moving_sqr) or false
+	last_x, last_z = pos.x, pos.z
+	local level = stress_level()
+
+	-- stamina
+	if level > 0 and last_power and not actor:has_info("actor_is_sleeping") then
+		local back = stamina_clawback(power - last_power, level)
+		if back > 0 then
+			actor:change_power(-back)
+			power = power - back
+		end
+	end
+	last_power = power
+
+	-- breathing
+	if level == 0 or tg < breath_next then return end
+	local why = breath_blocked(actor, power, moved)
+	if why ~= breath_why then
+		breath_why = why
+		if why then dbg("stress breathing silent: %s", why) end
+	end
+	if why then
+		breath_half = 1
+		return
+	end
+	local pair = breath_files[level >= 2 and 2 or 1]
+	local snd = breath_sound(pair[breath_half])
+	if not snd then return end
+	snd:play(actor, 0, sound_object.s2d)
+	snd.volume = clamp((tonumber(cfg.breathing_volume) or 60) / 100, 0, 1)
+	local len = snd:length() or 1500
+	if breath_half == 1 then
+		breath_half = 2
+		breath_next = tg + len * 1.1
+	else
+		breath_half = 1
+		breath_next = tg + len + random(3000, 8000)   -- uneven pause before the next breath
+	end
+	dbg("stress breathing (stress level %d, stamina %.2f)", level, power)
+end
+
+
+--------------------------------------------------------------------------------
 -- Callbacks
 --------------------------------------------------------------------------------
 local function reset_state()
@@ -459,6 +589,11 @@ local function reset_state()
 	walk = nil
 	fake_next_tick = 0
 	fake_last = time_global()       -- no fake sound right after a load
+	body_next_tick = 0
+	last_power = nil
+	last_x, last_z = nil, nil
+	breath_next = 0
+	breath_half = 1
 end
 
 local function actor_on_first_update()
@@ -481,5 +616,6 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
 	RegisterScriptCallback("actor_on_update", fake_sounds_update)
+	RegisterScriptCallback("actor_on_update", stress_body_update)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end

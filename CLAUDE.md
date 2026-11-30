@@ -59,6 +59,30 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **Test setup moves to a live link (2026-11-30)**: until now the workspace build ran in profile `Claude Test` as
+  copies in `tools\autotest\mod\gamedata` (`arszi_psy`, `psy_stress_effects`, `psy_stress_dao_patch`,
+  `psy_stress_dogma_patch`, `psy_stress_gamma_hit_patch`, `stress_mcm`, `st_psy_stress_mcm.xml` eng+rus). **Don't
+  copy files there any more** (skill `gamma-autotest`). Steps: Expand runs `tools\link-mod.ps1 -Mod psy-stress-remake
+  -Apply` and enables `Psy Stress Remake (Claude live)` in `Claude Test`; then (with Expand's OK) the 8 copies are
+  removed from `tools\autotest\mod\gamedata`, and `link-mod.ps1 -Mod psy-stress-remake` must show no `Claude Autotest`
+  entry. Until then those copies are what the tests load: keep them equal to `src`.
+  **Done 2026-11-30**: `Psy Stress Remake (Claude live)` exists and is enabled in `Claude Test` (its gamedata = this
+  `src\gamedata`, checked with a diff); the copies in `tools\autotest\mod\gamedata` are gone. The 1.3.0 runs below
+  still used the copies (equal to `src` then). From now on tests load the live link only; Claude never installs into
+  `F:\GAMMA`.
+- **1.3.0 (2026-11-30), breathing + stamina, built, autotested, not yet checked by Expand**:
+  `dist\current\Psy_Stress_Remake_by_Expand_1.3.0.zip`, not installed; tested as copies in `Claude Autotest` (top of
+  profile `Claude Test`, 1.0.2 disabled), save `claude_test`, QUARK. Runs `20261130-223731` (7 scenarios),
+  `20261130-224447`, `20261130-230619` (re-runs after runner fixes). Final: `basics` 17, `fx_basics` 21, `body_basics` 18,
+  `fake_rate` 7, `nightmare_sleep` 7, `stamina_regen` 3, `breathing` 4; all PASS, 0 Lua errors, 0 FATAL.
+  Measured: stage 2 stamina regen = 0.812 x calm (25 % penalty expected 0.75; within 0.62-0.88). Something outside the mod
+  drains 0.035 stamina in 2.5 s at full stamina while calm too; the mod took back 0.000 of a direct 0.65 jump (**verified**,
+  runner wrapper on `stamina_clawback`). The 3 earlier FAILs were runner bugs (**verified**): the `"stress breathing"` pattern
+  also matched the "silent: ..." lines; the profile has the game option breathing sound **off** and the test character wears
+  a mask, so breathing was correctly silent (runner now stubs the option on and sets `breathing_mute_with_mask` off in
+  memory); `direct_set_kept` lacked the calm control. For Expand's ears: breathing volume, how the inhale/exhale pairs and
+  the pauses sound, whether stage 1 vs stage 2 files differ enough; the feel of slower stamina regen. Not tested: the
+  Voiced Actor "voice" block, the "moving" block, base profile `G.A.M.M.A`.
 - **1.2.0 (2026-11-30), fake sounds, built, autotested, not yet heard by Expand**: `dist\current\Psy_Stress_Remake_by_Expand_1.2.0.zip`.
   NPCs can't hear them: one-argument `sound_object` = game type 0, dropped before AI hearing (**verified** engine
   `SoundRender_Emitter.cpp:81`, and in game: a stalker 3 m from three of the sounds got no danger, no enemy). Installed by Claude (Expand's OK) as
