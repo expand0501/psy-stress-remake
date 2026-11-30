@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.0.2 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.0.4 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -139,6 +139,9 @@ local level_static_anomaly_zones = {}
 --OPTIMIZATION (Psy Stress Remake)--------------------------------------------
 local c_update_gate_ms = 33            --real-time gate before the in-game-second check (no game time object created every frame)
 local c_env_refresh_ms = 500           --slow environment checks (anomaly zones, camps, campfires, hunger/thirst/sleep, night) twice per real second
+local c_time_skip_sec = 600            --a jump of more in-game seconds between two ticks is a time skip (fast travel, waiting, another sleep mod):
+                                       --it may restore psy health, but drains at most this many seconds' worth
+local c_sleep_max_hours = 24
 local update_gate_next = 0
 local env_refresh_next = 0
 local env_cache = { in_safe_base = false, campfire_lit = false }
@@ -716,9 +719,18 @@ function actor_on_sleep(hours)
 	--Regenerate Psy Health while sleeping
 	--Temprorary boosts and stresses are not considered
 	
-	local psy_health_regen_while_slept = get_psy_health_regeneration() * 60 * 60 * hours
-	
-	printdbg("Psy health restored from sleeeping: %.0f", psy_health_regen_while_slept)
+	--Always the sleeping rate: some sleep mods send actor_on_sleep after taking away "actor_is_sleeping",
+	--then the awake rate (stress drain, wound stress) was applied for every hour slept and killed the player
+	hours = clamp(tonumber(hours) or 0, 0, c_sleep_max_hours)
+	local rate = get_psy_health_regeneration(true)
+	if rate < 0 then
+		--another mod's wrapper of get_psy_health_regeneration may drop the argument: sleep never drains
+		printf("%s", string.format("[Psy Stress Remake] sleep: regeneration rate %f below 0, no psy change", rate))  --printf only fills %s
+		rate = 0
+	end
+	local psy_health_regen_while_slept = rate * 60 * 60 * hours
+
+	printdbg("[Psy Stress Remake] psy health restored from sleeping %.1f h: %.3f", hours, psy_health_regen_while_slept)
 
 	set_psy_health(get_psy_health() + psy_health_regen_while_slept)
 	arszi_previous_time = nil
@@ -1047,16 +1059,24 @@ function manage_psy_health(time_delta)
 	elseif psy_health <= 0 then
 		return
 	else
-		psy_health = psy_health + get_psy_health_regeneration() * local_delta
+		local rate = get_psy_health_regeneration()
+		if rate < 0 and local_delta > c_time_skip_sec then
+			--time skip while awake (fast travel, waiting, a sleep mod that skips time before or without actor_on_sleep):
+			--hours of drain at once would kill the player at full psy health
+			printf("%s", string.format("[Psy Stress Remake] time skip of %.0f s: drain limited to %d s", local_delta, c_time_skip_sec))  --printf only fills %s
+			local_delta = c_time_skip_sec
+		end
+		psy_health = psy_health + rate * local_delta
 	end
-	
+
 	set_psy_health(psy_health)
 end
 
 
-function get_psy_health_regeneration()
+function get_psy_health_regeneration(asleep)
 	--Wanted to change it to get_psy_health_change(), but it interferes with ability of other mods to monkey patch the script
-	local awake = not db.actor:has_info("actor_is_sleeping")
+	--asleep (optional): true = sleeping rate even when the "actor_is_sleeping" info is already gone (actor_on_sleep)
+	local awake = (not asleep) and (not db.actor:has_info("actor_is_sleeping"))
 	local bonus_psy_heal_booster = get_telepatic_protection_booster() / c_psy_health_regen_booster_divider * psy_regen_ratio
 	local bonus_psy_heal_artefacts = get_telepatic_protection_artefacts() / c_psy_health_regen_artefacts_divider * psy_regen_ratio
 	local bonus_psy_heal_campfire = get_nearby_lit_campfire_bonus(safe_distance_to_campfire)

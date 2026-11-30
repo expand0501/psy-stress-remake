@@ -53,6 +53,21 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **1.0.3 (2026-11-30), player report**: full psy, sleep 1 h or fast travel -> zombie / death, even on Uneasy / Steady. Player log:
+  `[SLEEP_PATCH] Generic Map Zone Detected ...` then `Psy health restored from sleeeping: -10` (**verified**). A negative sleep value is only
+  possible with the awake rate, so that player's sleep mod (source unknown, not in `F:\GAMMA\mods` or `D:\Gamma Files`; it also prints
+  `Sleepie time for` / `Adjusted hours`) sends `actor_on_sleep` after `actor_is_sleeping` is gone (**inference** from the code; base GAMMA's
+  `ui_sleep_dialog.dream_callback` sends it while the info is set, **verified**). Fast travel (`level.change_game_time`) while awake applied
+  hours of drain in one tick (**verified** in code). Fix: `actor_on_sleep` uses `get_psy_health_regeneration(true)` (new optional arg; rate
+  below 0 -> 0, hours clamped 0-24); `manage_psy_health` caps a negative change over a jump > 600 game s to 600 s (positive kept).
+  Tests: autotest scenarios `sleep_noinfo`, `time_skip` (loaded build; FAIL expected on 1.0.2) and `sandbox_fix` (workspace copy loaded in its
+  own env). Run 2026-11-30, profile `Claude Test`, save `claude_test`, installed 1.0.3 (= build): run `20261130-193019` `basics` PASS 17/17;
+  run `20261130-193219` (test drain 2000 in memory: the test character's artefact psy regen outweighs drain 200) `sleep_noinfo` PASS 3/3,
+  `sandbox_fix` PASS 12/12, `time_skip` PASS 3/3 (real 5 h `change_game_time`: psy 1.000 -> 0.673, uncapped would be -9.5). No Lua errors,
+  no FATAL. Not run on 1.0.2 (the FAIL there is expected from the code, not shown in game). Not tested: the player's own sleep mod (unknown),
+  Fair Fast Travel itself (only `level.change_game_time`, which it calls).
+- 1.0.4: the game's `printf` only fills `%s` (**verified**: the 1.0.3 lines came out with raw `%.0f`); both new lines use `string.format`.
+  Also seen: my `sed -i` edit turned `arszi_psy.script` to LF; restored to CRLF; 1.0.4 zip rebuilt (CRLF) before delivery.
 - Discord descriptions (eng/rus, rules: skill `gamma-discord-description`): `docs/discord_en.md`, `docs/discord_ru.md` (1.0.0).
 - In-game tests 2026-11-24 (`tools\autotest`, `-Suite psy`, profile `Claude Test`, installed 0.8.9 = 1.0.0 code, only version
   texts differ). Two bugs, both **verified** in game, fixed in 1.0.1 (**verified** in game 2026-11-24; `arszi_psy.script`, `manage_zombification`):
