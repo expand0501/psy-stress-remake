@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.0.4 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.1.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -142,6 +142,7 @@ local c_env_refresh_ms = 500           --slow environment checks (anomaly zones,
 local c_time_skip_sec = 600            --a jump of more in-game seconds between two ticks is a time skip (fast travel, waiting, another sleep mod):
                                        --it may restore psy health, but drains at most this many seconds' worth
 local c_sleep_max_hours = 24
+local apply_rest                       --defined next to actor_on_sleep
 local update_gate_next = 0
 local env_refresh_next = 0
 local env_cache = { in_safe_base = false, campfire_lit = false }
@@ -722,18 +723,54 @@ function actor_on_sleep(hours)
 	--Always the sleeping rate: some sleep mods send actor_on_sleep after taking away "actor_is_sleeping",
 	--then the awake rate (stress drain, wound stress) was applied for every hour slept and killed the player
 	hours = clamp(tonumber(hours) or 0, 0, c_sleep_max_hours)
+
+	--1.1.0: a nightmare (psy_stress_effects.script) lowers the recovery of this sleep
+	local factor = 1
+	local fx = psy_stress_effects
+	if fx and type(fx.get_sleep_recovery_factor) == "function" then
+		factor = clamp(tonumber(fx.get_sleep_recovery_factor(hours)) or 1, 0, 1)
+	end
+
+	local psy_health_regen_while_slept = apply_rest(hours * 3600, factor, "sleep")
+
+	printdbg("[Psy Stress Remake] psy health restored from sleeping %.1f h (x%.2f): %.3f", hours, factor, psy_health_regen_while_slept)
+end
+
+
+--psy health change for game time that passed while resting (sleep, reading); the time jump is not counted as awake time
+apply_rest = function(seconds, factor, what)
 	local rate = get_psy_health_regeneration(true)
 	if rate < 0 then
-		--another mod's wrapper of get_psy_health_regeneration may drop the argument: sleep never drains
-		printf("%s", string.format("[Psy Stress Remake] sleep: regeneration rate %f below 0, no psy change", rate))  --printf only fills %s
+		--another mod's wrapper of get_psy_health_regeneration may drop the argument: rest never drains
+		printf("%s", string.format("[Psy Stress Remake] %s: regeneration rate %f below 0, no psy change", what, rate))  --printf only fills %s
 		rate = 0
 	end
-	local psy_health_regen_while_slept = rate * 60 * 60 * hours
-
-	printdbg("[Psy Stress Remake] psy health restored from sleeping %.1f h: %.3f", hours, psy_health_regen_while_slept)
-
-	set_psy_health(get_psy_health() + psy_health_regen_while_slept)
+	local gain = rate * seconds * factor
+	set_psy_health(get_psy_health() + gain)
 	arszi_previous_time = nil
+	return gain
+end
+
+
+--Public (1.1.0): game time that passed while the player rested awake (reading a book, psy_stress_effects.script).
+--Psy health changes at the sleeping rate for that time instead of the awake rate. Returns the psy health change.
+function rest_time_skip(seconds)
+	if not db.actor then return 0 end
+	seconds = clamp(tonumber(seconds) or 0, 0, c_sleep_max_hours * 3600)
+	if seconds <= 0 or psy_table.actor_zombied or psy_table.psy_death_scene or get_psy_health() <= 0 then return 0 end
+	return apply_rest(seconds, 1, "rest")
+end
+
+
+--Public (1.1.0): current stress stage for other scripts (psy_stress_effects.script), always from the current psy health:
+--0 = calm (at or above the first stage slider), 1 = first stage, 2 = second stage, 8 = psy death scene, 9 = zombified.
+function get_stress_stage()
+	if psy_table.actor_zombied then return c_stage_zombie end
+	if psy_table.psy_death_scene then return c_stage_dead end
+	local psy_health = get_psy_health()
+	if psy_health >= c_psy_stage_1 then return c_stage_0 end
+	if psy_health >= c_psy_stage_2 then return c_stage_1 end
+	return c_stage_2
 end
 
 

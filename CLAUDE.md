@@ -12,6 +12,12 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
 - `src/gamedata/scripts/psy_stress_gamma_hit_patch.script`: forwards real damage from GAMMA's Actor Damage
   Balancer to Psy Stress; makes psy hits skip the balancer's own psy subtraction.
 - `src/gamedata/scripts/psy_stress_dogma_patch.script`: turns off D.O.G.M.A. Campfire Healing's psy heal.
+- `src/gamedata/scripts/psy_stress_effects.script` (1.1.0): stress effects of `docs/design-stress-effects.md`. Nightmares wrap
+  `ui_sleep_dialog.get_immersive_sleep_hours` (roll + cut + message); `arszi_psy.actor_on_sleep` asks
+  `psy_stress_effects.get_sleep_recovery_factor(hours)` (roll fallback when the dialog wrapper didn't run); wake-up effect by
+  time event after `sleep_active` / `actor_is_sleeping` are gone. Reading wraps `Wait.wait` (Books Pass Time), measures the
+  game-time jump (engine moves the clock at once, **verified** `alife_time_manager_inline.h`) and calls `arszi_psy.rest_time_skip`.
+  Cam effector id 5610, ppe id 5611.
 - `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк").
 - `src/gamedata/configs/text/{eng,rus}/st_psy_stress_mcm.xml`: strings (rus = Windows-1251).
 
@@ -53,6 +59,18 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **1.1.0 (2026-11-30), built, autotested, not yet checked by Expand**: `dist\current\Psy_Stress_Remake_by_Expand_1.1.0.zip`, installed by
+  Claude (Expand's OK) as MO2 mod `Psy_Stress_Remake_by_Expand_1.1.0`, enabled in profile `Claude Test` only (1.0.3 disabled there; modlist
+  backup `reports\modlist-Claude-Test-before-1.1.0.txt`). New autotest scenarios `fx_basics`, `nightmare_sleep`, `nightmare_rules`,
+  `reading_rest` (direct calls, no real sleep dialog, no save written). Run `20261130-215609` (save `claude_test`, QUARK engine): `basics`
+  17/17, `fx_basics` 21/21, `nightmare_sleep` 7/7 (8 h -> 5 h, wake-up flash 5611 seen), `nightmare_rules` 11/11 (forced 6 h -> 4 h with
+  the option, psy loss 0.300 -> 0.255), `reading_rest` 6/6 (log `reading: 120 min counted as rest, psy +2.981` = sleep rate x 7200 s),
+  `time_skip` 3/3; 0 Lua errors, 0 FATAL. MCM file afterwards: only the 9 new defaults added (MCM writes them on start). Weak spot: the test
+  character's artefact regen fills psy to 1.0, so `recovery_x075` / `reading_restores` compare capped values; the x0.75 factor is proven by
+  the log line only. Not covered automatically: the real sleep dialog / Sleep Animation flow (wake-up timing after the
+  get-up animation, message overwrite), how the jolt/flash/heartbeat look and sound, base GAMMA profile `G.A.M.M.A` (Sleep Balance
+  wins there, Sleep Animation off). Runner fix in the same step: its printf capture now reads `printf("%s", text)` lines (1.0.4 log
+  format), so `time_skip`'s `skip_logged` check works again on 1.0.4+.
 - **1.0.3 (2026-11-30), player report**: full psy, sleep 1 h or fast travel -> zombie / death, even on Uneasy / Steady. Player log:
   `[SLEEP_PATCH] Generic Map Zone Detected ...` then `Psy health restored from sleeeping: -10` (**verified**). A negative sleep value is only
   possible with the awake rate, so that player's sleep mod (source unknown, not in `F:\GAMMA\mods` or `D:\Gamma Files`; it also prints

@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.0.4 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.1.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -423,6 +423,91 @@
 		Между этими дистанциями урон снижается линейно до 10% урона на максимальной дистанции.</text>
 	</string>
 	
+	<string id="ui_mcm_menu_psy_stress_title_stresseffects">
+		<text>Эффекты стресса</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_severe_threshold">
+		<text>Сильный стресс (X% пси-здоровья)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_severe_threshold_desc">
+		<text>\n
+		Ниже этого % пси-здоровья эффекты стресса сильнее всего (кошмары наиболее вероятны). Должен быть ниже второй стадии стресса.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmares_enabled">
+		<text>Кошмары</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmares_enabled_desc">
+		<text>\n
+		Сон в состоянии стресса может закончиться кошмаром: вы просыпаетесь раньше, восстанавливаете меньше пси-здоровья и вздрагиваете при пробуждении.\n
+		Шанс за сон: 20% на первой стадии стресса, 50% на второй, 80% при сильном стрессе. Без стресса кошмаров нет.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_chance">
+		<text>Шанс кошмара (X% от обычного)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_chance_desc">
+		<text>\n
+		Меняет шанс кошмара на всех стадиях стресса. 100% = обычный, 200% = вдвое чаще (не больше чем каждый сон), 0% = никогда.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_wake_early">
+		<text>Кошмары будят раньше</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_wake_early_desc">
+		<text>\n
+		Кошмар прерывает сон после 40-90% выбранных часов, и вы отдыхаете меньше. Сон короче 3 часов и сон, уже прерванный G.A.M.M.A., не сокращается.\n
+		Нужно окно сна из G.A.M.M.A. Sleep Balance или Sleep Animation; с другим модом сна кошмар вместо этого вдвое уменьшает восстановление пси-здоровья.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_forced_sleep">
+		<text>Кошмары прерывают и вынужденный сон</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_forced_sleep_desc">
+		<text>\n
+		Вынужденный сон - это потеря сознания, например от изнеможения. Выкл.: кошмар его не сокращает (но вы всё равно восстанавливаете меньше пси-здоровья и вздрагиваете при пробуждении).</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_recovery">
+		<text>Восстановление пси после кошмара (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_recovery_desc">
+		<text>\n
+		Какую часть обычного восстановления пси-здоровья даёт сон, закончившийся кошмаром (вдобавок к более короткому сну). 100% = учитывается только более короткий сон.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_psy_loss">
+		<text>Кошмары ранят</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_psy_loss_desc">
+		<text>\n
+		Сложнее: сон, закончившийся кошмаром, не восстанавливает пси-здоровье, а при пробуждении вы теряете 5% пси-здоровья.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_scare_effect">
+		<text>Эффект пробуждения от кошмара</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_scare_effect_desc">
+		<text>\n
+		После кошмара, когда управление вернётся: короткий рывок камеры, вспышка, стук сердца и резкий вдох. Выкл.: только сообщение.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_reading_rest">
+		<text>Чтение - это отдых</text>
+	</string>
+	<string id="ui_mcm_psy_stress_reading_rest_desc">
+		<text>\n
+		Часы за чтением журналов и газет или игрой в карты (G.A.M.M.A. Books Pass Time) восстанавливают пси-здоровье как сон, а не считаются временем в Зоне.</text>
+	</string>
+
+	<string id="st_psy_stress_nightmare_woke">
+		<text>Вы просыпаетесь от кошмара через %s ч.</text>
+	</string>
+	<string id="st_psy_stress_nightmare_sweat">
+		<text>Вы просыпаетесь от кошмара в холодном поту.</text>
+	</string>
+
 	<!-- 
 	<string id="ui_mcm_psy_stress_XXX">
 		<text>Xxx</text>

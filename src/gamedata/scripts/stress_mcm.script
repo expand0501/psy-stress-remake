@@ -52,6 +52,16 @@ local default = {
 	controller_damage_multiplier = 50,
 	controller_damage_max_distance = 50,
 	psy_anomaly_damage = 35,
+
+	severe_threshold = 25,
+	nightmares_enabled = true,
+	nightmare_chance = 100,
+	nightmare_wake_early = true,
+	nightmare_forced_sleep = false,
+	nightmare_recovery = 75,
+	nightmare_psy_loss = false,
+	nightmare_scare_effect = true,
+	reading_rest = true,
 }
 --]]
 
@@ -168,6 +178,17 @@ function on_mcm_load()
 
 		{ id = "max_phantoms", type = "track", val = 2, min = 0, max = 9, step = 1, prec = 0, def = 3},
 		{ id = "stage_phantoms", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = 30},
+		{ type = "line"},
+		{ id = "title_stresseffects", type = "title", text = "ui_mcm_menu_psy_stress_title_stresseffects"},
+		{ id = "severe_threshold", type = "track", val = 2, min = 10, max = 40, step = 1, prec = 0, def = 25},
+		{ id = "nightmares_enabled", type = "check", val = 1, def = true},
+		{ id = "nightmare_chance", type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = 100},
+		{ id = "nightmare_wake_early", type = "check", val = 1, def = true},
+		{ id = "nightmare_forced_sleep", type = "check", val = 1, def = false},
+		{ id = "nightmare_recovery", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = 75},
+		{ id = "nightmare_psy_loss", type = "check", val = 1, def = false},
+		{ id = "nightmare_scare_effect", type = "check", val = 1, def = true},
+		{ id = "reading_rest", type = "check", val = 1, def = true},
 		{ type = "line"},
 		--{ id = "additional_options", type = "title", text = "Addtional options"},
 		{ id = "title_additionaloptions", type = "title", text = "ui_mcm_menu_psy_stress_title_additionaloptions"},

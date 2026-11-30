@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.0.4 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.1.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -418,7 +418,92 @@
 		If the distance is 0.1 from the max. distance, the Controller psy attack deals full damage.\n
 		After 0.1 from the max. distance, the damage is linearly reduced down to 10% at max. distance.</text>
 	</string>
-	
+
+	<string id="ui_mcm_menu_psy_stress_title_stresseffects">
+		<text>Stress effects</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_severe_threshold">
+		<text>Severe stress (X% of psy health)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_severe_threshold_desc">
+		<text>\n
+		Below this psy health % the stress effects are at their strongest (nightmares most likely). Should be lower than the second stage of stress.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmares_enabled">
+		<text>Nightmares</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmares_enabled_desc">
+		<text>\n
+		Sleeping while stressed can end in a nightmare: you wake up earlier, recover less psy health and wake with a start.\n
+		Chance per sleep: 20% at the first stage of stress, 50% at the second, 80% at severe stress. No nightmares when calm.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_chance">
+		<text>Nightmare chance (X% of normal)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_chance_desc">
+		<text>\n
+		Scales the nightmare chance of every stress stage. 100% = normal, 200% = twice as often (at most every sleep), 0% = never.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_wake_early">
+		<text>Nightmares wake you early</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_wake_early_desc">
+		<text>\n
+		A nightmare ends the sleep after 40-90% of the chosen hours, so you rest less. Sleeps shorter than 3 hours, and sleeps G.A.M.M.A. already ended early, are not cut.\n
+		Needs the sleep dialog of G.A.M.M.A. Sleep Balance or Sleep Animation; with another sleep mod a nightmare halves the psy recovery instead.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_forced_sleep">
+		<text>Nightmares also cut forced sleep</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_forced_sleep_desc">
+		<text>\n
+		Forced sleep is passing out, for example from exhaustion. Off: a nightmare there doesn't shorten it (you still recover less psy health and wake with a start).</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_recovery">
+		<text>Psy recovery after a nightmare (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_recovery_desc">
+		<text>\n
+		How much of the normal sleep psy recovery you get from a sleep that ended in a nightmare (on top of the shorter sleep). 100% = only the shorter sleep counts.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_psy_loss">
+		<text>Nightmares hurt</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_psy_loss_desc">
+		<text>\n
+		Harder: a sleep that ends in a nightmare restores no psy health, and you lose 5% psy health on waking.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_nightmare_scare_effect">
+		<text>Nightmare wake-up effect</text>
+	</string>
+	<string id="ui_mcm_psy_stress_nightmare_scare_effect_desc">
+		<text>\n
+		After a nightmare: a short camera jolt, a flash, a heartbeat and a gasp when you get control back. Off: only the message.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_reading_rest">
+		<text>Reading counts as rest</text>
+	</string>
+	<string id="ui_mcm_psy_stress_reading_rest_desc">
+		<text>\n
+		The hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep, instead of counting as time out in the Zone.</text>
+	</string>
+
+	<string id="st_psy_stress_nightmare_woke">
+		<text>You wake up from a nightmare after %s hours.</text>
+	</string>
+	<string id="st_psy_stress_nightmare_sweat">
+		<text>You wake up from a nightmare in a cold sweat.</text>
+	</string>
+
 	<!-- 
 	<string id="ui_mcm_psy_stress_XXX">
 		<text>Xxx</text>

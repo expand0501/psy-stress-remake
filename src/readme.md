@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.0.4**
+**Psy Stress Remake by Expand 1.1.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -27,6 +27,12 @@ Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zon
 Two drop-down lists at the top of MCM > Psy Stress Remake > General Configuration. Selecting a preset moves the sliders below it to the preset values (press Accept to apply); the sliders can be fine-tuned afterwards.
 - Psy damage preset: Uneasy (3x original), Tense (5x), Harsh (8x), Brutal (10x), Nightmare (15x). Sets basic psy drain, psy stress on receiving damage, psy stress from wounds, Controller psy damage (30% / 40% / 50% / 75% / 100%) and psy anomaly damage (10% / 20% / 35% / 45% / 70% of base G.A.M.M.A.). Default: Harsh.
 - Psy regeneration preset: Steady (1x, original, easiest), Shaken (0.7x), Fragile (0.3x), Broken (0.1x). Sets basic psy regeneration and campfire regeneration. Psy boosters (Psy-Block etc.), psy-protecting artefacts, sleep and surge cover recovery follow the basic regeneration slider. Anabiotic still restores psy health fully. Default: Steady.
+
+**Stress effects (new in 1.1.0)**
+MCM > Psy Stress Remake > Stress effects.
+- Nightmares: sleeping while stressed can end in a nightmare. Chance per sleep: 20% at the first stress stage, 50% at the second, 80% below "Severe stress" (default 25% psy health); none when calm. A nightmare ends the sleep after 40-90% of the chosen hours (sleeps under 3 hours and sleeps G.A.M.M.A. already ended early are not cut), the sleep restores 75% of its normal psy recovery, and you wake with a camera jolt, a flash and a heartbeat. Options: chance, early wake-up, forced sleep, recovery %, "Nightmares hurt" (no recovery, -5% psy health), wake-up effect.
+- Works with the sleep dialog of G.A.M.M.A. Sleep Balance and Sleep Animation (wraps get_immersive_sleep_hours). With another sleep mod a nightmare halves the psy recovery instead of waking you early.
+- Reading counts as rest: the hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep instead of draining it as time out in the Zone.
 
 **Changes from the original**
 - G.A.M.M.A. hit fix: GAMMA's Actor Damage Balancer cancels engine hits on the player, so being shot or bitten never caused psy stress. psy_stress_gamma_hit_patch.script forwards the real damage to Psy Stress.
@@ -60,6 +66,7 @@ Two drop-down lists at the top of MCM > Psy Stress Remake > General Configuratio
 - 1.0.2: fixed cover not calming during emissions and psi-storms. New Safe Zones and Dynamic Emission Cover (both in G.A.M.M.A.) report a sheltered player as "underground"; Psy Stress took that as a real underground level, skipped the cover and camp stress reduction and added the underground stress. Underground is now read from the level; shelter found by those two mods counts as emission cover too. While sheltered, the emission stress still applies, the cover reduction outweighs it.
 - 1.0.3: fixed waking up zombified or dead after sleeping or fast travel at full psy health. Some sleep mods end the "sleeping" state before telling other mods how long the player slept, so Psy Stress applied the awake stress drain for every hour slept; sleep now always restores psy health. Time skips while awake (fast travel, waiting, sleep mods that skip time on their own) can still restore psy health, but drain at most 10 in-game minutes worth.
 - 1.0.4: the two new log lines of 1.0.3 (time skip, sleep) now show their numbers. Gameplay same as 1.0.3.
+- 1.1.0: new MCM section "Stress effects". Nightmares: sleeping under stress can wake you early, gives less psy recovery and wakes you with a jolt. Reading books (G.A.M.M.A. Books Pass Time) now counts as rest instead of time out in the Zone.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

@@ -1,0 +1,297 @@
+--------------------------------------------------------------------------------
+-- Psy Stress Remake by Expand 1.1.0 - stress effects
+--
+-- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
+--   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
+--                  G.A.M.M.A. Sleep Balance / Sleep Animation), recovers less psy health and wakes with a jolt
+--   reading rest   time skipped by reading (G.A.M.M.A. Books Pass Time) counts as rest, not as awake time
+--
+-- Psy Stress is read through arszi_psy's public functions only (get_stress_stage, get_psy_health,
+-- change_psy_health, rest_time_skip). arszi_psy.actor_on_sleep asks get_sleep_recovery_factor() below.
+-- Other mods are optional: each wrapper checks that its target exists and is installed once.
+--------------------------------------------------------------------------------
+local TAG = "[Psy Stress Remake effects]"
+local random, floor, min = math.random, math.floor, math.min
+local sformat, tostring, tonumber, type, select, unpack = string.format, tostring, tonumber, type, select, unpack
+
+-- used without MCM and for missing values (same keys and defaults as stress_mcm.script)
+local defaults = {
+	severe_threshold = 25,
+	nightmares_enabled = true,
+	nightmare_chance = 100,
+	nightmare_wake_early = true,
+	nightmare_forced_sleep = false,
+	nightmare_recovery = 75,
+	nightmare_psy_loss = false,
+	nightmare_scare_effect = true,
+	reading_rest = true,
+	psy_debug = false,
+}
+
+-- base nightmare chance (%) per stress level, scaled by the "Nightmare chance" slider
+local c_chance_stage_1 = 20
+local c_chance_stage_2 = 50
+local c_chance_severe = 80
+local c_wake_min_hours = 3          -- shorter sleeps are not cut
+local c_wake_cut_min = 40           -- a nightmare ends the sleep after 40-90 % of its hours
+local c_wake_cut_max = 90
+local c_fallback_recovery = 0.5     -- recovery factor at most, when the sleep dialog can't be cut (no wrapper)
+local c_psy_loss = 0.05             -- psy health lost on waking (option "Nightmares hurt")
+local c_roll_valid_ms = 10000       -- a roll made in the sleep dialog belongs to the actor_on_sleep right after it
+local c_scare_delay = 0.8           -- seconds after control comes back
+local c_wake_wait_ms = 60000        -- play anyway if the sleep flags stay longer than this
+local c_id_cam_scare = 5610         -- arszi_psy uses 5600-5609
+local c_id_ppe_scare = 5611
+local c_ev_id = "psy_stress_effects"
+local c_ev_wake = "wake"
+
+local cfg = {}
+local cfg_loaded = false
+local wrapped = { sleep = false, reading = false }
+local roll = nil                    -- nightmare roll of the current sleep: { nightmare, cut, t }
+local wake = nil                    -- pending wake-up effect: { cut, loss, armed, since }
+local snd_heart = nil
+local snd_gasp = {}
+
+local function read_config()
+	local get = stress_mcm and stress_mcm.get_config
+	for key, def in pairs(defaults) do
+		local val = get and get(key)
+		if val == nil then val = def end
+		cfg[key] = val
+	end
+	cfg_loaded = true
+end
+
+local function log(msg)
+	printf("%s", TAG .. " " .. msg)  -- printf only fills %s: format first
+end
+
+local function dbg(fmt, ...)
+	if cfg.psy_debug then log(sformat(fmt, ...)) end
+end
+
+local function pack(...)
+	return { n = select("#", ...), ... }
+end
+
+
+--------------------------------------------------------------------------------
+-- Stress level
+--------------------------------------------------------------------------------
+-- 0 = calm, 1 = first stage, 2 = second stage, 3 = severe (below the severe threshold);
+-- 0 also for the psy death scene and zombification (no nightmares there)
+local function stress_level()
+	local psy = arszi_psy
+	if not (psy and type(psy.get_stress_stage) == "function") then return 0 end
+	local stage = psy.get_stress_stage()
+	if stage == 1 then return 1 end
+	if stage ~= 2 then return 0 end
+	local health = type(psy.get_psy_health) == "function" and psy.get_psy_health() or 1
+	if health < (tonumber(cfg.severe_threshold) or 25) / 100 then return 3 end
+	return 2
+end
+
+
+--------------------------------------------------------------------------------
+-- Nightmares
+--------------------------------------------------------------------------------
+local function roll_nightmare()
+	if not cfg.nightmares_enabled then return false end
+	local level = stress_level()
+	local base = (level == 3 and c_chance_severe) or (level == 2 and c_chance_stage_2) or (level == 1 and c_chance_stage_1) or 0
+	local chance = min(base * (tonumber(cfg.nightmare_chance) or 100) / 100, 100)
+	local hit = chance > 0 and random() * 100 < chance
+	dbg("nightmare roll: stress level %d, chance %.0f%%: %s", level, chance, hit and "nightmare" or "no nightmare")
+	return hit
+end
+
+local function sleep_is_forced()
+	local mod = ui_sleep_dialog
+	local gui = mod and mod.GUI
+	return (gui and gui.forced) and true or false
+end
+
+local function get_sound(name)
+	local ok, snd = pcall(sound_object, name)  -- once per sound name, not in hot code
+	if ok and snd then return snd end
+	log("sound " .. tostring(name) .. " could not be loaded")
+	return nil
+end
+
+local function play_2d(snd, volume)
+	local actor = db.actor
+	if not (snd and actor) then return end
+	snd:play(actor, 0, sound_object.s2d)
+	snd.volume = volume
+end
+
+local function play_scare()
+	level.add_cam_effector("camera_effects\\pripyat_horror.anm", c_id_cam_scare, false, "")
+	level.add_pp_effector("blink.ppe", c_id_ppe_scare, false)
+	if not snd_heart then snd_heart = get_sound("affects\\heartbeat") end
+	play_2d(snd_heart, 1.0)
+	local i = random(1, 7)
+	if not snd_gasp[i] then snd_gasp[i] = get_sound("actor\\hurt" .. i) end
+	play_2d(snd_gasp[i], 0.8)
+end
+
+local function finish_wake()
+	local w = wake
+	wake = nil
+	if not w then return end
+	if cfg.nightmare_scare_effect then play_scare() end
+	if w.loss then
+		local psy = arszi_psy
+		if psy and type(psy.change_psy_health) == "function" then psy.change_psy_health(-c_psy_loss) end
+	end
+	-- a cut sleep already showed "woke up from a nightmare after N hours"
+	if not w.cut then actor_menu.set_msg(1, game.translate_string("st_psy_stress_nightmare_sweat"), 4) end
+	dbg("nightmare wake-up effect played (cut %s, psy loss %s)", tostring(w.cut), tostring(w.loss))
+end
+
+-- time event: waits until the player is awake and in control again (the event queue itself pauses while
+-- "sleep_active" is set), then a short delay so the effect doesn't fight the wake-up fade
+local function wake_event()
+	local actor = db.actor
+	if not (wake and actor and actor:alive()) then
+		wake = nil
+		return true
+	end
+	if (actor:has_info("actor_is_sleeping") or actor:has_info("sleep_active")) and time_global() - wake.since < c_wake_wait_ms then
+		ResetTimeEvent(c_ev_id, c_ev_wake, 0.5)
+		return false
+	end
+	if not wake.armed then
+		wake.armed = true
+		ResetTimeEvent(c_ev_id, c_ev_wake, c_scare_delay)
+		return false
+	end
+	finish_wake()
+	return true
+end
+
+local function schedule_wake(cut, loss)
+	RemoveTimeEvent(c_ev_id, c_ev_wake)
+	wake = { cut = cut, loss = loss, armed = false, since = time_global() }
+	CreateTimeEvent(c_ev_id, c_ev_wake, 0.1, wake_event)
+end
+
+-- wraps ui_sleep_dialog.get_immersive_sleep_hours (G.A.M.M.A. Sleep Balance / Sleep Animation): GAMMA's own early
+-- wake-up roll and comfort bonus run first; a nightmare then ends a sleep GAMMA did not already cut
+local function install_sleep_wrapper()
+	if wrapped.sleep then return end
+	local mod = ui_sleep_dialog
+	local original = mod and mod.get_immersive_sleep_hours
+	if type(original) ~= "function" then
+		log("ui_sleep_dialog.get_immersive_sleep_hours not found: nightmares don't wake early, they lower the psy recovery of the sleep")
+		return
+	end
+	mod.get_immersive_sleep_hours = function(hours, ...)
+		local res = pack(original(hours, ...))
+		if not cfg_loaded then read_config() end
+		roll = nil
+		local slept = tonumber(res[1])
+		local nightmare = roll_nightmare()
+		local cut = false
+		if nightmare and slept and cfg.nightmare_wake_early and (cfg.nightmare_forced_sleep or not sleep_is_forced()) then
+			local asked = tonumber(hours) or slept
+			if slept >= asked and slept >= c_wake_min_hours then  -- GAMMA did not wake the player early already
+				local new_hours = clamp(floor(slept * random(c_wake_cut_min, c_wake_cut_max) / 100), 1, slept - 1)
+				res[1] = new_hours
+				cut = true
+				-- same message slot as GAMMA's "Slept for N hours": ours replaces it
+				actor_menu.set_msg(1, sformat(game.translate_string("st_psy_stress_nightmare_woke"), tostring(new_hours)), 4)
+				dbg("nightmare: sleep of %d h cut to %d h", slept, new_hours)
+			end
+		end
+		roll = { nightmare = nightmare, cut = cut, t = time_global() }
+		return unpack(res, 1, res.n)
+	end
+	wrapped.sleep = true
+	log("nightmares can end a sleep early (ui_sleep_dialog.get_immersive_sleep_hours wrapped)")
+end
+
+-- Public: called by arszi_psy.actor_on_sleep(hours) before it restores psy health.
+-- Returns the factor (0-1) for this sleep's psy recovery.
+function get_sleep_recovery_factor(hours)
+	if not cfg_loaded then read_config() end
+	local r = roll
+	roll = nil
+	if not (r and time_global() - r.t <= c_roll_valid_ms) then
+		-- the sleep did not go through the wrapped sleep dialog (wrapper missing, another sleep mod)
+		r = { nightmare = roll_nightmare(), cut = false }
+	end
+	if not r.nightmare then return 1 end
+
+	local factor = clamp((tonumber(cfg.nightmare_recovery) or 75) / 100, 0, 1)
+	if not r.cut and not wrapped.sleep then factor = min(factor, c_fallback_recovery) end
+	local loss = cfg.nightmare_psy_loss and true or false
+	if loss then factor = 0 end
+	schedule_wake(r.cut, loss)
+	dbg("nightmare sleep of %s h: psy recovery x%.2f", tostring(hours), factor)
+	return factor
+end
+
+
+--------------------------------------------------------------------------------
+-- Reading as rest
+--------------------------------------------------------------------------------
+-- wraps Wait.wait (G.A.M.M.A. Books Pass Time): the inventory action calls it by name in its own module, so the
+-- module field is the hook. The game clock moves at once in level.change_game_time (engine: the A-Life time
+-- manager adds the value), so the skipped time is measured around the call.
+local function install_reading_wrapper()
+	if wrapped.reading then return end
+	local mod = Wait
+	local original = mod and mod.wait
+	if type(original) ~= "function" then return end  -- Books Pass Time not installed: nothing to do
+	mod.wait = function(obj, ...)
+		local before = game.get_game_time()
+		local res = pack(original(obj, ...))
+		if not cfg_loaded then read_config() end
+		if cfg.reading_rest and before then
+			local now = game.get_game_time()
+			local seconds = now and now:diffSec(before) or 0
+			local psy = arszi_psy
+			if seconds > 0 and psy and type(psy.rest_time_skip) == "function" then
+				local change = psy.rest_time_skip(seconds)
+				dbg("reading: %.0f min counted as rest, psy %+.3f", seconds / 60, change or 0)
+			end
+		end
+		return unpack(res, 1, res.n)
+	end
+	wrapped.reading = true
+	log("reading books counts as rest (Wait.wait wrapped)")
+end
+
+
+--------------------------------------------------------------------------------
+-- Callbacks
+--------------------------------------------------------------------------------
+local function reset_state()
+	RemoveTimeEvent(c_ev_id, c_ev_wake)
+	roll = nil
+	wake = nil
+end
+
+local function actor_on_first_update()
+	reset_state()
+	read_config()
+end
+
+local function actor_on_net_destroy()
+	reset_state()
+end
+
+-- public: MCM apply (also used by the autotest runner after it changes values in memory)
+function on_option_change()
+	read_config()
+end
+
+function on_game_start()
+	install_sleep_wrapper()
+	install_reading_wrapper()
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+	RegisterScriptCallback("on_option_change", on_option_change)
+end
