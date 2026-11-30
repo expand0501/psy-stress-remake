@@ -1,13 +1,13 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.3.0 - stress effects
+-- Psy Stress Remake by Expand 1.3.1 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
 --                  G.A.M.M.A. Sleep Balance / Sleep Animation), recovers less psy health and wakes with a jolt
 --   reading rest   time skipped by reading (G.A.M.M.A. Books Pass Time) counts as rest, not as awake time
---   fake sounds    (1.3.0) under stress the player hears things that aren't there: steps, rustling, eerie noises,
+--   fake sounds    under stress the player hears things that aren't there: steps, rustling, eerie noises,
 --                  distant shots, mutants; 3D sounds behind the player, never heard by NPCs or mutants
---   stamina        (1.3.0) stamina recovers slower under stress; uneven breathing at medium stamina
+--   stamina        stamina recovers slower under stress; uneven breathing at medium stamina
 --
 -- Psy Stress is read through arszi_psy's public functions only (get_stress_stage, get_psy_health,
 -- change_psy_health, rest_time_skip). arszi_psy.actor_on_sleep asks get_sleep_recovery_factor() below.
@@ -455,7 +455,7 @@ end
 
 
 --------------------------------------------------------------------------------
--- Stamina and breathing (1.3.0)
+-- Stamina and breathing
 --------------------------------------------------------------------------------
 -- Stamina: once per second, a share of what the stamina rose since the last second is taken back (change_power).
 -- Only gains are touched; a jump above c_power_jump in one second is a direct set by another mod (sleep sets 1,

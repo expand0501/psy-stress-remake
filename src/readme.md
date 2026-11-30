@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.3.0**
+**Psy Stress Remake by Expand 1.3.1**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -28,12 +28,12 @@ Two drop-down lists at the top of MCM > Psy Stress Remake > General Configuratio
 - Psy damage preset: Uneasy (3x original), Tense (5x), Harsh (8x), Brutal (10x), Nightmare (15x). Sets basic psy drain, psy stress on receiving damage, psy stress from wounds, Controller psy damage (30% / 40% / 50% / 75% / 100%) and psy anomaly damage (10% / 20% / 35% / 45% / 70% of base G.A.M.M.A.). Default: Harsh.
 - Psy regeneration preset: Steady (1x, original, easiest), Shaken (0.7x), Fragile (0.3x), Broken (0.1x). Sets basic psy regeneration and campfire regeneration. Psy boosters (Psy-Block etc.), psy-protecting artefacts, sleep and surge cover recovery follow the basic regeneration slider. Anabiotic still restores psy health fully. Default: Steady.
 
-**Stress effects (new in 1.3.0 and 1.3.0)**
+**Stress effects**
 MCM > Psy Stress Remake > Stress effects.
 - Nightmares: sleeping while stressed can end in a nightmare. Chance per sleep: 20% at the first stress stage, 50% at the second, 80% below "Severe stress" (default 25% psy health); none when calm. A nightmare ends the sleep after 40-90% of the chosen hours (sleeps under 3 hours and sleeps G.A.M.M.A. already ended early are not cut), the sleep restores 75% of its normal psy recovery, and you wake with a camera jolt, a flash and a heartbeat. Options: chance, early wake-up, forced sleep, recovery %, "Nightmares hurt" (no recovery, -5% psy health), wake-up effect.
 - Works with the sleep dialog of G.A.M.M.A. Sleep Balance and Sleep Animation (wraps get_immersive_sleep_hours). With another sleep mod a nightmare halves the psy recovery instead of waking you early.
-- Fake sounds (1.3.0): under stress you hear things that aren't there, from behind you: footsteps coming closer, rustling in the bushes, eerie noises, distant shots, mutant howls (underground: banging and noises of the deep). About one every 5 minutes at the first stress stage, every 2-3 minutes at the second, more often at severe stress, at least 45 s apart. NPCs and mutants don't hear them. Paused in combat, menus and dialogs, during emissions and psi-storms, while sleeping, and (option) in friendly camps. Options: frequency, volume, mutant sounds, camps. Uses vanilla sound files only.
-- Stamina and breathing (1.3.0): under stress stamina recovers slower (first stage 10%, second stage 25%; only recovery, running costs the same), so the game's own heavy breathing also lasts longer. While catching your breath (stamina 40-70%, standing or walking) you breathe unevenly, with the game's breathing sounds; silent under a gas mask (option) and when the game's "Mask breathing sound" option is off. Options: penalty per stage, breathing on/off, volume, gas mask.
+- Fake sounds: under stress you hear things that aren't there, from behind you: footsteps coming closer, rustling in the bushes, eerie noises, distant shots, mutant howls (underground: banging and noises of the deep). About one every 5 minutes at the first stress stage, every 2-3 minutes at the second, more often at severe stress, at least 45 s apart. NPCs and mutants don't hear them. Paused in combat, menus and dialogs, during emissions and psi-storms, while sleeping, and (option) in friendly camps. Options: frequency, volume, mutant sounds, camps. Uses vanilla sound files only.
+- Stamina and breathing: under stress stamina recovers slower (first stage 10%, second stage 25%; only recovery, running costs the same), so the game's own heavy breathing also lasts longer. While catching your breath (stamina 40-70%, standing or walking) you breathe unevenly, with the game's breathing sounds; silent under a gas mask (option) and when the game's "Mask breathing sound" option is off. Options: penalty per stage, breathing on/off, volume, gas mask.
 - Reading counts as rest: the hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep instead of draining it as time out in the Zone.
 
 **Changes from the original**
@@ -71,6 +71,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.1.0: new MCM section "Stress effects". Nightmares: sleeping under stress can wake you early, gives less psy recovery and wakes you with a jolt. Reading books (G.A.M.M.A. Books Pass Time) now counts as rest instead of time out in the Zone.
 - 1.2.0: fake sounds under stress (steps, rustling, eerie noises, distant shots, mutants) from behind the player; NPCs don't hear them. New options in Stress effects.
 - 1.3.0: stamina recovers slower under stress; uneven breathing while catching your breath. New options in Stress effects.
+- 1.3.1: readme text fixes only (wrong version labels next to features). Gameplay same as 1.3.0.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

@@ -23,7 +23,9 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
 
 ## Version
 Scheme 0.x.y, bumped every delivered iteration. The version appears in: `mod.json`, `src/readme.md` (title +
-history), header line of both scripts, author line (`ui_mcm_psy_stress_author_info`) in eng and rus xml.
+history), header line of every script, author line (`ui_mcm_psy_stress_author_info`) in eng and rus xml.
+No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps used to rewrite them (fixed in 1.3.1;
+`tools\bump.ps1` now leaves such labels alone and warns). The version history says when a feature came.
 
 ## Decisions (keep)
 - Keep all original psy-lowering and psy-raising logic (combat, hits, wounds, anomalies, surges, night, hunger,
