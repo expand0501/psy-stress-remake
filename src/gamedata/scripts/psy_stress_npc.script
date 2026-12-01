@@ -1,0 +1,306 @@
+--------------------------------------------------------------------------------
+-- Psy Stress Remake by Expand 1.7.0 - NPCs notice
+--
+-- Stalkers notice when the player is stressed:
+--   dialog line     when a dialog opens at the chosen stress stage, the NPC may add one remark (an iconed line in the
+--                   talk window with his name and portrait: db.actor:give_talk_message2, the call vanilla uses for
+--                   "task received" lines). Friendly / neutral / trader / medic / faction / companion / severe groups.
+--   companions      on entering the second stage (and severe stress) a companion nearby may comment through a
+--                   PDA message with his portrait (long cooldown)
+--
+-- Dialog-open hook: pda.actor_menu_mode(10) sets GetEvent("used_npc_id") and sends GUI_on_show("Dialog")
+-- (same hook as Dialog Greetings); the talk partner comes from actor:get_talking_npc() (modded exes) first.
+-- Nothing is saved: per-NPC cooldowns live for the session. Text only, no prices or dialogs are changed.
+--------------------------------------------------------------------------------
+local TAG = "[Psy Stress Remake npc]"
+local random = math.random
+local sformat, tostring, tonumber, type = string.format, tostring, tonumber, type
+
+-- used without MCM and for missing values (same keys and defaults as stress_mcm.script)
+local defaults = {
+	npc_notice_enabled = true,
+	npc_notice_from_stage = 2,
+	npc_notice_chance = 35,
+	npc_notice_cooldown_hours = 24,
+	companion_comments = true,
+	severe_threshold = 25,
+	psy_debug = false,
+}
+
+-- number of text variants per group: st_psy_stress_npc_<group>_<1..n>
+local VARIANTS = {
+	friendly = 4, neutral = 5, trader = 4, medic = 3, companion = 4, severe = 4,
+	dolg = 3, freedom = 3, csky = 3, ecolog = 3, army = 3,
+	comment = 4, comment_severe = 3,
+}
+local FACTION_GROUP = { dolg = "dolg", freedom = "freedom", csky = "csky", ecolog = "ecolog", army = "army" }
+-- never remark: they don't talk, or the Zone in your head is what they want
+local SILENT_COMMUNITY = { zombied = true, monolith = true, greh = true }
+
+local c_line_delay = 0.3                 -- seconds after the dialog opened: after the NPC's start phrase
+local c_comment_tick_ms = 2000           -- companion check (stage changes are slow)
+local c_comment_cooldown_s = 3 * 3600    -- game seconds between two companion comments
+local c_comment_dist_sqr = 20 * 20
+local c_comment_show_ms = 7000
+local c_ev_id = "psy_stress_npc"
+
+local cfg = {}
+local cfg_loaded = false
+local last_notice = {}                   -- npc id -> game time (CTime) of the last roll (session only)
+local last_comment = nil                 -- game time (CTime) of the last companion comment
+local comment_level = 0                  -- stress level seen by the last companion check
+local comment_next_tick = 0
+local talking_ok = nil                   -- actor:get_talking_npc() available (checked once)
+local last_shown = nil                   -- { id, group, text } of the last line (debug / autotest)
+
+local function read_config()
+	local get = stress_mcm and stress_mcm.get_config
+	for key, def in pairs(defaults) do
+		local val = get and get(key)
+		if val == nil then val = def end
+		cfg[key] = val
+	end
+	cfg_loaded = true
+end
+
+local function log(msg)
+	printf("%s", TAG .. " " .. msg)  -- printf only fills %s: format first
+end
+
+local function dbg(fmt, ...)
+	if cfg.psy_debug then log(sformat(fmt, ...)) end
+end
+
+-- 0 calm, 1 first stage, 2 second stage, 3 severe; 0 in the psy death scene / zombified
+local function stress_level()
+	local psy = arszi_psy
+	if not (psy and type(psy.get_stress_stage) == "function") then return 0 end
+	local stage = psy.get_stress_stage()
+	if stage == 1 then return 1 end
+	if stage ~= 2 then return 0 end
+	local health = type(psy.get_psy_health) == "function" and psy.get_psy_health() or 1
+	if health < (tonumber(cfg.severe_threshold) or 25) / 100 then return 3 end
+	return 2
+end
+
+local function game_seconds_since(ct)
+	local now = ct and game.get_game_time()
+	return now and now:diffSec(ct) or nil
+end
+
+local function in_combat()
+	local fighting = xr_combat_ignore and xr_combat_ignore.fighting_with_actor_npcs
+	return type(fighting) == "table" and next(fighting) ~= nil
+end
+
+
+--------------------------------------------------------------------------------
+-- Dialog line
+--------------------------------------------------------------------------------
+local function is_companion(npc)
+	local list = axr_companions and axr_companions.non_task_companions
+	return (type(list) == "table" and list[npc:id()]) or npc:has_info("npcx_is_companion")
+end
+
+local function section_has(sec, ...)
+	for i = 1, select("#", ...) do
+		if string.find(sec, (select(i, ...)), 1, true) then return true end
+	end
+	return false
+end
+
+-- public (autotest): which line group this NPC uses at this stress level, or nil when he says nothing
+function pick_group(npc, level)
+	local actor = db.actor
+	if not (npc and actor and IsStalker(npc) and npc:alive()) then return nil end
+	local comm = npc:character_community()
+	if SILENT_COMMUNITY[comm] then return nil end
+	if npc:relation(actor) == game_object.enemy then return nil end
+	if xr_wounded and xr_wounded.is_wounded and xr_wounded.is_wounded(npc) then return nil end
+	if level >= 3 then return "severe" end
+	if is_companion(npc) then return "companion" end
+	local sec = npc:section()
+	if section_has(sec, "medic", "doctor") then return "medic" end
+	if npc:clsid() == clsid.script_trader or section_has(sec, "trader", "barman", "barmen") then return "trader" end
+	if FACTION_GROUP[comm] then return FACTION_GROUP[comm] end
+	if npc:relation(actor) == game_object.friend then return "friendly" end
+	return "neutral"
+end
+
+local function pick_text(group)
+	local n = VARIANTS[group] or 1
+	return game.translate_string(sformat("st_psy_stress_npc_%s_%d", group, random(n)))
+end
+
+-- public (autotest wraps it): one iconed line in the open talk window
+function show_line(caption, text, icon)
+	local actor = db.actor
+	if not (actor and actor:is_talking()) then return false end
+	actor:give_talk_message2(caption, text, icon or "ui_inGame2_neutral_1", "iconed_answer_item")
+	return true
+end
+
+local function say_line(npc_id, group)
+	local st = db.storage[npc_id]
+	local npc = st and st.object
+	if not (npc and npc:alive()) then return true end
+	local text = pick_text(group)
+	if show_line(npc:character_name(), text, npc:character_icon()) then
+		last_shown = { id = npc_id, group = group, text = text }
+		dbg("npc %s (%s) notices: %s line", npc_id, npc:name(), group)
+	else
+		dbg("npc %s: dialog closed before the line", npc_id)
+	end
+	return true
+end
+
+-- public (autotest): the whole decision for one NPC; true when a line is scheduled
+function notice(npc_id)
+	if not cfg_loaded then read_config() end
+	if not cfg.npc_notice_enabled then return false end
+	local actor = db.actor
+	if not (actor and actor:alive() and npc_id) then return false end
+	local level = stress_level()
+	local from = tonumber(cfg.npc_notice_from_stage) or 2
+	if level < from then
+		dbg("npc %s: stress level %d below %d, no remark", npc_id, level, from)
+		return false
+	end
+	local st = db.storage[npc_id]
+	local npc = st and st.object
+	local group = npc and pick_group(npc, level)
+	if not group then
+		dbg("npc %s: no remark (not a stalker who would talk)", npc_id)
+		return false
+	end
+	local cooldown = (tonumber(cfg.npc_notice_cooldown_hours) or 24) * 3600
+	local since = game_seconds_since(last_notice[npc_id])
+	if since and since >= 0 and since < cooldown then
+		dbg("npc %s: remark on cooldown (%.0f of %.0f game min)", npc_id, since / 60, cooldown / 60)
+		return false
+	end
+	last_notice[npc_id] = game.get_game_time()
+	local chance = tonumber(cfg.npc_notice_chance) or 35
+	if chance < 100 and random() * 100 >= chance then
+		dbg("npc %s: chance %.0f%% failed", npc_id, chance)
+		return false
+	end
+	CreateTimeEvent(c_ev_id, "line", c_line_delay, say_line, npc_id, group)   -- one pending line at most
+	return true
+end
+
+local function dialog_npc_id()
+	local actor = db.actor
+	if not actor then return nil end
+	if talking_ok == nil then
+		local ok, f = pcall(function(a) return a.get_talking_npc end, actor)
+		talking_ok = (ok and type(f) == "function") and true or false
+	end
+	if talking_ok then
+		local npc = actor:get_talking_npc()
+		local id = npc and npc:id()
+		if id and id ~= AC_ID then return id end
+	end
+	local id = GetEvent and GetEvent("used_npc_id")
+	return type(id) == "number" and id or nil
+end
+
+local function on_gui_show(name)
+	if name ~= "Dialog" then return end
+	if not cfg_loaded then read_config() end
+	if not cfg.npc_notice_enabled then return end
+	local id = dialog_npc_id()
+	if id then notice(id) end
+end
+
+
+--------------------------------------------------------------------------------
+-- Companion comments
+--------------------------------------------------------------------------------
+local function nearest_companion(actor)
+	local list = axr_companions and axr_companions.non_task_companions
+	if type(list) ~= "table" then return nil end
+	local pos, best, best_d = actor:position(), nil, c_comment_dist_sqr
+	for id in pairs(list) do
+		local npc = level.object_by_id(id)
+		if npc and npc:alive() and IsStalker(npc) then
+			local d = npc:position():distance_to_sqr(pos)
+			if d < best_d then best, best_d = npc, d end
+		end
+	end
+	return best
+end
+
+-- public (autotest wraps it): PDA message with the companion's portrait
+function show_comment(caption, text, icon)
+	local actor = db.actor
+	if not actor then return false end
+	actor:give_game_news(caption, text, icon or "ui_inGame2_neutral_1", 0, c_comment_show_ms)
+	if xr_sound and xr_sound.set_sound_play then xr_sound.set_sound_play(AC_ID, "pda_tips") end
+	return true
+end
+
+-- actor_on_update: real-time gate first, then a cheap stage check every 2 s
+function comment_update()
+	local tg = time_global()
+	if tg < comment_next_tick then return end
+	comment_next_tick = tg + c_comment_tick_ms
+	local actor = db.actor
+	if not (actor and actor:alive()) then return end
+	local level = stress_level()
+	local rose = level >= 2 and level > comment_level
+	comment_level = level
+	if not (rose and cfg.companion_comments) then return end
+	if actor:is_talking() or actor:has_info("actor_is_sleeping") or in_combat() then return end
+	local since = game_seconds_since(last_comment)
+	if since and since >= 0 and since < c_comment_cooldown_s then
+		dbg("companion comment on cooldown (%.0f of %.0f game min)", since / 60, c_comment_cooldown_s / 60)
+		return
+	end
+	local npc = nearest_companion(actor)
+	if not npc then return end
+	local group = level >= 3 and "comment_severe" or "comment"
+	local text = pick_text(group)
+	if show_comment(npc:character_name(), text, npc:character_icon()) then
+		last_comment = game.get_game_time()
+		last_shown = { id = npc:id(), group = group, text = text }
+		dbg("companion %s comments: %s", npc:id(), group)
+	end
+end
+
+-- public (autotest): the last line shown, nil before any
+function get_last_shown()
+	return last_shown
+end
+
+
+--------------------------------------------------------------------------------
+-- Callbacks
+--------------------------------------------------------------------------------
+local function reset_state()
+	RemoveTimeEvent(c_ev_id, "line")
+	last_notice = {}
+	last_comment = nil
+	comment_level = 0
+	comment_next_tick = 0
+	last_shown = nil
+end
+
+local function actor_on_first_update()
+	read_config()
+	reset_state()
+	comment_level = stress_level()   -- no comment right after a load for a stage the player already had
+end
+
+-- public: MCM apply (also used by the autotest runner after it changes values in memory)
+function on_option_change()
+	read_config()
+end
+
+function on_game_start()
+	RegisterScriptCallback("GUI_on_show", on_gui_show)
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_net_destroy", reset_state)
+	RegisterScriptCallback("actor_on_update", comment_update)
+	RegisterScriptCallback("on_option_change", on_option_change)
+end

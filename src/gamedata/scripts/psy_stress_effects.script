@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.5.0 - stress effects
+-- Psy Stress Remake by Expand 1.7.0 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
@@ -879,7 +879,7 @@ end
 local function load_state(m_data)
 	local d = m_data[c_save_key]
 	coping_last = {}
-	if type(d) ~= "table" or type(d.coping_last) ~= "table" then return end  -- save made without the mod / before 1.5.0
+	if type(d) ~= "table" or type(d.coping_last) ~= "table" then return end  -- save made without the mod / before the coping habits
 	for kind, t in pairs(d.coping_last) do
 		if type(kind) == "string" and type(t) == "table" and tonumber(t.Y) then coping_last[kind] = t end
 	end

@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.5.0**
+**Psy Stress Remake by Expand 1.7.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -15,7 +15,7 @@ Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zon
 - MCM > Psy Stress Remake > Gameplay Modes > Campfire psy effect:
   - Campfires reduce stress (default): near a lit campfire psy drain is lowered by "Campfire stress reduction" (default 75%).
   - Campfires regenerate psy health: near a lit campfire psy health goes up by "Campfire psy regeneration" (% per 10 in-game minutes, also set by the psy regeneration preset); normal drain still applies.
-- Range: "Campfire calming distance" (default 15 m).
+- Range: "Campfire calming distance" (default 15 m). Any lit campfire in range counts: an unlit campfire closer to you no longer hides a lit one.
 - D.O.G.M.A.: its Campfire Healing no longer heals psy (its psy slider is ignored), so campfire psy works only through Psy Stress. D.O.G.M.A.'s body and limb healing still work.
 
 **Phantoms**
@@ -37,10 +37,14 @@ MCM > Psy Stress Remake > Stress effects.
 - Shaking hands: under stress your hands tremble, a little at the first stress stage, more at the second, most at severe stress. Only the hands and weapon move, not your view. At severe stress the camera trembles slightly too, which does move your aim. Works together with weapon sway mods (Weapon Inertia Expanded). Options: hands on/off and strength, camera shake on/off and strength.
 - Reading counts as rest: the hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep instead of draining it as time out in the Zone.
 - Coping habits: calm activities help against stress. Playing a guitar or harmonica song to the end restores 8% psy health (+50% with a companion nearby), petting the hideout cat 5%; each at most once per game hour (cooldown option). A hideout TV that is on within 6 m lowers stress by 50%, a lit campfire with a companion within 15 m by another 25%. Not in combat. Each works only with its mod (Guitar Animation and Hideout Cat are in G.A.M.M.A.; the TV needs Functional TV for Hideout Furniture). Options: on/off, amount per activity, cooldown.
+- NPCs notice: when you open a dialog while stressed (from the second stage by default), the stalker may say something about how you look, one line in the dialog window: friendly, neutral, traders, medics and each faction have their own lines, and at severe stress everyone sounds worried. Hostile NPCs, the Zombified, Monolith and Sin never do. When your stress gets worse, a companion nearby may say something through the PDA. Text only, nothing else changes. Options: on/off, from which stage, chance, cooldown per NPC, companion comments.
 
 **Changes from the original**
 - G.A.M.M.A. hit fix: GAMMA's Actor Damage Balancer cancels engine hits on the player, so being shot or bitten never caused psy stress. psy_stress_gamma_hit_patch.script forwards the real damage to Psy Stress.
 - Psy damage and psy regeneration presets in MCM.
+- Radiation fields cause no hit stress: inside one you take about 10 small hits per second, which used to count as being wounded. Option "Radiation hits cause stress" (off by default) brings the original behavior back.
+- Controllers, psi-storms and psy emitters deal psy damage x the G.A.M.M.A. difficulty multiplier (0.65 on the easiest to 1.2 on the hardest), like all other damage; before, it depended on which script happened to run first. Option "Psy attacks follow the difficulty" (on by default). Psy anomalies already used it.
+- Perk-Based Artefacts (G.A.M.M.A.): the Signet near a lit campfire and the Chain near friends run extra psy ticks; those now only add recovery. Before, under stress they multiplied the drain (up to 3 extra drain ticks per Signet).
 - Removed: installer, ARX and EFPv4 versions, and the optional smokes/alcohol item rebalance. This mod changes no item stats.
 
 **Version history**
@@ -65,7 +69,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 0.8.7: new Stress Stages defaults - first stage (blur) at 60% psy health (was 75%), second stage at 40% (was 50%), voices at 50% (was 70%), phantoms at 30% (was 25%). New "Screen blur strength" slider (0-100%, default 100% = as before; applies live). Stage descriptions in MCM now say what each stage really does. Saved MCM values are kept: set the sliders by hand to get the new defaults.
 - 0.8.8: test build, not released (changes are listed under 1.0.0).
 - 0.8.9: test build, not released (changes are listed under 1.0.0).
-- 1.0.0: first stable release. campfire psy effect is now a choice in MCM (Gameplay Modes > Campfire psy effect): "Campfires reduce stress" (default, as before; "Campfire stress reduction" slider, default 75%) or "Campfires regenerate psy health" ("Campfire psy regeneration" slider, set by the psy regeneration preset). It replaces the "Use Cozy Campfires by Voland33" checkbox, which was this same built-in regen mode and not a compatibility option: if you had it on, pick the regen mode again. D.O.G.M.A. compatibility: D.O.G.M.A.'s Campfire Healing no longer heals psy (new psy_stress_dogma_patch.script; Psy Stress already cancelled it, but the psy bar could twitch and D.O.G.M.A.'s orange tint showed); its body and limb healing still work. Without MCM the campfire distance is now 15 m like the MCM default (was 4 m).
+- 1.0.0: first stable release. Campfire psy effect is now a choice in MCM (Gameplay Modes > Campfire psy effect): "Campfires reduce stress" (default, as before; "Campfire stress reduction" slider, default 75%) or "Campfires regenerate psy health" ("Campfire psy regeneration" slider, set by the psy regeneration preset). It replaces the "Use Cozy Campfires by Voland33" checkbox, which was this same built-in regen mode and not a compatibility option: if you had it on, pick the regen mode again. D.O.G.M.A. compatibility: D.O.G.M.A.'s Campfire Healing no longer heals psy (new psy_stress_dogma_patch.script; Psy Stress already cancelled it, but the psy bar could twitch and D.O.G.M.A.'s orange tint showed); its body and limb healing still work. Without MCM the campfire distance is now 15 m like the MCM default (was 4 m).
 - 1.0.1: fixed two cases where the psy death scene never ended (black screen, no input, NPCs ignoring the player): psy health restored above 0 while the scene runs, and a second psy death in the same session after one that did not kill (god mode, Marked by the Zone, a revive mod). Psy health above 5% now ends the scene and the player survives; a small gradual restore (a cigarette) does not interrupt it. Input is given back before the death, so revive mods can take over.
 - 1.0.2: fixed cover not calming during emissions and psi-storms. New Safe Zones and Dynamic Emission Cover (both in G.A.M.M.A.) report a sheltered player as "underground"; Psy Stress took that as a real underground level, skipped the cover and camp stress reduction and added the underground stress. Underground is now read from the level; shelter found by those two mods counts as emission cover too. While sheltered, the emission stress still applies, the cover reduction outweighs it.
 - 1.0.3: fixed waking up zombified or dead after sleeping or fast travel at full psy health. Some sleep mods end the "sleeping" state before telling other mods how long the player slept, so Psy Stress applied the awake stress drain for every hour slept; sleep now always restores psy health. Time skips while awake (fast travel, waiting, sleep mods that skip time on their own) can still restore psy health, but drain at most 10 in-game minutes worth.
@@ -76,6 +80,8 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.3.1: readme text fixes only (wrong version labels next to features). Gameplay same as 1.3.0.
 - 1.4.0: shaking hands under stress; camera shake at severe stress. New options in Stress effects.
 - 1.5.0: coping habits: guitar songs, the hideout cat, a hideout TV and a campfire with companions calm you. New options in Stress effects. Fixed: artefacts with negative psy protection drained psy health, faster the higher the basic psy regeneration slider was set; now they only weaken psy protection, as in G.A.M.M.A. Psy rework.
+- 1.6.0: NPCs notice your stress: stalkers comment on how you look when you talk to them, companions speak up when it gets worse. New options in Stress effects.
+- 1.7.0: radiation fields no longer cause hit stress; controller, psi-storm and psy emitter attacks follow the G.A.M.M.A. difficulty; any lit campfire in range counts (an unlit one nearby used to hide it); Perk-Based Artefacts' Signet and Chain only add psy recovery instead of multiplying the drain under stress. Two new options.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

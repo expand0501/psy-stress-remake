@@ -22,6 +22,7 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
   severe threshold; own 1 s tick `stress_shake_update`, engine calls only when the target power changes.
 - `src/gamedata/anims/psy_stress/{hands,camera}_tremor.anm` (1.4.0): our own tremor curves, written by `tools/make_tremor_anm.py`
   (sums of sines that loop in 4 s; format from xray-monolith `motion.cpp` / `envelope.h`). Re-run it after changing amplitudes.
+- `src/gamedata/scripts/psy_stress_npc.script` (1.6.0): NPCs notice. Hook `GUI_on_show("Dialog")`, partner via `actor:get_talking_npc()` else `GetEvent("used_npc_id")`; line via `db.actor:give_talk_message2` (only while talking); companion comment via `give_game_news` from `actor_on_update` gated 2 s. Nothing saved. Strings `configs/text/{eng,rus}/st_psy_stress_npc.xml` (`st_psy_stress_npc_<group>_<n>`, 46 lines).
 - `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк").
 - `src/gamedata/configs/text/{eng,rus}/st_psy_stress_mcm.xml`: strings (rus = Windows-1251).
 
@@ -65,6 +66,27 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **1.6.0 NPCs notice + 1.7.0 (2026-12-02), built, autotested, not yet played by Expand.** Zips `dist\old\psy-stress-remake\Psy_Stress_Remake_by_Expand_1.6.0.zip`,
+  `dist\current\Psy_Stress_Remake_by_Expand_1.7.0.zip`. Not committed, no GitHub Release (ask first). 1.7.0: `manage_psy_health()` without a time (Perk-Based
+  Artefacts' Signet / Chain extra ticks) only applies a positive rate; `find_lit_campfire` walks every `bind_campfire.campfires_all` entry (same reach as
+  vanilla: squared distance + 4) for any lit one; radiation hits give no hit stress (hit type remembered in `actor_on_before_hit` for 200 ms, or a
+  source section with `radioactive` / `zone_radiation`; option `hit_stress_radiation`, default off); non-anomaly psy hits x G.A.M.M.A. difficulty
+  (0.65 / 0.8 / 1.0 / 1.2 from `alife_storage_manager.get_state().diff_game.type`, option `psy_hit_difficulty`, default on; **verified** before: our
+  `actor_on_before_hit` runs before the balancer's, so these hits never got the factor). New runner file `zzz_claude_autotest_psy2.script`
+  (scenarios `npc_basics`, `npc_groups`, `npc_notice`, `npc_companion`, `pba_ticks`, `campfire_lookup`, `hit_rules`, `perf`), all tests on the 1.7.0 `src`
+  through the live link. Runs: `20261202-021354` (profile `Claude Test`, save `claude_test`, QUARK): 10 of 12 PASS, `pba_ticks` / `hit_rules` failed
+  only on log-line checks (runner bugs, **verified**: the extra-tick line is written only on the throttled debug tick; the radiation line has no "psy" for
+  the runner's printf filter); `20261202-021942` (profile `G.A.M.M.A`, save `claude_test2`, `-Isolated`): 11 of 12 PASS, `logic`'s `sleep` failed on a
+  runner bug (**verified**: the effects' fallback nightmare roll at psy 0.3 scales the sleep recovery x0.75: 0.310 vs 0.313; passed on 1.5.0 by chance;
+  runner now turns nightmares off there); re-run `20261202-022425` (`Claude Test`): `logic` 61, `pba_ticks` 7, `hit_rules` 13, `npc_notice` 23,
+  `npc_companion` 12, all PASS. Lua errors: ours 0 in all three; G.A.M.M.A run only the known base GAMMA `mags_patches`, `zz_ui_inventory_better_stats_bars`.
+  0 FATAL. **Verified**: a real dialog opened with `run_talk_dialog` shows the line (caption = NPC name, icon = portrait) after 0.3 s, cooldown / chance 0 /
+  calm / stage option / severe / enemy / option off behave; companion comment 0.5 s after stage 2, then the 3 h cooldown; PBA's `manage_psy_health`
+  upvalue is ours; real campfires: an unlit one at ~2 m and a lit one at 7 m count as lit (vanilla returned the lit one in that order, so the old
+  bug was not reproduced in game, only with stand-in lists); psy hit x0.65 at difficulty 1; real engine psy hit at difficulty 3 = formula.
+  Perf (os.clock, 500 calls): env refresh 16 us on Cordon (46 campfires, 8 stalkers within 100 m), 4 us on Trucks Cemetery; regeneration 2 us; tick
+  2-4 us. Not covered: Russian text in game (file checked only), how the dialog line / PDA comment look, the Signet / Chain items themselves (test
+  characters have none), a real radiation field, real controllers / psi-storms with the new factor, a long session in a crowded base.
 - **Negative artefact psy protection fix (in 1.5.0, 2026-12-02, player report on 1.0.4)**: "basic psy regeneration 100 drains
   like crazy, 0 regenerates fast". Cause (**verified** in code): `get_psy_health_regeneration` used the belt's summed
   `telepatic_immunity` (negative for many GAMMA artefacts, e.g. -0.123 = ~25x the basic drain) x `psy_regen_ratio` (slider / 26).

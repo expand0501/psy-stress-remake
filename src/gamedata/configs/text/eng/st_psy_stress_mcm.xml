@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.5.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.7.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -671,6 +671,71 @@
 	</string>
 	<string id="st_psy_stress_nightmare_sweat">
 		<text>You wake up from a nightmare in a cold sweat.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_enabled">
+		<text>NPCs notice your stress</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_enabled_desc">
+		<text>\n
+		When you open a dialog while stressed, the stalker may comment on how you look (one extra line in the dialog window, text only). Hostile NPCs, the zombified, Monolith and Sin never do.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_from_stage">
+		<text>NPCs notice from</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_from_stage_desc">
+		<text>\n
+		The stress stage from which NPCs may comment: the first stage or the second stage (see Stress Stages).</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_npc_stage_1">
+		<text>First stress stage</text>
+	</string>
+	<string id="ui_mcm_lst_psy_stress_npc_stage_2">
+		<text>Second stress stage</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_chance">
+		<text>Chance of a remark (%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_chance_desc">
+		<text>\n
+		Chance that a stalker comments when you open a dialog with him at that stress stage. 100 % = every time, but not more often than the cooldown.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_cooldown_hours">
+		<text>Remark cooldown per NPC (game hours)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_cooldown_hours_desc">
+		<text>\n
+		How long the same stalker waits before he can comment again. 0 = no cooldown. Not saved: loading a save resets it.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_companion_comments">
+		<text>Companions comment</text>
+	</string>
+	<string id="ui_mcm_psy_stress_companion_comments_desc">
+		<text>\n
+		When your stress reaches the second stage or severe stress, a companion within 20 m may say something through the PDA (at most once every 3 game hours).</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_hit_stress_radiation">
+		<text>Radiation hits cause stress</text>
+	</string>
+	<string id="ui_mcm_psy_stress_hit_stress_radiation_desc">
+		<text>
+
+		Off (default): the hits of radiation fields (about 10 per second inside one) cause no hit stress; radiation still harms you as usual. On: every hit counts, as in the original mod.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psy_hit_difficulty">
+		<text>Psy attacks follow the difficulty</text>
+	</string>
+	<string id="ui_mcm_psy_stress_psy_hit_difficulty_desc">
+		<text>
+
+		Controllers, psi-storms and psy emitters deal psy damage x the G.A.M.M.A. difficulty multiplier (from 0.65 on the easiest to 1.2 on the hardest), like other damage. Needs G.A.M.M.A.'s Actor Damage Balancer. Psy anomalies already use it.</text>
 	</string>
 
 	<!-- 

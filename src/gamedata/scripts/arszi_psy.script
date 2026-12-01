@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.5.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.7.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -64,6 +64,10 @@ local c_psy_anomaly_damage_multiplier = math.max(( stress_mcm.get_config("psy_an
 local c_controller_damage_max_distance = ( stress_mcm.get_config("controller_damage_max_distance" ) or 50 )        --with every X meters, controller's tube attack will do 1% less damage. 100*X for max distance.
 local c_psy_hit_stress_multiplier = ( stress_mcm.get_config("hit_stress") or 22.4 ) / 100                           --multiplier for stress on being hit
 local c_psy_wound_stress_multiplier = ( stress_mcm.get_config("wounded_stress") or 112 ) / 600000                   --multiplier for stress drain from not being at full physical health
+local c_hit_stress_radiation = stress_mcm.get_config("hit_stress_radiation") or false                                 --radiation field hits cause hit stress (off: they don't)
+local c_psy_hit_difficulty = stress_mcm.get_config("psy_hit_difficulty") ~= false                                     --controller / psi-storm psy hits follow the G.A.M.M.A. difficulty
+local c_gamma_difficulty = { 0.65, 0.8, 1.0, 1.2 }                                                                    --G.A.M.M.A. Actor Damage Balancer difficulty multipliers
+local hit_memo = { type = -1, time = 0 }                                                                              --type and time of the last hit (actor_on_before_hit)
 
 --PRESETS (Psy Stress Remake)-------------------------------------------------
 --MCM presets move the sliders (see stress_mcm.script), so drain/hit/wound/regen are read from the sliders directly.
@@ -459,6 +463,8 @@ function mcm_reinitialization()
 		c_controller_damage_max_distance = ( stress_mcm.get_config("controller_damage_max_distance" ) or 50)
 		c_psy_hit_stress_multiplier = ( stress_mcm.get_config("hit_stress") or 22.4 ) / 100
 		c_psy_wound_stress_multiplier = ( stress_mcm.get_config("wounded_stress") or 112 ) / 600000
+		c_hit_stress_radiation = stress_mcm.get_config("hit_stress_radiation") or false
+		c_psy_hit_difficulty = stress_mcm.get_config("psy_hit_difficulty") ~= false
 		psy_regen_ratio = get_regen_ratio()
 		c_psy_stage_3_enabled = stress_mcm.get_config("phantoms_enabled" ) or false
 		phantom_style = stress_mcm.get_config("phantom_style") or "realistic"
@@ -654,7 +660,19 @@ function on_enemy_eval(obj, enemy, flags)
 end
 
 
+--G.A.M.M.A. difficulty multiplier for psy hits that don't go through its Actor Damage Balancer (controllers,
+--psi-storms, psy emitters): the balancer scales them only when its own hit callback happens to run before ours
+local function gamma_difficulty_factor()
+	if not (c_psy_hit_difficulty and grok_actor_damage_balancer) then return 1 end
+	local st = alife_storage_manager and alife_storage_manager.get_state()
+	local g = st and st.diff_game
+	local n = (type(g) == "table" and g.type) or grok_actor_damage_balancer.game_num
+	return c_gamma_difficulty[n] or 1
+end
+
 function actor_on_before_hit(s_hit)
+	hit_memo.type = s_hit.type   --read by actor_on_hit_callback (radiation hits)
+	hit_memo.time = time_global()
 	--override for Controller PSY attack
 	if (s_hit.type ~= 4) then return end  --optimization: this callback fires for every hit (fire, bleeding...), leave early
 	if PSY_DEBUG then printdbg_psy(true, "actor being hit. HIT POWER: %f HIT TYPE: %d", s_hit.power, s_hit.type) end
@@ -694,6 +712,11 @@ function actor_on_before_hit(s_hit)
 	end
 	if PSY_DEBUG then printdbg_psy(true, "pwr %f,prt %f,dmg %f", damage, psy_protection, total_damage) end
 	total_damage = clamp(total_damage, 0, s_hit.power)
+	if not anomaly_hit then
+		local factor = gamma_difficulty_factor()
+		total_damage = total_damage * factor
+		if PSY_DEBUG and factor ~= 1 then printdbg_psy(true, "psy hit: difficulty x%.2f", factor) end
+	end
 	--without the G.A.M.M.A. damage balancer, psy anomalies use the formula above scaled by the slider
 	if anomaly_hit then total_damage = total_damage * c_psy_anomaly_damage_multiplier end
 
@@ -703,8 +726,19 @@ function actor_on_before_hit(s_hit)
 end
 
 
+--radiation field hits (10 per second in a radioactive zone) are not wounds
+local function is_radiation_hit(who)
+	if hit_memo.type == hit.radiation and time_global() - hit_memo.time < 200 then return true end
+	local sec = who and who:section()
+	return sec and (string.find(sec, "radioactive", 1, true) or string.find(sec, "zone_radiation", 1, true)) and true or false
+end
+
 function actor_on_hit_callback(obj, amount, local_direction, who, bone_id)
 	--Stress resulting from physical damage
+	if not c_hit_stress_radiation and is_radiation_hit(who) then
+		if PSY_DEBUG then printdbg_psy(true, "radiation hit %.3f: no hit stress", amount or 0) end
+		return
+	end
 	if PSY_DEBUG then printdbg_psy(true, "hit callback for stress triggred") end
 	
 	local c_psy_hit_stress = amount * c_psy_hit_stress_multiplier
@@ -1087,8 +1121,11 @@ end
 ------------PSI HEALTH----------------------------------------------------------
 
 
+--time_delta: game seconds since the last tick. Other mods call it without an argument for extra ticks
+--(Perk-Based Artefacts: Signet near a lit campfire, Chain near friends): those only add recovery, never drain
 function manage_psy_health(time_delta)
 	local local_delta = time_delta and time_delta or 1
+	local extra_tick = time_delta == nil
 	local psy_health = get_psy_health()
 	
 	if psy_table.actor_zombied then
@@ -1098,6 +1135,10 @@ function manage_psy_health(time_delta)
 		return
 	else
 		local rate = get_psy_health_regeneration()
+		if extra_tick and rate <= 0 then
+			if PSY_DEBUG then printdbg_psy(false, "extra psy tick from another mod: rate %f, no drain", rate) end
+			return
+		end
 		if rate < 0 and local_delta > c_time_skip_sec then
 			--time skip while awake (fast travel, waiting, a sleep mod that skips time before or without actor_on_sleep):
 			--hours of drain at once would kill the player at full psy health
@@ -1152,9 +1193,22 @@ end
 
 
 --"Campfires regenerate psy health" mode (idea from Cozy Campfires by Voland33)
+--true when any lit campfire is in range (vanilla get_nearby_campfire returns the first one in range, lit or not)
 local function find_lit_campfire(dist)
-	local campfire = bind_campfire.get_nearby_campfire(dist, true)
-	return (campfire and campfire:is_on()) and true or false
+	local bc = bind_campfire
+	local all = bc and bc.campfires_all
+	local actor = db.actor
+	if type(all) ~= "table" or not actor then
+		local campfire = bc and bc.get_nearby_campfire(dist, true)
+		return (campfire and campfire:is_on()) and true or false
+	end
+	local pos, reach = actor:position(), dist + 4   --same reach as get_nearby_campfire (it adds 4 to the squared distance)
+	for _, binder in pairs(all) do
+		local cf = binder and binder.campfire
+		local obj = cf and binder.object
+		if obj and cf:is_on() and pos:distance_to_sqr(obj:position()) <= reach then return true end
+	end
+	return false
 end
 
 function get_nearby_lit_campfire_bonus(dist)

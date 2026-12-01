@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.5.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.7.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -675,6 +675,71 @@
 	</string>
 	<string id="st_psy_stress_nightmare_sweat">
 		<text>Вы просыпаетесь от кошмара в холодном поту.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_enabled">
+		<text>NPC замечают стресс</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_enabled_desc">
+		<text>\n
+		Когда вы открываете диалог в состоянии стресса, сталкер может сказать что-то о вашем виде (одна строка в окне диалога, только текст). Враги, зомбированные, Монолит и Грех так не делают.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_from_stage">
+		<text>NPC замечают начиная с</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_from_stage_desc">
+		<text>\n
+		Стадия стресса, с которой NPC могут что-то сказать: первая или вторая (см. Стадии стресса).</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_npc_stage_1">
+		<text>Первая стадия стресса</text>
+	</string>
+	<string id="ui_mcm_lst_psy_stress_npc_stage_2">
+		<text>Вторая стадия стресса</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_chance">
+		<text>Шанс реплики (%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_chance_desc">
+		<text>\n
+		Шанс, что сталкер что-то скажет, когда вы открываете с ним диалог на этой стадии стресса. 100 % = каждый раз, но не чаще перерыва.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_npc_notice_cooldown_hours">
+		<text>Перерыв для одного NPC (игровые часы)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_npc_notice_cooldown_hours_desc">
+		<text>\n
+		Сколько ждёт один и тот же сталкер, прежде чем снова что-то сказать. 0 = без перерыва. Не сохраняется: загрузка сохранения его сбрасывает.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_companion_comments">
+		<text>Напарники комментируют</text>
+	</string>
+	<string id="ui_mcm_psy_stress_companion_comments_desc">
+		<text>\n
+		Когда стресс доходит до второй стадии или сильного стресса, напарник ближе 20 м может что-то сказать через КПК (не чаще раза в 3 игровых часа).</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_hit_stress_radiation">
+		<text>Радиация вызывает стресс от ран</text>
+	</string>
+	<string id="ui_mcm_psy_stress_hit_stress_radiation_desc">
+		<text>
+
+		Выкл. (по умолчанию): удары радиационных полей (около 10 в секунду внутри поля) не вызывают стресс от ран; радиация вредит как обычно. Вкл.: считается каждый удар, как в оригинальном моде.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psy_hit_difficulty">
+		<text>Пси-атаки зависят от сложности</text>
+	</string>
+	<string id="ui_mcm_psy_stress_psy_hit_difficulty_desc">
+		<text>
+
+		Контролёры, пси-шторма и пси-излучатели наносят пси-урон с множителем сложности G.A.M.M.A. (от 0.65 на самой лёгкой до 1.2 на самой тяжёлой), как и остальной урон. Нужен Actor Damage Balancer из G.A.M.M.A. Пси-аномалии его уже учитывают.</text>
 	</string>
 
 	<!-- 

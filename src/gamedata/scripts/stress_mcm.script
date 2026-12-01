@@ -10,6 +10,7 @@ local default = {
 	drain = 104,
 	hit_stress = 22.4,
 	wounded_stress = 112,
+	hit_stress_radiation = false,
 
 	safe_distance_to_camp = 35,
 	danger_distance_static_anomaly = 30,
@@ -52,6 +53,7 @@ local default = {
 	controller_damage_multiplier = 50,
 	controller_damage_max_distance = 50,
 	psy_anomaly_damage = 35,
+	psy_hit_difficulty = true,
 
 	severe_threshold = 25,
 	nightmares_enabled = true,
@@ -82,6 +84,11 @@ local default = {
 	coping_tv = 50,
 	coping_campfire_company = 25,
 	coping_cooldown_hours = 1,
+	npc_notice_enabled = true,
+	npc_notice_from_stage = 2,
+	npc_notice_chance = 35,
+	npc_notice_cooldown_hours = 24,
+	companion_comments = true,
 }
 --]]
 
@@ -163,6 +170,7 @@ function on_mcm_load()
 		{ id = "drain", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = 104},
 		{ id = "hit_stress", type = "track", val = 2, min = 0, max = 50, step = 0.1, prec = 1, def = 22.4},
 		{ id = "wounded_stress", type = "track", val = 2, min = 0, max = 250, step = 0.1, prec = 1, def = 112},
+		{ id = "hit_stress_radiation", type = "check", val = 1, def = false},
 		{ type = "line"},
 		--{ id = "enviroment_evaluation", type = "title", text = "Environmental evaluation config"},
 		{ id = "title_enviromentevaluation", type = "title", text = "ui_mcm_menu_psy_stress_title_enviromentevaluation"},
@@ -229,6 +237,11 @@ function on_mcm_load()
 		{ id = "coping_tv", type = "track", val = 2, min = 0, max = 150, step = 5, prec = 0, def = 50},
 		{ id = "coping_campfire_company", type = "track", val = 2, min = 0, max = 150, step = 5, prec = 0, def = 25},
 		{ id = "coping_cooldown_hours", type = "track", val = 2, min = 0, max = 12, step = 0.5, prec = 1, def = 1},
+		{ id = "npc_notice_enabled", type = "check", val = 1, def = true},
+		{ id = "npc_notice_from_stage", type = "list", val = 2, def = 2, content = { {1, "psy_stress_npc_stage_1"}, {2, "psy_stress_npc_stage_2"} } },
+		{ id = "npc_notice_chance", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = 35},
+		{ id = "npc_notice_cooldown_hours", type = "track", val = 2, min = 0, max = 72, step = 1, prec = 0, def = 24},
+		{ id = "companion_comments", type = "check", val = 1, def = true},
 		{ type = "line"},
 		--{ id = "additional_options", type = "title", text = "Addtional options"},
 		{ id = "title_additionaloptions", type = "title", text = "ui_mcm_menu_psy_stress_title_additionaloptions"},
@@ -237,6 +250,7 @@ function on_mcm_load()
 		{ id = "controller_damage_multiplier", type = "track", val = 2, min = 25, max = 150, step = 1, prec = 0, def = 50},
 		{ id = "controller_damage_max_distance", type = "track", val = 2, min = 25, max = 150, step = 1, prec = 0, def = 50},
 		{ id = "psy_anomaly_damage", type = "track", val = 2, min = 0, max = 500, step = 1, prec = 0, def = 35},
+		{ id = "psy_hit_difficulty", type = "check", val = 1, def = true},
 		},
 	}
 	

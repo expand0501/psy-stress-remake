@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<string_table>
+	<string id="st_psy_stress_npc_friendly_1">
+		<text>Тише, брат. Тебя трясёт. Посиди у костра, отойди.</text>
+	</string>
+	<string id="st_psy_stress_npc_friendly_2">
+		<text>Эй, ты в порядке? Выглядишь так, будто неделю не спал.</text>
+	</string>
+	<string id="st_psy_stress_npc_friendly_3">
+		<text>Дыши, дружище. Что бы там ни было, оно уже позади.</text>
+	</string>
+	<string id="st_psy_stress_npc_friendly_4">
+		<text>Присядь, передохни. Здесь за тобой никто не гонится.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_neutral_1">
+		<text>Ну и вид у тебя, сталкер. Зона в голову лезет?</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_2">
+		<text>Руки-то трясутся. Неудачная ходка?</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_3">
+		<text>Эй, что с глазами? Мерещится что-то?</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_4">
+		<text>Поспал бы ты, мужик. Сам не свой.</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_5">
+		<text>Держись. Я видел, как такие ломаются.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_trader_1">
+		<text>С призраками не торгую. Выспись, потом поговорим.</text>
+	</string>
+	<string id="st_psy_stress_npc_trader_2">
+		<text>Сегодня пересчитай деньги дважды, а то ты сам не свой.</text>
+	</string>
+	<string id="st_psy_stress_npc_trader_3">
+		<text>Спокойно. Дела подождут, пока ты дёргаться перестанешь.</text>
+	</string>
+	<string id="st_psy_stress_npc_trader_4">
+		<text>Таблетки на полке, если надо. И не смотри на меня так.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_medic_1">
+		<text>Глаза у тебя... это Зона говорит. Пси-блокада или отдых. Сейчас же.</text>
+	</string>
+	<string id="st_psy_stress_npc_medic_2">
+		<text>Зрачки расширены, руки дрожат. Классическая пси-перегрузка. Садись.</text>
+	</string>
+	<string id="st_psy_stress_npc_medic_3">
+		<text>Не ходи туда в таком виде. Сначала выспись, иначе не вернёшься.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_companion_1">
+		<text>Эй. Ты здесь не один, слышишь?</text>
+	</string>
+	<string id="st_psy_stress_npc_companion_2">
+		<text>Я прикрою. Просто дыши.</text>
+	</string>
+	<string id="st_psy_stress_npc_companion_3">
+		<text>Скоро передохнём. Держись.</text>
+	</string>
+	<string id="st_psy_stress_npc_companion_4">
+		<text>Ты что-то притих. Поговори со мной.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_severe_1">
+		<text>С кем ты разговариваешь? Там никого нет.</text>
+	</string>
+	<string id="st_psy_stress_npc_severe_2">
+		<text>Сталкер... опусти ствол. Посмотри на меня. Это всего лишь я.</text>
+	</string>
+	<string id="st_psy_stress_npc_severe_3">
+		<text>Ты белый как мел. Ты тоже это слышал?</text>
+	</string>
+	<string id="st_psy_stress_npc_severe_4">
+		<text>Тихо... тихо. Что бы ты ни слышал, это не по-настоящему.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_dolg_1">
+		<text>Соберись, сталкер. Зона питается слабостью.</text>
+	</string>
+	<string id="st_psy_stress_npc_dolg_2">
+		<text>Покажись медику, пока не стал опасен сам для себя.</text>
+	</string>
+	<string id="st_psy_stress_npc_dolg_3">
+		<text>Дисциплина держит голову ясной. Ты свою потерял.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_freedom_1">
+		<text>Брат, тебе бы покурить и поспать подольше. Поверь.</text>
+	</string>
+	<string id="st_psy_stress_npc_freedom_2">
+		<text>Расслабься. Зона просто с тобой играет.</text>
+	</string>
+	<string id="st_psy_stress_npc_freedom_3">
+		<text>Возьми выпить, сядь, послушай гитару. Рецепт от доктора.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_csky_1">
+		<text>Зона тебя сильно приложила. Отдохни, пока можно.</text>
+	</string>
+	<string id="st_psy_stress_npc_csky_2">
+		<text>Держись пока подальше от выбросов. Голова не выдержит.</text>
+	</string>
+	<string id="st_psy_stress_npc_csky_3">
+		<text>Мы теряли хороших людей с таким взглядом. Береги себя.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_ecolog_1">
+		<text>Повышенная стрессовая реакция, тремор... Вас бы под наблюдение.</text>
+	</string>
+	<string id="st_psy_stress_npc_ecolog_2">
+		<text>Любопытно. Длительное пси-воздействие. Сколько часов вы спали?</text>
+	</string>
+	<string id="st_psy_stress_npc_ecolog_3">
+		<text>Пожалуйста, избегайте пси-полей, пока показатели не придут в норму.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_army_1">
+		<text>Боец... то есть сталкер. Вид у тебя контуженный. Присядь.</text>
+	</string>
+	<string id="st_psy_stress_npc_army_2">
+		<text>Видал я такой взгляд в окопах. Иди поспи.</text>
+	</string>
+	<string id="st_psy_stress_npc_army_3">
+		<text>Палец со спуска убери, ты дёрганый.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_comment_1">
+		<text>Ты сегодня какой-то дёрганый. Давай найдём костёр и отдохнём.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_2">
+		<text>Ты в порядке? Всё время оглядываешься.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_3">
+		<text>Притормози, нам некуда спешить. Дыши.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_4">
+		<text>Это место на тебя давит. На меня тоже, если честно.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_comment_severe_1">
+		<text>Эй! Очнись! Там ничего нет!</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_severe_2">
+		<text>У тебя глаза не те, мужик. Надо тебя отсюда вытаскивать.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_severe_3">
+		<text>Поговори со мной. Что ты слышишь? ...Я вот ничего не слышу.</text>
+	</string>
+
+</string_table>

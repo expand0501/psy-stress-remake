@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="windows-1251" standalone="yes" ?>
+<string_table>
+	<string id="st_psy_stress_npc_friendly_1">
+		<text>Easy, brother. You're shaking. Sit by the fire a while.</text>
+	</string>
+	<string id="st_psy_stress_npc_friendly_2">
+		<text>Hey, you alright? You look like you haven't slept in days.</text>
+	</string>
+	<string id="st_psy_stress_npc_friendly_3">
+		<text>Breathe, friend. Whatever it was, it's behind you now.</text>
+	</string>
+	<string id="st_psy_stress_npc_friendly_4">
+		<text>Take a load off. Nobody's chasing you here.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_neutral_1">
+		<text>You look like hell, stalker. The Zone getting into your head?</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_2">
+		<text>Your hands are shaking. Bad trip out there?</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_3">
+		<text>Whoa, what's with the eyes? You seeing things?</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_4">
+		<text>Get some sleep, man. You're not yourself.</text>
+	</string>
+	<string id="st_psy_stress_npc_neutral_5">
+		<text>Keep it together. I've seen guys crack like that.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_trader_1">
+		<text>I don't trade with ghosts. Get some sleep, then we talk.</text>
+	</string>
+	<string id="st_psy_stress_npc_trader_2">
+		<text>Count your money twice today, you look like you'd miss something.</text>
+	</string>
+	<string id="st_psy_stress_npc_trader_3">
+		<text>Easy now. Business can wait until you stop twitching.</text>
+	</string>
+	<string id="st_psy_stress_npc_trader_4">
+		<text>Pills are on the shelf, if you need them. Don't look at me like that.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_medic_1">
+		<text>Your eyes... that's the Zone talking. Psy-Block, or rest. Now.</text>
+	</string>
+	<string id="st_psy_stress_npc_medic_2">
+		<text>Pupils wide, hands shaking. Classic psy strain. Sit down.</text>
+	</string>
+	<string id="st_psy_stress_npc_medic_3">
+		<text>Don't go back out like this. Sleep first, or you won't come back.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_companion_1">
+		<text>Hey. You're not alone out here, alright?</text>
+	</string>
+	<string id="st_psy_stress_npc_companion_2">
+		<text>I've got your back. Just breathe.</text>
+	</string>
+	<string id="st_psy_stress_npc_companion_3">
+		<text>We'll rest soon. Hang in there.</text>
+	</string>
+	<string id="st_psy_stress_npc_companion_4">
+		<text>You've gone quiet. Talk to me.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_severe_1">
+		<text>Who are you talking to? There's nobody there.</text>
+	</string>
+	<string id="st_psy_stress_npc_severe_2">
+		<text>Stalker... lower the gun. Look at me. It's just me.</text>
+	</string>
+	<string id="st_psy_stress_npc_severe_3">
+		<text>You're white as a sheet. Did you hear it too?</text>
+	</string>
+	<string id="st_psy_stress_npc_severe_4">
+		<text>Easy... easy. Whatever you're hearing, it isn't real.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_dolg_1">
+		<text>Pull yourself together, stalker. The Zone feeds on weakness.</text>
+	</string>
+	<string id="st_psy_stress_npc_dolg_2">
+		<text>See the medic before you become a danger to yourself.</text>
+	</string>
+	<string id="st_psy_stress_npc_dolg_3">
+		<text>Discipline keeps the mind clear. You've lost yours.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_freedom_1">
+		<text>Man, you need a smoke and a long nap. Trust me.</text>
+	</string>
+	<string id="st_psy_stress_npc_freedom_2">
+		<text>Chill, chill. The Zone's just messing with you.</text>
+	</string>
+	<string id="st_psy_stress_npc_freedom_3">
+		<text>Grab a drink, sit down, listen to the guitar. Doctor's orders.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_csky_1">
+		<text>The Zone hit you hard. Rest while you can.</text>
+	</string>
+	<string id="st_psy_stress_npc_csky_2">
+		<text>Stay away from emissions for a while. Your head can't take it.</text>
+	</string>
+	<string id="st_psy_stress_npc_csky_3">
+		<text>We've lost good people with that look in their eyes. Take care.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_ecolog_1">
+		<text>Elevated stress response, tremor... You should be under observation.</text>
+	</string>
+	<string id="st_psy_stress_npc_ecolog_2">
+		<text>Interesting. Prolonged psy exposure. How many hours have you slept?</text>
+	</string>
+	<string id="st_psy_stress_npc_ecolog_3">
+		<text>Please avoid psy fields until your readings return to normal.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_army_1">
+		<text>Soldier... I mean, stalker. You look shell-shocked. Sit down.</text>
+	</string>
+	<string id="st_psy_stress_npc_army_2">
+		<text>I've seen that stare in the trenches. Get some sleep.</text>
+	</string>
+	<string id="st_psy_stress_npc_army_3">
+		<text>Keep your finger off the trigger, you're twitchy.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_comment_1">
+		<text>You're jumpy today. Let's find a fire and rest.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_2">
+		<text>You alright? You keep looking over your shoulder.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_3">
+		<text>Slow down, we don't have to rush. Breathe.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_4">
+		<text>This place is getting to you. Me too, honestly.</text>
+	</string>
+
+	<string id="st_psy_stress_npc_comment_severe_1">
+		<text>Hey! Snap out of it! There's nothing there!</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_severe_2">
+		<text>Your eyes are wrong, man. We need to get you out of here.</text>
+	</string>
+	<string id="st_psy_stress_npc_comment_severe_3">
+		<text>Talk to me. What do you hear? ...Because I hear nothing.</text>
+	</string>
+
+</string_table>
