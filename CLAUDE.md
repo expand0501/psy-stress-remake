@@ -101,8 +101,9 @@ After loading a save the log should contain:
   not in base GAMMA, expected). Lua errors: only the 4 known base GAMMA ones (`a_faction_prices`, `mags_patches`,
   `zz_ui_inventory_better_stats_bars`, `zzz_mspizza_godis_zoomcalc`), none of ours. `regen_zero` there: empty belt, psy falls at
   slider 0 and 100 (stressed), nothing but our tick writes psy. After the tests MO2 stays on profile `G.A.M.M.A`.
-- **1.5.0 coping habits (2026-12-01), bumped and built 2026-12-02 (`dist\current\Psy_Stress_Remake_by_Expand_1.5.0.zip`, with the
-  artefact fix above), not committed, not checked in game by Expand.** Run
+- **1.5.0 coping habits (2026-12-01), released 2026-12-02**: commit `ace9aea`, tag `v1.5.0`, GitHub Release v1.5.0 (Latest; notes
+  list 1.1.0-1.4.0 too, never released separately). Zip `dist\current\Psy_Stress_Remake_by_Expand_1.5.0.zip` with the artefact fix
+  above. Autotested only (real paths included, both profiles); not played by Expand before the release. Run
   `20261202-010628` (profile `Claude Test`, live link, save `claude_test`, QUARK): `coping_basics` 26, `coping_music` 8, `coping_cat` 5,
   `coping_tv` 9, `coping_campfire` 6, `coping_save` 2; all PASS, 0 Lua errors, 0 FATAL. **Verified**: song +0.080 / +0.120 with a
   companion / slider 20 = +0.200, cooldown also after a save and load, cat +0.050 on a spawned cat, a spawned TV gets indexed and
