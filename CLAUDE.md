@@ -65,6 +65,61 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- **Negative artefact psy protection fix (in 1.5.0, 2026-12-02, player report on 1.0.4)**: "basic psy regeneration 100 drains
+  like crazy, 0 regenerates fast". Cause (**verified** in code): `get_psy_health_regeneration` used the belt's summed
+  `telepatic_immunity` (negative for many GAMMA artefacts, e.g. -0.123 = ~25x the basic drain) x `psy_regen_ratio` (slider / 26).
+  Base GAMMA Psy rework clamps that term at 0 (**verified** `gamma-main`); ours never did (since 0.8.3). Fix: `math.max(.., 0)`,
+  Expand's choice. "0 regenerates fast" is **unknown** (at 0 only campfire regen mode can add psy). Repro: belt an artefact with
+  negative psy protection (GAMMA final values: Ice -0.13, Medusa / Glass -0.069; Gravi is 0), slider 26 vs 100: before the fix
+  psy falls, faster at 100. Autotest (profile `Claude Test`, live link = 1.5.0 `src`, save `claude_test`, QUARK): run
+  `20261202-012300` `basics` 17, `logic` 61, `live` 6 PASS; `neg_artefact` and `sandbox_fix` failed on runner bugs only
+  (tolerance ignored wound stress from af_ice lowering health; `src_version` hard-coded 1.0.3), fixed; re-run `20261202-012633`
+  `neg_artefact` 19, `sandbox_fix` 12 PASS. 0 Lua errors, 0 FATAL. **Verified**: af_ice alone on the belt (sum -0.043, part
+  condition) gives exactly the empty-belt rate at slider 26 and 100; 60 game s at slider 100 changed psy -0.00293 (clamped
+  expectation -0.00291, the old code -0.105). Runner's own formulas in `logic` / `live` / `sleep_noinfo` / `sandbox_fix` now clamp too.
+  "0 regenerates fast": scenario `regen_zero` (run `20261202-013402`, 11 PASS): at slider 0 the mod's rate is never positive
+  (stressed, night, cover, camp, campfire, all calm, asleep = 0; campfire regen mode uses its own slider); live 60 game s at 0
+  psy -0.00226, all of it the mod's own tick, nothing else wrote psy (test belt af_kevlar, af_eye, hide_boar). **Verified**:
+  our code can't regenerate at 0. **Inference** for the player: another source, e.g. Perk-Based Artefacts (base GAMMA) adds
+  psy directly (Lucifer, Scar) or runs our `manage_psy_health` 3x per Signet near a lit campfire / 2x per Chain (read in its
+  code, not tested: the test character has none of them). Ask the player for the belt and a log with psy debug on.
+- **1.5.0 coping, real paths (2026-12-02)**: run `20261202-013402` + re-run `20261202-013758` (profile `Claude Test`, live link,
+  save `claude_test`): `coping_guitar_real` 5 (guitar_a via the inventory use functor `guitar_anim.play_guitar_anim`, real song
+  38 s, +0.080, input locked and given back), `coping_cat_real` 6 (Hideout Furniture `use_callback_simple` = the use key path,
+  +0.050; radial menu `use_callback` right after = cooldown), `coping_tv_load` 6 (TV placed, saved, loaded: indexed after the
+  load, calming 0.5; the inference "wrapper installed before objects bind" is now **verified**), `coping_campfire_real` 10 (real
+  `campfire` zone spawned like Placeable Campfires, lit via its bind_campfire binder; a squad recruited with
+  `dialogs_axr_companion.become_actor_companion`: calming 0.25, 0 with the fire out). The first campfire run failed only because
+  the runner lit it with the game object's `turn_on` (no effect); lit through the binder it passes. 0 Lua errors, 0 FATAL.
+  Known limit (original logic, not seen in tests): vanilla `get_nearby_campfire` returns the first campfire in range, lit or not,
+  so an unlit campfire listed first could hide a lit one nearby.
+- **1.5.0 in profile `G.A.M.M.A` (2026-12-02)**: Expand disabled 1.0.2 and enabled the live link there. Run `20261202-014257`
+  (save `claude_test2`, `-Isolated`, QUARK): `basics` 16, `logic` 61, `live` 6, `neg_artefact` 13, `sandbox_fix` 12, `coping_basics` 25,
+  `coping_guitar_real` 5 (song 56 s, +0.080), `coping_cat_real` 6, `coping_campfire_real` 10 (two unlit level campfires at 12.8 / 20 m,
+  ours listed first), `regen_zero` 11: all PASS, 0 FATAL. Skips: `neg_on_belt` (the new-game character has no belt slot, af_ice
+  could not go on the belt: the stubbed formula part passed, the real-belt part ran only in `Claude Test`), TV hook (Functional TV
+  not in base GAMMA, expected). Lua errors: only the 4 known base GAMMA ones (`a_faction_prices`, `mags_patches`,
+  `zz_ui_inventory_better_stats_bars`, `zzz_mspizza_godis_zoomcalc`), none of ours. `regen_zero` there: empty belt, psy falls at
+  slider 0 and 100 (stressed), nothing but our tick writes psy. After the tests MO2 stays on profile `G.A.M.M.A`.
+- **1.5.0 coping habits (2026-12-01), bumped and built 2026-12-02 (`dist\current\Psy_Stress_Remake_by_Expand_1.5.0.zip`, with the
+  artefact fix above), not committed, not checked in game by Expand.** Run
+  `20261202-010628` (profile `Claude Test`, live link, save `claude_test`, QUARK): `coping_basics` 26, `coping_music` 8, `coping_cat` 5,
+  `coping_tv` 9, `coping_campfire` 6, `coping_save` 2; all PASS, 0 Lua errors, 0 FATAL. **Verified**: song +0.080 / +0.120 with a
+  companion / slider 20 = +0.200, cooldown also after a save and load, cat +0.050 on a spawned cat, a spawned TV gets indexed and
+  calms 0.5 (neutral stress multiplier 0.500), campfire + companion 0.25. Not covered: a TV already placed when a save loads
+  (the test TV was spawned after the load), the real guitar item use (input lock / sound / timers were stubbed), the real
+  cat interaction key, a real campfire and a recruited companion, profile `G.A.M.M.A`.
+  Reading as rest shipped in 1.1.0.
+  Rewards (psy once, cooldown `coping_cooldown_hours` in game hours, saved in m_data `psy_stress_effects` v1 as CTime tables):
+  guitar/harmonica song played to the end (wraps `guitar_anim.play_guitar` / `holster_guitar`, called by name in their module;
+  < 10 s = nothing; +50 % with a companion within 15 m), hideout cat (wraps `bind_hideout_cat.toggle_hideout_cat`, Hideout
+  Furniture resolves `ui_on_interaction` through `_G` per call, **verified** `bind_hf_base.get_function_from_field`; reward only
+  for section `placeable_hideout_cat`). Calming (stress multiplier, like a campfire): new `arszi_psy.set_coping_calming` term in
+  `get_stress_multiplier`, sent once per second by `coping_update`: TV on within 6 m (TV ids indexed by wrapping
+  `bind_furniture_tv.init`; its own TV list is a local), lit campfire (`arszi_psy.is_campfire_lit_near`, both campfire modes) with a
+  companion (`axr_companions.non_task_companions`) within 15 m. Off in combat. Base GAMMA 0.9.5 ships Guitar Animation and Hideout
+  Cat (**verified** modlist); the TV mod only Expand's build. Vanilla guitar gives no psy (**verified** `items_anim.ltx`).
+  Inference to prove: the binder wrapper is installed before TV objects bind (on_game_start before level objects).
 - **1.4.0 shaking hands (2026-12-01), built (`dist\current\Psy_Stress_Remake_by_Expand_1.4.0.zip`), autotested, confirmed
   working in game by Expand 2026-12-01; committed and tagged `v1.4.0`**. GitHub Release not published (ask first). Decision (Expand): our own tremor `.anm`,
   no reuse of lizzardman's files. The camera also uses our own anm (vanilla `camera_effects` files live in the .db archives

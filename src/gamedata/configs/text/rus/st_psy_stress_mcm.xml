@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.4.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.5.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -612,6 +612,62 @@
 	<string id="ui_mcm_psy_stress_camera_shake_strength_desc">
 		<text>\n
 		Насколько сильно дрожит камера. 100 % = задуманная сила, 0 % = без дрожи.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_enabled">
+		<text>Способы успокоиться</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_enabled_desc">
+		<text>\n
+		Спокойные занятия снижают пси-стресс: игра на гитаре, кот в убежище, телевизор в убежище, горящий костёр рядом с напарниками. Каждое работает, только если установлен его мод.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_guitar">
+		<text>Песня на гитаре (% пси-здоровья)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_guitar_desc">
+		<text>\n
+		Сколько пси-здоровья восстанавливает песня, сыгранная до конца. На 50 % больше, если рядом напарник.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_cat">
+		<text>Погладить кота (% пси-здоровья)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_cat_desc">
+		<text>\n
+		Сколько пси-здоровья восстанавливает кот в убежище (Hideout Cat for Hideout Furniture).</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_tv">
+		<text>Телевизор (% снижения стресса)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_tv_desc">
+		<text>\n
+		Пока включённый телевизор в убежище ближе 6 м, стресс ниже на эту величину, как у костра (Functional TV for Hideout Furniture). 100 % гасит обычный стресс.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_campfire_company">
+		<text>Костёр с напарниками (% снижения стресса)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_campfire_company_desc">
+		<text>\n
+		Дополнительное снижение стресса у горящего костра, если напарник ближе 15 м, сверх настройки костра.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_cooldown_hours">
+		<text>Перерыв между занятиями (игровые часы)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_cooldown_hours_desc">
+		<text>\n
+		Через сколько то же занятие (гитара или кот) снова восстанавливает пси-здоровье. 0 = без перерыва.</text>
+	</string>
+
+	<string id="st_psy_stress_coping_music">
+		<text>Музыка успокаивает нервы.</text>
+	</string>
+
+	<string id="st_psy_stress_coping_cat">
+		<text>Кот мурлычет. Становится спокойнее.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">

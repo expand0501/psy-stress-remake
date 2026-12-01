@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.4.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.5.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -146,6 +146,7 @@ local apply_rest                       --defined next to actor_on_sleep
 local update_gate_next = 0
 local env_refresh_next = 0
 local env_cache = { in_safe_base = false, campfire_lit = false }
+local coping_calming = 0               --extra stress reduction set by psy_stress_effects (TV, campfire with companions)
 local static_anomaly_positions = {}    --cached positions of static anomaly zones (they never move)
 local artefact_psy_immunity = {}       --cached telepatic immunity per artefact section
 
@@ -389,7 +390,7 @@ function on_game_load()
 	if (not psy_table.actor_psy_health) then
 		psy_table.actor_psy_health = db.actor.psy_health and db.actor.psy_health or 1
 	end
-	
+	coping_calming = 0
 end
 
 
@@ -1115,7 +1116,9 @@ function get_psy_health_regeneration(asleep)
 	--asleep (optional): true = sleeping rate even when the "actor_is_sleeping" info is already gone (actor_on_sleep)
 	local awake = (not asleep) and (not db.actor:has_info("actor_is_sleeping"))
 	local bonus_psy_heal_booster = get_telepatic_protection_booster() / c_psy_health_regen_booster_divider * psy_regen_ratio
-	local bonus_psy_heal_artefacts = get_telepatic_protection_artefacts() / c_psy_health_regen_artefacts_divider * psy_regen_ratio
+	--negative psy protection of artefacts only weakens defence against psy hits, no drain (as in G.A.M.M.A. Psy rework);
+	--before the clamp the regeneration slider multiplied that drain
+	local bonus_psy_heal_artefacts = math.max(get_telepatic_protection_artefacts(), 0) / c_psy_health_regen_artefacts_divider * psy_regen_ratio
 	local bonus_psy_heal_campfire = get_nearby_lit_campfire_bonus(safe_distance_to_campfire)
 	local stress_multiplier = awake and get_stress_multiplier() or -1
 	
@@ -1189,7 +1192,7 @@ function get_stress_multiplier()
 	local active_thirst_stress = psy_env_state.dehydration * thirst_stress_increase
 	local active_sleepness_stress = psy_env_state.sleepness * sleepness_stress_increase
 	
-	stress_multiplier = stress_multiplier - active_surge_cover_calming - active_safe_camp_calming - active_campfire_calming +
+	stress_multiplier = stress_multiplier - active_surge_cover_calming - active_safe_camp_calming - active_campfire_calming - coping_calming +
 	  active_surge_stress + active_ungerground_stress + active_azone_close_stress + active_anomaly_sense_stress + active_combat_stress +
 	  active_nighttime_stress + active_hunger_stress + active_thirst_stress + active_sleepness_stress
 	
@@ -1337,6 +1340,22 @@ end
 function is_near_campfire()
 	--cached result of the once-per-second environment check
 	return (not c_psy_health_cozy_campfire_enabled) and env_cache.campfire_lit or false
+end
+
+
+--a lit campfire within the campfire distance, in both campfire modes (cached result of the environment check)
+function is_campfire_lit_near()
+	return env_cache.campfire_lit and true or false
+end
+
+
+--Psy Stress Remake effects, coping habits: extra stress reduction (0 = none, 0.5 = 50 %), set once per second
+function set_coping_calming(value)
+	coping_calming = clamp(tonumber(value) or 0, 0, 3)
+end
+
+function get_coping_calming()
+	return coping_calming
 end
 
 

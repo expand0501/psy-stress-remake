@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.4.0 - stress effects
+-- Psy Stress Remake by Expand 1.5.0 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
@@ -10,6 +10,8 @@
 --   stamina        stamina recovers slower under stress; uneven breathing at medium stamina
 --   shaking        the hands tremble under stress (own additive HUD anim); below the severe threshold the
 --                  camera trembles too (own camera effector, moves the aim)
+--   coping         calm activities lower stress: a finished guitar song or petting the hideout cat restores psy health
+--                  (cooldown); watching a hideout TV or sitting at a lit campfire with companions lowers the stress
 --
 -- Psy Stress is read through arszi_psy's public functions only (get_stress_stage, get_psy_health,
 -- change_psy_health, rest_time_skip). arszi_psy.actor_on_sleep asks get_sleep_recovery_factor() below.
@@ -44,6 +46,12 @@ local defaults = {
 	hands_strength = 100,
 	camera_shake_enabled = true,
 	camera_shake_strength = 100,
+	coping_enabled = true,
+	coping_guitar = 8,
+	coping_cat = 5,
+	coping_tv = 50,
+	coping_campfire_company = 25,
+	coping_cooldown_hours = 1,
 	psy_debug = false,
 }
 
@@ -695,6 +703,190 @@ end
 
 
 --------------------------------------------------------------------------------
+-- Coping habits
+--------------------------------------------------------------------------------
+-- Rewards (psy health once, cooldown in game hours, saved): a guitar / harmonica song played to the end
+-- (Guitar Animation: play_guitar starts the song, holster_guitar runs when it ended; both are called by name in
+-- their module, so the module fields are the hooks), interacting with the hideout cat (Hideout Cat for Hideout
+-- Furniture: Hideout Furniture calls ui_on_interaction "bind_hideout_cat.toggle_hideout_cat" through _G each time).
+-- Calming (stress reduction while it lasts, sent to arszi_psy.set_coping_calming once per second): a hideout TV that
+-- is on within c_tv_dist (Functional TV for Hideout Furniture: its binder init is wrapped to index the TV ids), and a
+-- lit campfire with a companion within c_company_dist. Each mod is optional: a missing one leaves its activity out.
+local c_coping_tick_ms = 1000
+local c_company_dist_sqr = 15 * 15
+local c_tv_dist_sqr = 6 * 6
+local c_song_min_ms = 10000         -- a song shorter than this (interrupted, broken file) gives nothing
+local c_company_song_bonus = 0.5    -- with a companion near: +50 % of the song reward
+local c_cat_section = "placeable_hideout_cat"
+local coping_next_tick = 0
+local coping_now = 0                -- calming last sent to arszi_psy
+local coping_why = ""               -- what calms now (debug, logged on change)
+local coping_last = {}              -- activity -> game time of its last reward (CTime as a table; saved)
+local song_start = nil              -- time_global when a song started
+local tv_ids = {}                   -- ids of objects bound by the TV binder (pruned when gone)
+
+local function companions_near(actor)
+	local list = axr_companions and axr_companions.non_task_companions
+	if type(list) ~= "table" then return 0 end
+	local pos = actor:position()
+	local n = 0
+	for id in pairs(list) do
+		local npc = level.object_by_id(id)
+		if npc and npc:alive() and npc:position():distance_to_sqr(pos) < c_company_dist_sqr then n = n + 1 end
+	end
+	return n
+end
+
+local function in_combat()
+	local fighting = xr_combat_ignore and xr_combat_ignore.fighting_with_actor_npcs
+	return type(fighting) == "table" and next(fighting) ~= nil
+end
+
+-- seconds since the last reward of this kind, or nil
+local function since_last(kind)
+	local t = coping_last[kind]
+	local mod = utils_data
+	if type(t) ~= "table" or not (mod and mod.CTime_from_table) then return nil end
+	local ct = mod.CTime_from_table(t)
+	local now = game.get_game_time()
+	return (ct and now) and now:diffSec(ct) or nil
+end
+
+local function coping_reward(kind, amount)
+	if not cfg_loaded then read_config() end
+	local actor = db.actor
+	if not (cfg.coping_enabled and actor and actor:alive() and amount > 0) then return end
+	local psy = arszi_psy
+	if not (psy and type(psy.change_psy_health) == "function") then return end
+	local cooldown = (tonumber(cfg.coping_cooldown_hours) or 1) * 3600
+	local since = since_last(kind)
+	if since and since >= 0 and since < cooldown then
+		dbg("coping %s: on cooldown (%.0f of %.0f game min)", kind, since / 60, cooldown / 60)
+		return
+	end
+	local mod = utils_data
+	if mod and mod.CTime_to_table then coping_last[kind] = mod.CTime_to_table(game.get_game_time()) end
+	psy.change_psy_health(amount)
+	actor_menu.set_msg(1, game.translate_string(kind == "cat" and "st_psy_stress_coping_cat" or "st_psy_stress_coping_music"), 4)
+	dbg("coping %s: psy +%.3f", kind, amount)
+end
+
+local function song_ended()
+	local start = song_start
+	song_start = nil
+	if not (start and time_global() - start >= c_song_min_ms) then return end
+	local actor = db.actor
+	if not actor then return end
+	local amount = clamp((tonumber(cfg.coping_guitar) or 8) / 100, 0, 1)
+	if companions_near(actor) > 0 then amount = amount * (1 + c_company_song_bonus) end
+	coping_reward("music", amount)
+end
+
+-- wraps mod[name]; after(...) runs after the original with the original's arguments
+local function wrap_after(mod, name, label, after)
+	local original = type(mod) == "table" and mod[name]
+	if type(original) ~= "function" then return false end
+	mod[name] = function(...)
+		local res = pack(original(...))
+		after(...)
+		return unpack(res, 1, res.n)
+	end
+	log(label)
+	return true
+end
+
+local function install_coping_wrappers()
+	if wrapped.coping then return end
+	wrapped.coping = true
+	local function start() song_start = time_global() end
+	wrap_after(guitar_anim, "play_guitar", "guitar songs calm (guitar_anim wrapped)", start)
+	wrap_after(guitar_anim, "holster_guitar", "guitar song end hooked", song_ended)
+	wrap_after(harmonica_anim, "play_harmonica", "harmonica songs calm (harmonica_anim wrapped)", start)
+	wrap_after(harmonica_anim, "holster_guitar", "harmonica song end hooked", song_ended)
+	wrap_after(bind_hideout_cat, "toggle_hideout_cat", "petting the hideout cat calms (bind_hideout_cat wrapped)", function(obj_id)
+		local obj = obj_id and level.object_by_id(obj_id)
+		if obj and obj:section() == c_cat_section then
+			coping_reward("cat", clamp((tonumber(cfg.coping_cat) or 5) / 100, 0, 1))
+		end
+	end)
+	wrap_after(bind_furniture_tv, "init", "hideout TVs calm (bind_furniture_tv wrapped)", function(obj)
+		if obj then tv_ids[obj:id()] = true end
+	end)
+end
+
+local function tv_watched(actor)
+	local pos = actor:position()
+	for id in pairs(tv_ids) do
+		local obj = level.object_by_id(id)
+		if not obj then
+			tv_ids[id] = nil
+		else
+			local binder = obj:binded_object()
+			local w = binder and binder.wrapper
+			if w and w.is_on and obj:position():distance_to_sqr(pos) < c_tv_dist_sqr then return true end
+		end
+	end
+	return false
+end
+
+local function set_calming(value, why)
+	if why ~= coping_why then
+		coping_why = why
+		dbg("coping calming %.2f (%s)", value, why ~= "" and why or "none")
+	end
+	if value == coping_now then return end
+	local psy = arszi_psy
+	if not (psy and type(psy.set_coping_calming) == "function") then return end
+	psy.set_coping_calming(value)
+	coping_now = value
+end
+
+-- actor_on_update: real-time gate first, then once per second
+function coping_update()
+	local tg = time_global()
+	if tg < coping_next_tick then return end
+	coping_next_tick = tg + c_coping_tick_ms
+	local actor = db.actor
+	if not (actor and actor:alive() and cfg.coping_enabled) or in_combat() then
+		set_calming(0, "")
+		return
+	end
+	local calm, why = 0, ""
+	if next(tv_ids) and tv_watched(actor) then
+		calm = calm + clamp((tonumber(cfg.coping_tv) or 50) / 100, 0, 2)
+		why = "tv"
+	end
+	local psy = arszi_psy
+	if psy and type(psy.is_campfire_lit_near) == "function" and psy.is_campfire_lit_near() and companions_near(actor) > 0 then
+		calm = calm + clamp((tonumber(cfg.coping_campfire_company) or 25) / 100, 0, 2)
+		why = why .. " campfire company"
+	end
+	set_calming(calm, why)
+end
+
+-- Public (autotest): calming sent to arszi_psy, number of indexed TVs
+function get_coping_state()
+	return coping_now, size_table and size_table(tv_ids) or 0
+end
+
+local c_save_key = "psy_stress_effects"
+local c_save_version = 1
+
+local function save_state(m_data)
+	m_data[c_save_key] = { v = c_save_version, coping_last = coping_last }
+end
+
+local function load_state(m_data)
+	local d = m_data[c_save_key]
+	coping_last = {}
+	if type(d) ~= "table" or type(d.coping_last) ~= "table" then return end  -- save made without the mod / before 1.5.0
+	for kind, t in pairs(d.coping_last) do
+		if type(kind) == "string" and type(t) == "table" and tonumber(t.Y) then coping_last[kind] = t end
+	end
+end
+
+
+--------------------------------------------------------------------------------
 -- Callbacks
 --------------------------------------------------------------------------------
 local function reset_state()
@@ -714,6 +906,11 @@ local function reset_state()
 	shake_hands = 0
 	shake_cam = 0
 	shake_next_tick = 0
+	-- coping: arszi_psy resets its calming on load; cooldowns come from load_state; TV ids stay (objects rebind)
+	song_start = nil
+	coping_now = 0
+	coping_why = ""
+	coping_next_tick = 0
 end
 
 local function actor_on_first_update()
@@ -734,10 +931,14 @@ end
 function on_game_start()
 	install_sleep_wrapper()
 	install_reading_wrapper()
+	install_coping_wrappers()
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("load_state", load_state)
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
 	RegisterScriptCallback("actor_on_update", fake_sounds_update)
 	RegisterScriptCallback("actor_on_update", stress_body_update)
 	RegisterScriptCallback("actor_on_update", stress_shake_update)
+	RegisterScriptCallback("actor_on_update", coping_update)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end

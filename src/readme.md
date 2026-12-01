@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.4.0**
+**Psy Stress Remake by Expand 1.5.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -26,7 +26,7 @@ Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zon
 **Presets**
 Two drop-down lists at the top of MCM > Psy Stress Remake > General Configuration. Selecting a preset moves the sliders below it to the preset values (press Accept to apply); the sliders can be fine-tuned afterwards.
 - Psy damage preset: Uneasy (3x original), Tense (5x), Harsh (8x), Brutal (10x), Nightmare (15x). Sets basic psy drain, psy stress on receiving damage, psy stress from wounds, Controller psy damage (30% / 40% / 50% / 75% / 100%) and psy anomaly damage (10% / 20% / 35% / 45% / 70% of base G.A.M.M.A.). Default: Harsh.
-- Psy regeneration preset: Steady (1x, original, easiest), Shaken (0.7x), Fragile (0.3x), Broken (0.1x). Sets basic psy regeneration and campfire regeneration. Psy boosters (Psy-Block etc.), psy-protecting artefacts, sleep and surge cover recovery follow the basic regeneration slider. Anabiotic still restores psy health fully. Default: Steady.
+- Psy regeneration preset: Steady (1x, original, easiest), Shaken (0.7x), Fragile (0.3x), Broken (0.1x). Sets basic psy regeneration and campfire regeneration. Psy boosters (Psy-Block etc.), psy-protecting artefacts, sleep and surge cover recovery follow the basic regeneration slider. Artefacts with negative psy protection don't drain psy health (as in G.A.M.M.A. Psy rework); they only weaken your protection against psy attacks. Anabiotic still restores psy health fully. Default: Steady.
 
 **Stress effects**
 MCM > Psy Stress Remake > Stress effects.
@@ -36,6 +36,7 @@ MCM > Psy Stress Remake > Stress effects.
 - Stamina and breathing: under stress stamina recovers slower (first stage 10%, second stage 25%; only recovery, running costs the same), so the game's own heavy breathing also lasts longer. While catching your breath (stamina 40-70%, standing or walking) you breathe unevenly, with the game's breathing sounds; silent under a gas mask (option) and when the game's "Mask breathing sound" option is off. Options: penalty per stage, breathing on/off, volume, gas mask.
 - Shaking hands: under stress your hands tremble, a little at the first stress stage, more at the second, most at severe stress. Only the hands and weapon move, not your view. At severe stress the camera trembles slightly too, which does move your aim. Works together with weapon sway mods (Weapon Inertia Expanded). Options: hands on/off and strength, camera shake on/off and strength.
 - Reading counts as rest: the hours spent reading journals, magazines or playing cards (G.A.M.M.A. Books Pass Time) restore psy health like sleep instead of draining it as time out in the Zone.
+- Coping habits: calm activities help against stress. Playing a guitar or harmonica song to the end restores 8% psy health (+50% with a companion nearby), petting the hideout cat 5%; each at most once per game hour (cooldown option). A hideout TV that is on within 6 m lowers stress by 50%, a lit campfire with a companion within 15 m by another 25%. Not in combat. Each works only with its mod (Guitar Animation and Hideout Cat are in G.A.M.M.A.; the TV needs Functional TV for Hideout Furniture). Options: on/off, amount per activity, cooldown.
 
 **Changes from the original**
 - G.A.M.M.A. hit fix: GAMMA's Actor Damage Balancer cancels engine hits on the player, so being shot or bitten never caused psy stress. psy_stress_gamma_hit_patch.script forwards the real damage to Psy Stress.
@@ -74,6 +75,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.3.0: stamina recovers slower under stress; uneven breathing while catching your breath. New options in Stress effects.
 - 1.3.1: readme text fixes only (wrong version labels next to features). Gameplay same as 1.3.0.
 - 1.4.0: shaking hands under stress; camera shake at severe stress. New options in Stress effects.
+- 1.5.0: coping habits: guitar songs, the hideout cat, a hideout TV and a campfire with companions calm you. New options in Stress effects. Fixed: artefacts with negative psy protection drained psy health, faster the higher the basic psy regeneration slider was set; now they only weaken psy protection, as in G.A.M.M.A. Psy rework.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

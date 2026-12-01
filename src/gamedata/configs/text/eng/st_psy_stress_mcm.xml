@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.4.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.5.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -608,6 +608,62 @@
 	<string id="ui_mcm_psy_stress_camera_shake_strength_desc">
 		<text>\n
 		How strongly the camera shakes. 100 % = intended strength, 0 % = no shaking.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_enabled">
+		<text>Coping habits</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_enabled_desc">
+		<text>\n
+		Calm activities lower psy stress: playing the guitar, petting the hideout cat, watching a hideout TV, sitting at a lit campfire with companions. Each works only when its mod is installed.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_guitar">
+		<text>Guitar song (% psy health)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_guitar_desc">
+		<text>\n
+		Psy health restored when you play a guitar song to the end. +50 % more with a companion nearby.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_cat">
+		<text>Petting the cat (% psy health)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_cat_desc">
+		<text>\n
+		Psy health restored when you pet the hideout cat (Hideout Cat for Hideout Furniture).</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_tv">
+		<text>Watching TV (% stress reduction)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_tv_desc">
+		<text>\n
+		While a hideout TV that is on is within 6 m, stress is lower by this much, like a campfire (Functional TV for Hideout Furniture). 100 % cancels normal stress.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_campfire_company">
+		<text>Campfire with companions (% stress reduction)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_campfire_company_desc">
+		<text>\n
+		Extra stress reduction at a lit campfire when a companion is within 15 m, on top of the campfire setting.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_coping_cooldown_hours">
+		<text>Coping cooldown (game hours)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_coping_cooldown_hours_desc">
+		<text>\n
+		How long until the same activity (guitar or cat) restores psy health again. 0 = no cooldown.</text>
+	</string>
+
+	<string id="st_psy_stress_coping_music">
+		<text>The music calms your nerves.</text>
+	</string>
+
+	<string id="st_psy_stress_coping_cat">
+		<text>The cat purrs. You feel calmer.</text>
 	</string>
 
 	<string id="st_psy_stress_nightmare_woke">
