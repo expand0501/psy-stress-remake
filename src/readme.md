@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.7.0**
+**Psy Stress Remake by Expand 1.7.1**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -82,6 +82,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.5.0: coping habits: guitar songs, the hideout cat, a hideout TV and a campfire with companions calm you. New options in Stress effects. Fixed: artefacts with negative psy protection drained psy health, faster the higher the basic psy regeneration slider was set; now they only weaken psy protection, as in G.A.M.M.A. Psy rework.
 - 1.6.0: NPCs notice your stress: stalkers comment on how you look when you talk to them, companions speak up when it gets worse. New options in Stress effects.
 - 1.7.0: radiation fields no longer cause hit stress; controller, psi-storm and psy emitter attacks follow the G.A.M.M.A. difficulty; any lit campfire in range counts (an unlit one nearby used to hide it); Perk-Based Artefacts' Signet and Chain only add psy recovery instead of multiplying the drain under stress. Two new options.
+- 1.7.1: fixed input cleanup when physical death interrupts the psy-death scene, and kept psi-storm and emitter hits separate from DAO/Arrival aura damage. Extra artefact ticks preserve the pending anomaly stress. Delayed remarks stay with their own dialogue. Voices at a start threshold of 20% or lower use the configured maximum volume.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

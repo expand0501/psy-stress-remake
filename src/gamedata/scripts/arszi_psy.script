@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.7.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.7.1 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -48,6 +48,7 @@ local sleepness_stress_increase = ( stress_mcm.get_config("sleepness_stress_incr
 local zombfication_enabled = stress_mcm.get_config("zombfication_enabled") or false
 local zombfication_chance = ( stress_mcm.get_config("zombfication_chance") or 50 ) / 100
 local fate_of_player_zombfication = false
+local psy_death_input_locked = false
 
 --PSY-HEALTH REGEN AT CAMPFIRES-------------------------------------------------
 --MCM "campfire_psy_mode": "stress" = a lit campfire lowers stress (campfire_stress_reduction),
@@ -300,20 +301,13 @@ function get_controller_tube_damage(obj_position, power)
 end
 
 
---Psy anomalies (Psy Stress Remake): psy hits whose source is an anomaly zone (psy fields and other psy anomalies),
---plus the psy aura of Dynamic Anomalies Overhaul / Arrival (see psy_stress_dao_patch.script).
---Psy emitters (Brain Scorcher, X16, Radar), psi-storms and mutants are not anomalies.
+--Psy anomalies have an anomaly zone as the hit source. The DAO / Arrival aura patch
+--uses its own zone as the source, so actor-sourced hits still follow the normal rules.
 local function is_psy_anomaly_source(obj)
 	if not obj then return false end
 	if IsAnomaly and IsAnomaly(obj) then return true end
 	local sec = obj:section()
 	if sec and string.find(sec, "^zone_") then return true end
-	--the DAO / Arrival psy aura hits with the actor as the source; it is counted while the aura is active
-	local actor = db.actor
-	if actor and obj:id() == actor:id() then
-		local dao = psy_stress_dao_patch
-		return dao and dao.is_aura_active and dao.is_aura_active() or false
-	end
 	return false
 end
 
@@ -404,12 +398,12 @@ local function actor_on_first_update()
 	env_refresh_next = 0
 	psy_table.current_stage = c_stage_default
 	arszi_zombification_time_counter = 0
+	psy_env_state.anomaly_sense = false
 
-	--a save made during the psy death scene would keep NPCs ignoring the player (on_enemy_eval) and input
-	--disabled forever; clear it here, the scene starts again if psy health is still 0
+	--The old actor's teardown releases input. Clear saved scene state so a save made
+	--during the scene can start it again if psy health is still zero.
 	if psy_table.psy_death_scene then
 		psy_table.psy_death_scene = nil
-		level.enable_input()
 		remove_all_psy_ppe_effects()
 		printf("[Psy Stress Remake] unfinished psy death scene from the save cleared")
 	end
@@ -625,6 +619,7 @@ local function actor_on_update()
 		update_psy_env_state()
 		
 		manage_psy_health(time_delta)
+		psy_env_state.anomaly_sense = false
 		
 		manage_ppe_effects()
 		
@@ -651,8 +646,9 @@ end
 
 
 function on_enemy_eval(obj, enemy, flags)
-	--Psy death scene
-	if (psy_table.psy_death_scene and enemy:id() == db.actor:id()) then
+	if not psy_table.psy_death_scene then return end
+	local actor = db.actor
+	if actor and enemy and enemy:id() == actor:id() then
 		flags.override = true
 		flags.result = false
 		return
@@ -962,8 +958,20 @@ local c_psy_scene_recovery = 0.05
 local function end_psy_death_scene()
 	psy_table.psy_death_scene = nil
 	arszi_zombification_time_counter = 0
-	level.enable_input()
+	if psy_death_input_locked then
+		psy_death_input_locked = false
+		level.enable_input()
+	end
 	remove_all_psy_ppe_effects()
+end
+
+local function interrupt_psy_death_scene()
+	if not (psy_table.psy_death_scene or psy_death_input_locked) then return end
+
+	end_psy_death_scene()
+	psy_table.current_stage = c_stage_default
+	if sound_psy_zombified:playing() then sound_psy_zombified:stop() end
+	if sound_psy_death_scene:playing() then sound_psy_death_scene:stop() end
 end
 
 
@@ -988,10 +996,7 @@ function manage_zombification()
 	if psy_table.psy_death_scene then
 		if (psy_health > c_psy_scene_recovery) then
 			--something restored psy health during the scene (revive mod, medicine): the player survives
-			end_psy_death_scene()
-			if sound_psy_zombified:playing() then sound_psy_zombified:stop() end
-			if sound_psy_death_scene:playing() then sound_psy_death_scene:stop() end
-			psy_table.current_stage = c_stage_default
+			interrupt_psy_death_scene()
 			printf("[Psy Stress Remake] psy death scene ended, psy health was restored")
 			return
 		end
@@ -1002,12 +1007,15 @@ function manage_zombification()
 
 	--Death or Zombification
 	if (psy_health <= 0) and (psy_table.current_stage ~= c_stage_dead) then
+		--Wait for the current UI or input lock to clear before taking control of input.
+		if level.is_input_captured and level.is_input_captured() then return end
 		if PSY_DEBUG then printdbg_psy(true, "ENTER TERMINAL STAGE 8") end
 
 		remove_all_psy_ppe_effects()
 		level.add_pp_effector("black_infinite.ppe", c_id_ppe_black_infinite, true)
 		psy_table.psy_death_scene = true
 		level.disable_input()
+		psy_death_input_locked = true
 		psy_table.current_stage = c_stage_dead
 		arszi_zombification_time_counter = 0
 		fate_of_player_zombfication = zombfication_enabled and (math.random() <= zombfication_chance) or false
@@ -1075,8 +1083,10 @@ function manage_sound_effects()
 		--gradually increasing volume
 		--to 100% at last 20% of heath
 		local target_volume = c_sound_zombified_volume_max
-		if c_sound_zombified_volume_min < c_sound_zombified_volume_max then
-			target_volume = c_sound_zombified_volume_min + (c_sound_zombified_volume_max - c_sound_zombified_volume_min)*(c_psy_voices - psy_health)/(c_psy_voices-0.2)
+		local full_volume_psy = 0.2
+		if c_psy_voices > full_volume_psy and c_sound_zombified_volume_min < c_sound_zombified_volume_max then
+			target_volume = c_sound_zombified_volume_min + (c_sound_zombified_volume_max - c_sound_zombified_volume_min) *
+				(c_psy_voices - psy_health) / (c_psy_voices - full_volume_psy)
 			target_volume = clamp( target_volume, c_sound_zombified_volume_min, c_sound_zombified_volume_max)
 		end
 		sound_zombified.volume = target_volume
@@ -1252,8 +1262,6 @@ function get_stress_multiplier()
 	
 	if PSY_DEBUG then printdbg_psy(false, "stress multiplier %f", stress_multiplier) end
 	
-	--need to reset the value, othervise it will not ever reset
-	psy_env_state.anomaly_sense = false
 	return stress_multiplier
 end
 
@@ -1467,6 +1475,10 @@ function on_game_start()
 	RegisterScriptCallback("load_state", load_state)
 	
 	RegisterScriptCallback("on_enemy_eval", on_enemy_eval)
+	RegisterScriptCallback("actor_on_net_destroy", interrupt_psy_death_scene)
+	--Release the scene's input lock before a revival handler can take it over.
+	local register_before_death = RegisterScriptCallbackPre or RegisterScriptCallback
+	register_before_death("actor_on_before_death", interrupt_psy_death_scene)
 	
 	RegisterScriptCallback("on_option_change", mcm_reinitialization)
 end

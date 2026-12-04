@@ -44,10 +44,9 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
 - Damage preset also sets Controller psy damage 30/40/50/75/100% and psy anomaly damage 10/20/35/45/70% of base GAMMA (0.8.6).
 - Psy anomaly hits (draftsman is an anomaly zone) go through GAMMA's Actor Damage Balancer `shit_booster` (exact base
   GAMMA damage), scaled by the slider in `arszi_psy.apply_gamma_anomaly_psy_hit`; without the balancer, Psy Stress's
-  own formula x slider. DAO (`zone_mine_radar`) / Arrival (`zone_mine_cdf`) psy aura: `psy_stress_dao_patch.script` wraps
-  `drx_da_main.anomalies_near_actor_functions[sec]` (300 ms window: actor-sourced psy hits count as anomaly hits) and
-  replaces `drx_da_main.change_psy_health` (only the aura uses it; DAO's cached psy table goes stale after a load).
-  Psy emitters / psi-storms hit with draftsman = actor and are not covered.
+  own formula x slider. DAO (`zone_mine_radar`) / Arrival (`zone_mine_cdf`) use one handler installed in
+  `drx_da_main.anomalies_near_actor_functions`. It sends the queued hit from the anomaly zone and passes the direct
+  drain to Psy Stress. Actor-sourced emitter and psi-storm hits follow the regular hit calculation.
 - Name everywhere: "Psy Stress Remake"; Russian MCM tab "Пси-стресс ремейк" (0.8.6).
 - "Phantom appearance": realistic mutants (default, via xcvb's phantoms mod) or classic phantoms; all phantoms
   follow the Psy Stress threshold; xcvb's own spawning is turned off.
@@ -263,3 +262,22 @@ After loading a save the log should contain:
   -1.25 is right; check adjusted, scenario not rerun). `shelter_dynamic` there on Cordon: the cover flag and -0.59 **verified**.
 - After a real death, loading crashed in `G.A.M.M.A` too (Ledge Grabbing line 244, `db.actor` nil; 1 of 1 there): not Psy Stress, same as before.
   Base GAMMA Lua errors in that profile, not ours: `a_faction_prices`, `mags_patches`, `zz_ui_inventory_better_stats_bars`, `zzz_mspizza_godis_zoomcalc`.
+
+## 1.7.1 regression plan
+
+- Psy-death input: interrupt the zero-psy scene with a physical death and reload a pre-scene save. Verify the scene releases its input lock before revival or teardown and does not release an existing lock. Repeat with Revival enabled. If another system ends the scene first, mark the interruption test inconclusive.
+- Aura attribution: use Arrival in Test Profile and DAO in G.A.M.M.A with the 1.7.1 live link. Compare isolated aura damage to 1.7.0, then deliver a separate actor-sourced telepathic hit while the aura is active at 0% and 100% anomaly damage. Verify the second hit keeps its regular damage. A run with only one received hit is inconclusive for overlap.
+- Artefact ticks: mark anomaly sense, run a no-argument recovery tick with a non-positive rate, then run two timed ticks. Verify that only the first timed tick uses the pending anomaly stress.
+- Dialog remarks: use two friendly stalkers, 100% remark chance, and zero cooldown. Close the first dialog and open the second before the remark timer fires. Verify that the next line belongs to the second stalker. Keep the existing cooldown rule for all attempts.
+- Voices: at 19%, 20%, 21%, and the default 50% start threshold, verify finite volume and the expected endpoint. Audible onset is a listening check.
+
+2026-12-04, run 20261204-235601, Test Profile, isolated claude_test, live link to 1.7.1, AnomalyDX11AVX.exe
+(Quark 1.5.2, modded exes 2026.11.21). Six scenarios, 76 passing checks, no failures. The Arrival handler queued
+a real aura hit from an online anomaly source alongside a self-sourced psy hit. At 0% aura damage the self hit
+drained 0.0519 with or without the aura. An extra artefact tick preserved the pending anomaly stress (1.0 to 1.5).
+The psy scene released input after psy health was restored. The rapid switch check was inconclusive because the
+second dialog did not open in the same update. Local Lua fixtures passed for input cleanup callbacks, both aura
+section handlers, a timed tick consuming pending anomaly stress, timer cancellation, and finite voice volume.
+Physical death and reload, authentic DAO in G.A.M.M.A, audible voice onset, and the default GAMMA engine remain
+open for in-game testing. After the launch, the NPC enemy callback's inactive-scene early return was moved ahead
+of its actor lookup and rechecked with the Lua fixture.
