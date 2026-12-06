@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.7.1 - stress effects
+-- Psy Stress Remake by Expand 1.7.2 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
@@ -80,7 +80,8 @@ local cfg = {}
 local cfg_loaded = false
 local wrapped = { sleep = false, reading = false }
 local roll = nil                    -- nightmare roll of the current sleep: { nightmare, cut, t }
-local wake = nil                    -- pending wake-up effect: { cut, loss, armed, since }
+local wake = nil                    -- pending wake-up effect: { cut, resumed, armed, since }
+local pending_psy_loss = 0           -- saved separately from the audiovisual wake effect
 local snd_heart = nil
 local snd_gasp = {}
 
@@ -171,22 +172,27 @@ local function finish_wake()
 	local w = wake
 	wake = nil
 	if not w then return end
-	if cfg.nightmare_scare_effect then play_scare() end
-	if w.loss then
+	local loss = pending_psy_loss
+	pending_psy_loss = 0
+	if loss > 0 then
 		local psy = arszi_psy
-		if psy and type(psy.change_psy_health) == "function" then psy.change_psy_health(-c_psy_loss) end
+		if psy and type(psy.change_psy_health) == "function" then psy.change_psy_health(-loss) end
 	end
+	if w.resumed then return end
+	if cfg.nightmare_scare_effect then play_scare() end
 	-- a cut sleep already showed "woke up from a nightmare after N hours"
 	if not w.cut then actor_menu.set_msg(1, game.translate_string("st_psy_stress_nightmare_sweat"), 4) end
-	dbg("nightmare wake-up effect played (cut %s, psy loss %s)", tostring(w.cut), tostring(w.loss))
+	dbg("nightmare wake-up effect played (cut %s, psy loss %.2f)", tostring(w.cut), loss)
 end
 
 -- time event: waits until the player is awake and in control again (the event queue itself pauses while
 -- "sleep_active" is set), then a short delay so the effect doesn't fight the wake-up fade
 local function wake_event()
 	local actor = db.actor
-	if not (wake and actor and actor:alive()) then
+	if not wake then return true end
+	if not (actor and actor:alive()) then
 		wake = nil
+		pending_psy_loss = 0
 		return true
 	end
 	if (actor:has_info("actor_is_sleeping") or actor:has_info("sleep_active")) and time_global() - wake.since < c_wake_wait_ms then
@@ -202,9 +208,9 @@ local function wake_event()
 	return true
 end
 
-local function schedule_wake(cut, loss)
+local function schedule_wake(cut, resumed)
 	RemoveTimeEvent(c_ev_id, c_ev_wake)
-	wake = { cut = cut, loss = loss, armed = false, since = time_global() }
+	wake = { cut = cut, resumed = resumed, armed = false, since = time_global() }
 	CreateTimeEvent(c_ev_id, c_ev_wake, 0.1, wake_event)
 end
 
@@ -257,9 +263,11 @@ function get_sleep_recovery_factor(hours)
 
 	local factor = clamp((tonumber(cfg.nightmare_recovery) or 75) / 100, 0, 1)
 	if not r.cut and not wrapped.sleep then factor = min(factor, c_fallback_recovery) end
-	local loss = cfg.nightmare_psy_loss and true or false
-	if loss then factor = 0 end
-	schedule_wake(r.cut, loss)
+	if cfg.nightmare_psy_loss then
+		factor = 0
+		pending_psy_loss = math.min(pending_psy_loss + c_psy_loss, 1)
+	end
+	schedule_wake(r.cut)
 	dbg("nightmare sleep of %s h: psy recovery x%.2f", tostring(hours), factor)
 	return factor
 end
@@ -723,6 +731,7 @@ local coping_now = 0                -- calming last sent to arszi_psy
 local coping_why = ""               -- what calms now (debug, logged on change)
 local coping_last = {}              -- activity -> game time of its last reward (CTime as a table; saved)
 local song_start = nil              -- time_global when a song started
+local song_input_locked = false      -- the instrument keeps input locked through its holster animation
 local tv_ids = {}                   -- ids of objects bound by the TV binder (pruned when gone)
 
 local function companions_near(actor)
@@ -795,14 +804,26 @@ local function wrap_after(mod, name, label, after)
 	return true
 end
 
+function music_input_locked()
+	return song_input_locked
+end
+
+local function wrap_instrument(mod, play, name)
+	local tracks_input = wrap_after(mod, "restore", name .. " input release hooked", function()
+		song_input_locked = false
+	end)
+	wrap_after(mod, play, name .. " songs calm", function()
+		song_start = time_global()
+		song_input_locked = tracks_input
+	end)
+	wrap_after(mod, "holster_guitar", name .. " song end hooked", song_ended)
+end
+
 local function install_coping_wrappers()
 	if wrapped.coping then return end
 	wrapped.coping = true
-	local function start() song_start = time_global() end
-	wrap_after(guitar_anim, "play_guitar", "guitar songs calm (guitar_anim wrapped)", start)
-	wrap_after(guitar_anim, "holster_guitar", "guitar song end hooked", song_ended)
-	wrap_after(harmonica_anim, "play_harmonica", "harmonica songs calm (harmonica_anim wrapped)", start)
-	wrap_after(harmonica_anim, "holster_guitar", "harmonica song end hooked", song_ended)
+	wrap_instrument(guitar_anim, "play_guitar", "guitar")
+	wrap_instrument(harmonica_anim, "play_harmonica", "harmonica")
 	wrap_after(bind_hideout_cat, "toggle_hideout_cat", "petting the hideout cat calms (bind_hideout_cat wrapped)", function(obj_id)
 		local obj = obj_id and level.object_by_id(obj_id)
 		if obj and obj:section() == c_cat_section then
@@ -870,16 +891,21 @@ function get_coping_state()
 end
 
 local c_save_key = "psy_stress_effects"
-local c_save_version = 1
+local c_save_version = 2
 
 local function save_state(m_data)
-	m_data[c_save_key] = { v = c_save_version, coping_last = coping_last }
+	m_data[c_save_key] = { v = c_save_version, coping_last = coping_last, pending_psy_loss = pending_psy_loss }
 end
 
 local function load_state(m_data)
 	local d = m_data[c_save_key]
 	coping_last = {}
-	if type(d) ~= "table" or type(d.coping_last) ~= "table" then return end  -- save made without the mod / before the coping habits
+	pending_psy_loss = 0
+	if type(d) ~= "table" then return end
+	if d.v == c_save_version then
+		pending_psy_loss = clamp(tonumber(d.pending_psy_loss) or 0, 0, 1)
+	end
+	if type(d.coping_last) ~= "table" then return end
 	for kind, t in pairs(d.coping_last) do
 		if type(kind) == "string" and type(t) == "table" and tonumber(t.Y) then coping_last[kind] = t end
 	end
@@ -908,6 +934,7 @@ local function reset_state()
 	shake_next_tick = 0
 	-- coping: arszi_psy resets its calming on load; cooldowns come from load_state; TV ids stay (objects rebind)
 	song_start = nil
+	song_input_locked = false
 	coping_now = 0
 	coping_why = ""
 	coping_next_tick = 0
@@ -916,6 +943,7 @@ end
 local function actor_on_first_update()
 	reset_state()
 	read_config()
+	if pending_psy_loss > 0 then schedule_wake(false, true) end
 end
 
 local function actor_on_net_destroy()

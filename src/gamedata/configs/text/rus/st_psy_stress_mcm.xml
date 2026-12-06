@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.7.1 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.7.2 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -81,7 +81,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_sound_mods_compatibility_desc">
 		<text>\n
-		Убирает голосовые эффекты при низком пси-здоровье для совместимости с модами, которые добавляют голос персонажа.</text>
+		Отключает звуковой эффект шока на второй стадии стресса, чтобы он не мешал модам на голос и звуки персонажа. Применяется сразу.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_debug">
@@ -355,7 +355,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_voices_volume_max_desc">
 		<text>\n
-		Максимальная громкость звуковых галлюцинаций. Звуковые галлюцинации достигнут этой громкости при 20% пси-здоровья.</text>
+		Максимальная громкость звуковых галлюцинаций в процентах от обычной громкости звука. Голоса достигают её при 20% пси-здоровья. Если порог появления голосов не выше 20%, эта громкость применяется сразу.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_voices_volume_min">
@@ -363,8 +363,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_voices_volume_min_desc">
 		<text>\n
-		Минимальная громкость звуковых галлюцинаций.\note
-		Звуковые галлюцинации начнутся най этой громкости при достижении пси-здоровьем уровня, указанного в настройке 'Звуковые галлюцинации'.</text>
+		Начальная громкость звуковых галлюцинаций в процентах от обычной громкости звука. Применяется, если порог появления голосов выше 20% пси-здоровья.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_max_phantoms">
@@ -482,7 +481,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_nightmare_psy_loss_desc">
 		<text>\n
-		Сложнее: сон, закончившийся кошмаром, не восстанавливает пси-здоровье, а при пробуждении вы теряете 5% пси-здоровья.</text>
+		Кошмар лишает сон восстановления пси-здоровья и отнимает 5 процентных пунктов пси-здоровья при пробуждении. Загрузка автосохранения после сна не отменяет потерю.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_nightmare_scare_effect">

@@ -281,3 +281,12 @@ section handlers, a timed tick consuming pending anomaly stress, timer cancellat
 Physical death and reload, authentic DAO in G.A.M.M.A, audible voice onset, and the default GAMMA engine remain
 open for in-game testing. After the launch, the NPC enemy callback's inactive-scene early return was moved ahead
 of its actor lookup and rechecked with the Lua fixture.
+
+## 1.7.2 regression plan
+
+- Input: on Quark or the GAMMA baseline with no capture API, reach zero psy while a sleep animation, dialog, instrument, or Revival System owns input. Verify the psy scene waits, starts once control returns, and releases its own lock on recovery or physical death. Repeat on dev2 with native input capture.
+- Rest: compare one-hour sleep and reading at the same psy health with no booster and with a timed psy booster. Check that the rest gain stays on the basic/artefact rate, while ordinary ticks still gain from the booster. Repeat near a lit fire in both campfire MCM modes.
+- Nightmare: force a nightmare with Nightmares hurt enabled, wake, and reload the generated sleep autosave. Each timeline deducts 5 percentage points once. Save after the loss and reload to check that it is not repeated. Repeat with the option off and with a pre-1.7.2 save.
+- Audio: verify 4% and 40% gain at the two ends of the voices ramp, including a start threshold at 20%. In stage 2, apply sound compatibility off and on without changing psy health. The shock effect appears once and is removed immediately.
+
+2026-12-06: LuaJIT 2.0 compiled all seven packaged scripts. Isolated Lua fixtures passed for known input owners, sleep and the Books Pass Time entry point, the pending nightmare penalty across save/load, and live voice settings. The ZIP matches source byte for byte. Mod-check reported zero errors and the expected GAMMA script override warning. The engine/UI regression plan above has not been run for 1.7.2.

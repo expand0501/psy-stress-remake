@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.7.1 - NPCs notice
+-- Psy Stress Remake by Expand 1.7.2 - NPCs notice
 --
 -- Stalkers notice when the player is stressed:
 --   dialog line     when a dialog opens at the chosen stress stage, the NPC may add one remark (an iconed line in the

@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.7.1 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.7.2 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -81,7 +81,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_sound_mods_compatibility_desc">
 		<text>\n
-		Removes voice effects on low psy health for compatibility with other player character sound mods.</text>
+		Turns off the audio shock in the second stress stage so it does not interfere with player voice and sound mods. Applies immediately.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_debug">
@@ -352,7 +352,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_voices_volume_max_desc">
 		<text>\n
-		Maximum volume of audial gallucinations. Audial hallutionations will reach this volume at 20% of psy health.</text>
+		Maximum hallucination volume as a percentage of normal sound gain. Voices reach it at 20% psy health, or as soon as they start if the start threshold is 20% or lower.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_voices_volume_min">
@@ -360,7 +360,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_voices_volume_min_desc">
 		<text>\n
-		Minimal volume of audial gallucinations. Audial hallutionations will start this volume at 'Voices start' level psy health.</text>
+		Starting hallucination volume as a percentage of normal sound gain. Used when the voice start threshold is above 20% psy health.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_max_phantoms">
@@ -478,7 +478,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_nightmare_psy_loss_desc">
 		<text>\n
-		Harder: a sleep that ends in a nightmare restores no psy health, and you lose 5% psy health on waking.</text>
+		A nightmare gives no psy recovery and costs 5 percentage points of psy health on waking. Reloading the sleep autosave still applies the loss.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_nightmare_scare_effect">

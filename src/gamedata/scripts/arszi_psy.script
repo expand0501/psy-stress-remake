@@ -1,9 +1,10 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.7.1 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.7.2 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
 local c_ppe_audio_max_intensity = 0.5
+local psy_audio_shock_active = false
 local function get_blur_strength()
 	--screen blur strength at stress stages 1 and 2: 0 = no blur, 1 = full blur.ppe (factor 0..1)
 	return clamp(( stress_mcm.get_config("blur_strength") or 100 ) / 100, 0, 1)
@@ -102,10 +103,13 @@ local time_phantom_delay_sec = 10
 local sound_zombified = sound_object("arszi_psy\\pripyat_whispers_final")
 local sound_psy_death_scene = sound_object("arszi_psy\\zombie_die_3")
 local sound_psy_zombified = sound_object("actor\\die0")
-local c_sound_zombified_volume_max = ( stress_mcm.get_config("voices_volume_max" ) or 40 )  --maximum volume of audial hallucinations
-local c_sound_zombified_volume_min = ( stress_mcm.get_config("voices_volume_min" ) or 4 )   --minimum volume of audial hallucinations
-	c_sound_zombified_volume_min = clamp(c_sound_zombified_volume_min, 0, c_sound_zombified_volume_max)
-local c_sound_psy_death_scene_volume = 30
+local function read_voice_gains()
+	local max_gain = clamp((stress_mcm.get_config("voices_volume_max") or 40) / 100, 0, 1)
+	local min_gain = clamp((stress_mcm.get_config("voices_volume_min") or 4) / 100, 0, max_gain)
+	return min_gain, max_gain
+end
+local c_sound_zombified_volume_min, c_sound_zombified_volume_max = read_voice_gains()
+local c_sound_psy_death_scene_volume = 0.30
 
 
 --MISC--------------------------------------------------------------------------
@@ -278,6 +282,20 @@ function get_ppe_audio_intensity()
 end
 
 
+local function sync_psy_audio_shock(stage)
+	local enabled = stage == c_stage_2 and not sound_mods_compatibility
+	if enabled ~= psy_audio_shock_active then
+		if enabled then
+			level.add_pp_effector("snd_shock.ppe", c_id_ppe_audio_shock, true)
+		else
+			level.remove_pp_effector(c_id_ppe_audio_shock)
+		end
+		psy_audio_shock_active = enabled
+	end
+	if enabled then level.set_pp_effector_factor(c_id_ppe_audio_shock, get_ppe_audio_intensity()) end
+end
+
+
 --Compatibility (Psy Stress Remake): other GAMMA mods (e.g. "Phantoms at low psy health" + "Maybelline's Restore XCV phantoms")
 --read psy health from this function and expect the scale of G.A.M.M.A. Psy rework: (1 - psy health) * 0.01.
 --Psy Stress itself does not use it.
@@ -425,10 +443,20 @@ function load_state(m_data)
 end
 
 
+local function apply_sound_config()
+	c_sound_zombified_volume_min, c_sound_zombified_volume_max = read_voice_gains()
+	local compatible = stress_mcm.get_config("sound_mods_compatibility") ~= false
+	if compatible ~= sound_mods_compatibility then
+		sound_mods_compatibility = compatible
+		if db.actor and level.present() then sync_psy_audio_shock(psy_table.current_stage) end
+	end
+end
+
+
 function mcm_reinitialization()
 	--Processing MCM configuration change
 	if ui_mcm then
-		sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false
+		apply_sound_config()
 		c_psy_health_regen_per_second = ( stress_mcm.get_config("regen") or 26 ) / 2160000
 		c_psy_stress_drain_per_second = ( stress_mcm.get_config("drain") or 104 ) / 2160000
 		safe_distance_to_camp = stress_mcm.get_config("safe_distance_to_camp") or 35
@@ -475,12 +503,7 @@ function mcm_reinitialization()
 				add_psy_blur()
 			end
 		end
-		c_sound_zombified_volume_max = stress_mcm.get_config("voices_volume_max" ) or 40
-		c_sound_zombified_volume_min = stress_mcm.get_config("voices_volume_min" ) or 4
-		--config check-- c_psy_stage_2 shouldn't be highter than c_psy_stage_1
-			c_psy_stage_2 = clamp(c_psy_stage_2, 0, c_psy_stage_1 - 0.01)
-			-- min volume can't be highter than max
-			c_sound_zombified_volume_min = clamp(c_sound_zombified_volume_min, 0, c_sound_zombified_volume_max)
+		c_psy_stage_2 = clamp(c_psy_stage_2, 0, c_psy_stage_1 - 0.01)
 		PSY_DEBUG = DEV_DEBUG and stress_mcm.get_config("psy_debug")
 	end
 	
@@ -504,7 +527,7 @@ function mcm_reinitialization()
 	  c_psy_health_cozy_campfire_regen)
 	printdbg("  stress effects     stage1 %.2f / stage2 %.2f / voices %.2f / blur %.2f |",
 	  c_psy_stage_1, c_psy_stage_2, c_psy_voices, c_blur_strength)
-	printdbg("  voices volume:     minimal %d / maximum %d |",
+	printdbg("  voices gain:       minimal %.2f / maximum %.2f |",
 	  c_sound_zombified_volume_min, c_sound_zombified_volume_max)
 	printdbg("  phantoms:          stage %.2f / max count %u |",
 	  c_psy_stage_phantoms, max_phantoms)
@@ -770,16 +793,17 @@ end
 
 --psy health change for game time that passed while resting (sleep, reading); the time jump is not counted as awake time
 apply_rest = function(seconds, factor, what)
-	local rate = get_psy_health_regeneration(true)
+	local rate = get_psy_health_regeneration(true, true)
 	if rate < 0 then
 		--another mod's wrapper of get_psy_health_regeneration may drop the argument: rest never drains
 		printf("%s", string.format("[Psy Stress Remake] %s: regeneration rate %f below 0, no psy change", what, rate))  --printf only fills %s
 		rate = 0
 	end
-	local gain = rate * seconds * factor
-	set_psy_health(get_psy_health() + gain)
+	local before = clamp(get_psy_health(), 0, 1)
+	local after = math.min(before + rate * seconds * factor, 1)
+	set_psy_health(after)
 	arszi_previous_time = nil
-	return gain
+	return after - before
 end
 
 
@@ -845,10 +869,9 @@ function manage_ppe_effects()
 			
 			remove_all_psy_ppe_effects()
 			add_psy_blur()
-			if not sound_mods_compatibility then level.add_pp_effector("snd_shock.ppe", c_id_ppe_audio_shock, true) end
 			psy_table.current_stage = c_stage_2
 		end
-		if not sound_mods_compatibility then level.set_pp_effector_factor(c_id_ppe_audio_shock, get_ppe_audio_intensity()) end
+		sync_psy_audio_shock(c_stage_2)
 	else
 		--do nothing
 	end
@@ -955,12 +978,30 @@ end
 --(a small gradual restore, e.g. a cigarette, doesn't make the scene start and stop)
 local c_psy_scene_recovery = 0.05
 
+-- Older engines cannot query the global input lock. Check the owners GAMMA exposes
+-- through sleep flags and the public APIs of the optional integrations.
+local function other_scene_owns_input(actor)
+	if actor and (actor:has_info("actor_is_sleeping") or actor:has_info("sleep_active")) then return true end
+	local revival = aaa_revival_system
+	if revival and revival.is_active and revival.is_active() then return true end
+	local effects = psy_stress_effects
+	return effects and effects.music_input_locked and effects.music_input_locked()
+end
+
+local function psy_death_scene_blocked(actor)
+	return other_scene_owns_input(actor)
+		or (level.is_input_captured and level.is_input_captured())
+		or actor:is_talking()
+		or (actor_menu and actor_menu.is_hud_free and not actor_menu.is_hud_free())
+		or (game.has_active_tutorial and game.has_active_tutorial())
+end
+
 local function end_psy_death_scene()
 	psy_table.psy_death_scene = nil
 	arszi_zombification_time_counter = 0
 	if psy_death_input_locked then
 		psy_death_input_locked = false
-		level.enable_input()
+		if not other_scene_owns_input(db.actor) then level.enable_input() end
 	end
 	remove_all_psy_ppe_effects()
 end
@@ -976,18 +1017,20 @@ end
 
 
 function manage_zombification()
+	local actor = db.actor
+	if not actor then return end
 	--Original community is restored on load game, because "zombied" is not allowed in "gameplay_diguise"
-	if (psy_table.actor_zombied and db.actor:character_community() ~= "actor_zombied") then
+	if (psy_table.actor_zombied and actor:character_community() ~= "actor_zombied") then
 		--nested if, because otherwise we will double-check same values
 		--recovery is only available in debug mode
 		if (not PSY_DEBUG or zombfication_enabled) then
 			printdbg("workaround for zombified state recovery")
-			db.actor:set_character_community("actor_zombied", 0, 0)
+			actor:set_character_community("actor_zombied", 0, 0)
 		else
 			printdbg("workaround for zombified state reverse")
 			psy_table.actor_zombied = false
-			xr_effects.inc_faction_goodwill_to_actor(db.actor, nil, {"monolith", -5000})
-			xr_effects.inc_faction_goodwill_to_actor(db.actor, nil, {"zombied", -5000})
+			xr_effects.inc_faction_goodwill_to_actor(actor, nil, {"monolith", -5000})
+			xr_effects.inc_faction_goodwill_to_actor(actor, nil, {"zombied", -5000})
 		end
 	end
 	
@@ -1008,7 +1051,7 @@ function manage_zombification()
 	--Death or Zombification
 	if (psy_health <= 0) and (psy_table.current_stage ~= c_stage_dead) then
 		--Wait for the current UI or input lock to clear before taking control of input.
-		if level.is_input_captured and level.is_input_captured() then return end
+		if psy_death_scene_blocked(actor) then return end
 		if PSY_DEBUG then printdbg_psy(true, "ENTER TERMINAL STAGE 8") end
 
 		remove_all_psy_ppe_effects()
@@ -1021,10 +1064,10 @@ function manage_zombification()
 		fate_of_player_zombfication = zombfication_enabled and (math.random() <= zombfication_chance) or false
 
 		if fate_of_player_zombfication then
-			sound_psy_zombified:play(db.actor, 0, sound_object.s2d)
+			sound_psy_zombified:play(actor, 0, sound_object.s2d)
 			sound_psy_zombified.volume = c_sound_psy_death_scene_volume
 		else
-			sound_psy_death_scene:play(db.actor, 0, sound_object.s2d)
+			sound_psy_death_scene:play(actor, 0, sound_object.s2d)
 			sound_psy_death_scene.volume = c_sound_psy_death_scene_volume
 		end
 	end
@@ -1041,9 +1084,9 @@ function manage_zombification()
 				
 				set_psy_health(1.0)
 				psy_table.actor_zombied = true
-				db.actor:set_character_community("actor_zombied", 0, 0)
-				xr_effects.inc_faction_goodwill_to_actor(db.actor, nil, {"monolith", 5000})
-				xr_effects.inc_faction_goodwill_to_actor(db.actor, nil, {"zombied", 5000})
+				actor:set_character_community("actor_zombied", 0, 0)
+				xr_effects.inc_faction_goodwill_to_actor(actor, nil, {"monolith", 5000})
+				xr_effects.inc_faction_goodwill_to_actor(actor, nil, {"zombied", 5000})
 				--forward time 12 hours
 				level.change_game_time(0,12,0)
 				level_weathers.get_weather_manager():forced_weather_change()
@@ -1052,7 +1095,7 @@ function manage_zombification()
 				printui(game.translate_string("st_psy_zombification_scene"))
 			else 
 				if (not level_environment.is_actor_immune()) then
-					db.actor:kill(db.actor)
+					actor:kill(actor)
 				end
 				printui(game.translate_string("st_psy_death_scene"))
 			end
@@ -1091,7 +1134,7 @@ function manage_sound_effects()
 		end
 		sound_zombified.volume = target_volume
 		
-		if PSY_DEBUG then printdbg_psy(false, "voices volume %d", sound_zombified.volume) end
+		if PSY_DEBUG then printdbg_psy(false, "voices gain %.2f", sound_zombified.volume) end
 	end
 
 	if (not psy_table.actor_zombied and psy_health > c_psy_voices) then
@@ -1122,6 +1165,7 @@ function remove_all_psy_ppe_effects()
 	level.remove_pp_effector(c_id_ppe_blur)
 	level.remove_pp_effector(c_id_ppe_black_infinite)
 	level.remove_pp_effector(c_id_ppe_audio_shock)
+	psy_audio_shock_active = false
 	level.remove_pp_effector(c_id_ppe_radiation)
 	level.remove_pp_effector(c_id_ppe_alcohol)
 end
@@ -1162,15 +1206,15 @@ function manage_psy_health(time_delta)
 end
 
 
-function get_psy_health_regeneration(asleep)
-	--Wanted to change it to get_psy_health_change(), but it interferes with ability of other mods to monkey patch the script
-	--asleep (optional): true = sleeping rate even when the "actor_is_sleeping" info is already gone (actor_on_sleep)
+function get_psy_health_regeneration(asleep, skipped_rest)
+	-- asleep selects the sleeping rate even after the info portion is gone.
+	-- skipped_rest applies that rate over a time jump without sampling a timed booster or a cached fire.
 	local awake = (not asleep) and (not db.actor:has_info("actor_is_sleeping"))
-	local bonus_psy_heal_booster = get_telepatic_protection_booster() / c_psy_health_regen_booster_divider * psy_regen_ratio
+	local bonus_psy_heal_booster = skipped_rest and 0 or get_telepatic_protection_booster() / c_psy_health_regen_booster_divider * psy_regen_ratio
 	--negative psy protection of artefacts only weakens defence against psy hits, no drain (as in G.A.M.M.A. Psy rework);
 	--before the clamp the regeneration slider multiplied that drain
 	local bonus_psy_heal_artefacts = math.max(get_telepatic_protection_artefacts(), 0) / c_psy_health_regen_artefacts_divider * psy_regen_ratio
-	local bonus_psy_heal_campfire = get_nearby_lit_campfire_bonus(safe_distance_to_campfire)
+	local bonus_psy_heal_campfire = skipped_rest and 0 or get_nearby_lit_campfire_bonus(safe_distance_to_campfire)
 	local stress_multiplier = awake and get_stress_multiplier() or -1
 	
 	local regen_active = ((bonus_psy_heal_booster ~= 0) or (stress_multiplier <= 0)) and 1 or 0
