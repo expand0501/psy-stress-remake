@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.7.2 - G.A.M.M.A. hit stress patch
+-- Psy Stress Remake by Expand 1.7.3 - G.A.M.M.A. hit stress patch
 --
 -- Problem: G.A.M.M.A. Actor Damage Balancer (grok_actor_damage_balancer.script)
 -- handles every physical hit on the player itself in actor_on_before_hit:
@@ -22,10 +22,19 @@
 -- balancer's psy calculation, so they deal base GAMMA damage; Psy Stress then
 -- scales it with the "Psy anomaly damage" MCM slider
 -- (arszi_psy.apply_gamma_anomaly_psy_hit).
+--
+-- 1.7.3: the forwarded damage is capped at the health the player had before
+-- the hit (the balancer reports overkill damage below 65 % health), and the
+-- engine's own hit callback for the same hit is skipped (balancers that keep
+-- the engine hit, e.g. Obrien's GAMMA Overhaul for bullets, sent it as a
+-- second hit with the power before armor). A psy hit the balancer already
+-- scaled by its difficulty is reported to arszi_psy, which then does not
+-- scale it again.
 --------------------------------------------------------------------------------
 
 local patched = false
 local booster_patched = false
+local hit_health_before = nil   -- actor health when the balancer started on the current hit
 
 -- true when psy anomaly hits are applied through the balancer (read by arszi_psy.actor_on_before_hit)
 function handles_anomaly_psy()
@@ -33,9 +42,9 @@ function handles_anomaly_psy()
 end
 
 local function psy_stress_present()
-	-- Psy Stress defines mcm_reinitialization and actor_on_hit_callback;
+	-- Psy Stress defines mcm_reinitialization and balancer_hit_stress;
 	-- GAMMA's own arszi_psy (Psy rework) defines neither.
-	return arszi_psy and arszi_psy.actor_on_hit_callback and arszi_psy.mcm_reinitialization
+	return arszi_psy and arszi_psy.balancer_hit_stress and arszi_psy.note_balancer_psy_hit and arszi_psy.mcm_reinitialization
 end
 
 local function apply_patch()
@@ -56,8 +65,11 @@ local function apply_patch()
 	grok_actor_damage_balancer.PBA_a_ohc = function(obj, amount, local_direction, who, bone_id, ...)
 		local result = base_ohc(obj, amount, local_direction, who, bone_id, ...)
 
+		local before = hit_health_before
+		hit_health_before = nil
 		if amount and amount > 0 and db.actor and db.actor:alive() then
-			arszi_psy.actor_on_hit_callback(obj, amount, local_direction, who, bone_id)
+			if before then amount = math.min(amount, before) end  -- no stress for damage beyond the health left
+			arszi_psy.balancer_hit_stress(obj, amount, local_direction, who, bone_id)
 		end
 
 		return result
@@ -72,8 +84,12 @@ local function apply_patch()
 					-- psy anomalies: base GAMMA damage from the balancer, scaled by Psy Stress (MCM slider)
 					return arszi_psy.apply_gamma_anomaly_psy_hit(base_booster, shit, ...)
 				end
-				return  -- other psy damage is applied by Psy Stress (arszi_psy.actor_on_before_hit)
+				-- other psy damage is applied by Psy Stress (arszi_psy.actor_on_before_hit); power above 0 means
+				-- Psy Stress has not handled it yet and the balancer already scaled it by its difficulty
+				if shit.power > 0 then arszi_psy.note_balancer_psy_hit() end
+				return
 			end
+			hit_health_before = db.actor and db.actor.health
 			return base_booster(shit, ...)
 		end
 		booster_patched = anomaly_psy

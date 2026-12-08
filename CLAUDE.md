@@ -10,10 +10,14 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
   must load below it in MO2).
 - `src/gamedata/scripts/psy_stress_dao_patch.script`: DAO / Arrival psy aura follows the psy anomaly slider.
 - `src/gamedata/scripts/psy_stress_gamma_hit_patch.script`: forwards real damage from GAMMA's Actor Damage
-  Balancer to Psy Stress; makes psy hits skip the balancer's own psy subtraction.
+  Balancer to Psy Stress (capped at the health before the hit; `arszi_psy.balancer_hit_stress` marks the frame so the
+  engine hit callback of the same hit is skipped: Obrien's GAMMA Overhaul lets bullet hits through with raw power);
+  makes psy hits skip the balancer's own psy subtraction and reports a psy hit it already scaled by difficulty
+  (`arszi_psy.note_balancer_psy_hit`).
 - `src/gamedata/scripts/psy_stress_dogma_patch.script`: turns off D.O.G.M.A. Campfire Healing's psy heal.
 - `src/gamedata/scripts/psy_stress_effects.script` (1.1.0): stress effects of `docs/design-stress-effects.md`. Nightmares wrap
-  `ui_sleep_dialog.get_immersive_sleep_hours` (roll + cut + message); `arszi_psy.actor_on_sleep` asks
+  `ui_sleep_dialog.get_immersive_sleep_hours` (roll + cut + message); with SleepAnimationImSleep (no such function)
+  `UISleep.OnButtonSleep` (cuts `GUI.time_track` / `GUI.forced`) and `begin_anim_sleep(h, m)` (alarm sleep), message on waking; `arszi_psy.actor_on_sleep` asks
   `psy_stress_effects.get_sleep_recovery_factor(hours)` (roll fallback when the dialog wrapper didn't run); wake-up effect by
   time event after `sleep_active` / `actor_is_sleeping` are gone. Reading wraps `Wait.wait` (Books Pass Time), measures the
   game-time jump (engine moves the clock at once, **verified** `alife_time_manager_inline.h`) and calls `arszi_psy.rest_time_skip`.
@@ -23,7 +27,8 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
 - `src/gamedata/anims/psy_stress/{hands,camera}_tremor.anm` (1.4.0): our own tremor curves, written by `tools/make_tremor_anm.py`
   (sums of sines that loop in 4 s; format from xray-monolith `motion.cpp` / `envelope.h`). Re-run it after changing amplitudes.
 - `src/gamedata/scripts/psy_stress_npc.script` (1.6.0): NPCs notice. Hook `GUI_on_show("Dialog")`, partner via `actor:get_talking_npc()` else `GetEvent("used_npc_id")`; line via `db.actor:give_talk_message2` (only while talking); companion comment via `give_game_news` from `actor_on_update` gated 2 s. Nothing saved. Strings `configs/text/{eng,rus}/st_psy_stress_npc.xml` (`st_psy_stress_npc_<group>_<n>`, 46 lines).
-- `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк").
+- `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк") and the one
+  defaults table: `get_config` returns the MCM value or the default; MCM `def` and the other scripts read it (1.7.3).
 - `src/gamedata/configs/text/{eng,rus}/st_psy_stress_mcm.xml`: strings (rus = Windows-1251).
 
 ## Version

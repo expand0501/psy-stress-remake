@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.7.2 - stress effects
+-- Psy Stress Remake by Expand 1.7.3 - stress effects
 --
 -- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
@@ -21,38 +21,15 @@ local TAG = "[Psy Stress Remake effects]"
 local random, floor, min = math.random, math.floor, math.min
 local sformat, tostring, tonumber, type, select, unpack = string.format, tostring, tonumber, type, select, unpack
 
--- used without MCM and for missing values (same keys and defaults as stress_mcm.script)
-local defaults = {
-	severe_threshold = 25,
-	nightmares_enabled = true,
-	nightmare_chance = 100,
-	nightmare_wake_early = true,
-	nightmare_forced_sleep = false,
-	nightmare_recovery = 75,
-	nightmare_psy_loss = false,
-	nightmare_scare_effect = true,
-	reading_rest = true,
-	fake_sounds_enabled = true,
-	fake_sounds_frequency = 100,
-	fake_sounds_volume = 80,
-	fake_sounds_mutants = true,
-	fake_sounds_in_camps = false,
-	stamina_penalty_stage_1 = 10,
-	stamina_penalty_stage_2 = 25,
-	breathing_enabled = true,
-	breathing_volume = 60,
-	breathing_mute_with_mask = true,
-	hands_enabled = true,
-	hands_strength = 100,
-	camera_shake_enabled = true,
-	camera_shake_strength = 100,
-	coping_enabled = true,
-	coping_guitar = 8,
-	coping_cat = 5,
-	coping_tv = 50,
-	coping_campfire_company = 25,
-	coping_cooldown_hours = 1,
-	psy_debug = false,
+-- settings read from stress_mcm.script (MCM value or its default)
+local CFG_KEYS = {
+	"severe_threshold", "nightmares_enabled", "nightmare_chance", "nightmare_wake_early",
+	"nightmare_forced_sleep", "nightmare_recovery", "nightmare_psy_loss", "nightmare_scare_effect",
+	"reading_rest", "fake_sounds_enabled", "fake_sounds_frequency", "fake_sounds_volume", "fake_sounds_mutants",
+	"fake_sounds_in_camps", "stamina_penalty_stage_1", "stamina_penalty_stage_2", "breathing_enabled",
+	"breathing_volume", "breathing_mute_with_mask", "hands_enabled", "hands_strength", "camera_shake_enabled",
+	"camera_shake_strength", "coping_enabled", "coping_guitar", "coping_cat", "coping_tv",
+	"coping_campfire_company", "coping_cooldown_hours", "psy_debug",
 }
 
 -- base nightmare chance (%) per stress level, scaled by the "Nightmare chance" slider
@@ -65,6 +42,7 @@ local c_wake_cut_max = 90
 local c_fallback_recovery = 0.5     -- recovery factor at most, when the sleep dialog can't be cut (no wrapper)
 local c_psy_loss = 0.05             -- psy health lost on waking (option "Nightmares hurt")
 local c_roll_valid_ms = 10000       -- a roll made in the sleep dialog belongs to the actor_on_sleep right after it
+local c_anim_roll_valid_ms = 180000 -- SleepAnimationImSleep: actor_on_sleep comes after the lying-down animation
 local c_scare_delay = 0.8           -- seconds after control comes back
 local c_wake_wait_ms = 60000        -- play anyway if the sleep flags stay longer than this
 local c_id_cam_scare = 5610         -- arszi_psy uses 5600-5609
@@ -86,11 +64,9 @@ local snd_heart = nil
 local snd_gasp = {}
 
 local function read_config()
-	local get = stress_mcm and stress_mcm.get_config
-	for key, def in pairs(defaults) do
-		local val = get and get(key)
-		if val == nil then val = def end
-		cfg[key] = val
+	for i = 1, #CFG_KEYS do
+		local key = CFG_KEYS[i]
+		cfg[key] = stress_mcm.get_config(key)
 	end
 	cfg_loaded = true
 end
@@ -120,7 +96,7 @@ local function stress_level()
 	if stage == 1 then return 1 end
 	if stage ~= 2 then return 0 end
 	local health = type(psy.get_psy_health) == "function" and psy.get_psy_health() or 1
-	if health < (tonumber(cfg.severe_threshold) or 25) / 100 then return 3 end
+	if health < cfg.severe_threshold / 100 then return 3 end
 	return 2
 end
 
@@ -132,7 +108,7 @@ local function roll_nightmare()
 	if not cfg.nightmares_enabled then return false end
 	local level = stress_level()
 	local base = (level == 3 and c_chance_severe) or (level == 2 and c_chance_stage_2) or (level == 1 and c_chance_stage_1) or 0
-	local chance = min(base * (tonumber(cfg.nightmare_chance) or 100) / 100, 100)
+	local chance = min(base * cfg.nightmare_chance / 100, 100)
 	local hit = chance > 0 and random() * 100 < chance
 	dbg("nightmare roll: stress level %d, chance %.0f%%: %s", level, chance, hit and "nightmare" or "no nightmare")
 	return hit
@@ -180,8 +156,13 @@ local function finish_wake()
 	end
 	if w.resumed then return end
 	if cfg.nightmare_scare_effect then play_scare() end
-	-- a cut sleep already showed "woke up from a nightmare after N hours"
-	if not w.cut then actor_menu.set_msg(1, game.translate_string("st_psy_stress_nightmare_sweat"), 4) end
+	if w.woke_hours then
+		-- SleepAnimationImSleep: "woke up from a nightmare after N hours" is shown on waking
+		actor_menu.set_msg(1, sformat(game.translate_string("st_psy_stress_nightmare_woke"), tostring(w.woke_hours)), 4)
+	elseif not w.cut then
+		-- a sleep cut in G.A.M.M.A.'s sleep dialog already showed "woke up from a nightmare after N hours"
+		actor_menu.set_msg(1, game.translate_string("st_psy_stress_nightmare_sweat"), 4)
+	end
 	dbg("nightmare wake-up effect played (cut %s, psy loss %.2f)", tostring(w.cut), loss)
 end
 
@@ -208,10 +189,83 @@ local function wake_event()
 	return true
 end
 
-local function schedule_wake(cut, resumed)
+local function schedule_wake(cut, resumed, woke_hours)
 	RemoveTimeEvent(c_ev_id, c_ev_wake)
-	wake = { cut = cut, resumed = resumed, armed = false, since = time_global() }
+	wake = { cut = cut, resumed = resumed, woke_hours = woke_hours, armed = false, since = time_global() }
 	CreateTimeEvent(c_ev_id, c_ev_wake, 0.1, wake_event)
+end
+
+-- hours a nightmare leaves of a sleep of `hours` (whole hours), or nil when the sleep is too short to cut
+local function cut_hours(hours)
+	if not (hours and hours >= c_wake_min_hours) then return nil end
+	return clamp(floor(hours * random(c_wake_cut_min, c_wake_cut_max) / 100), 1, hours - 1)
+end
+
+-- SleepAnimationImSleep: its own ui_sleep_dialog has no get_immersive_sleep_hours. Two public entry points decide
+-- the length of a sleep before the lying-down animation; the clock moves after it (do_sleep_dream):
+--   UISleep:OnButtonSleep  sleep dialog and forced sleeps: the hours are read later from GUI.time_track / GUI.forced
+--   begin_anim_sleep(h, m) alarm sleep of im_sleep (watch): the length comes as arguments
+local function anim_roll(nightmare, woke_hours)
+	roll = { nightmare = nightmare, cut = woke_hours ~= nil, woke_hours = woke_hours, t = time_global(), valid_ms = c_anim_roll_valid_ms }
+end
+
+local function anim_dialog_sleep(gui)
+	if not cfg_loaded then read_config() end
+	roll = nil
+	local forced = tonumber(gui.forced)
+	local track = gui.time_track
+	local hours = forced
+	if not hours and track then
+		local ok, v = pcall(track.GetIValue, track)
+		hours = ok and tonumber(v) or nil
+	end
+	local nightmare = roll_nightmare()
+	local woke
+	local new_hours = nightmare and cfg.nightmare_wake_early and (cfg.nightmare_forced_sleep or not forced) and cut_hours(hours)
+	if new_hours then
+		if forced then
+			gui.forced = new_hours
+			woke = new_hours
+		elseif track and pcall(track.SetIValue, track, new_hours) then
+			local ok, v = pcall(track.GetIValue, track)
+			if ok and tonumber(v) == new_hours then woke = new_hours end
+		end
+		dbg("nightmare: sleep of %s h cut to %s h", tostring(hours), tostring(woke))
+	end
+	anim_roll(nightmare, woke)
+end
+
+local function install_anim_sleep_wrappers(mod)
+	local cls = mod.UISleep
+	local on_button = cls and cls.OnButtonSleep
+	if type(on_button) == "function" then
+		cls.OnButtonSleep = function(self, ...)
+			local actor = db.actor
+			local was_sleeping = actor and actor:has_info("actor_is_sleeping")
+			local res = pack(on_button(self, ...))
+			-- OnButtonSleep gives "actor_is_sleeping" only when the sleep starts (not when the player is too awake)
+			if actor and not was_sleeping and actor:has_info("actor_is_sleeping") then anim_dialog_sleep(self) end
+			return unpack(res, 1, res.n)
+		end
+	end
+	local begin = mod.begin_anim_sleep
+	mod.begin_anim_sleep = function(hh, mm, ...)
+		if not cfg_loaded then read_config() end
+		roll = nil
+		local total = (tonumber(hh) or 0) * 60 + (tonumber(mm) or 0)
+		local nightmare = roll_nightmare()
+		local woke
+		if nightmare and cfg.nightmare_wake_early and total >= c_wake_min_hours * 60 then
+			local minutes = clamp(floor(total * random(c_wake_cut_min, c_wake_cut_max) / 100), 60, total - 60)
+			hh, mm = floor(minutes / 60), minutes % 60
+			woke = hh
+			dbg("nightmare: alarm sleep of %d min cut to %d min", total, minutes)
+		end
+		anim_roll(nightmare, woke)
+		return begin(hh, mm, ...)
+	end
+	wrapped.sleep = true
+	log("nightmares can end a sleep early (SleepAnimationImSleep: UISleep.OnButtonSleep and begin_anim_sleep wrapped)")
 end
 
 -- wraps ui_sleep_dialog.get_immersive_sleep_hours (G.A.M.M.A. Sleep Balance / Sleep Animation): GAMMA's own early
@@ -221,6 +275,10 @@ local function install_sleep_wrapper()
 	local mod = ui_sleep_dialog
 	local original = mod and mod.get_immersive_sleep_hours
 	if type(original) ~= "function" then
+		if mod and type(mod.begin_anim_sleep) == "function" then
+			install_anim_sleep_wrappers(mod)
+			return
+		end
 		log("ui_sleep_dialog.get_immersive_sleep_hours not found: nightmares don't wake early, they lower the psy recovery of the sleep")
 		return
 	end
@@ -233,8 +291,8 @@ local function install_sleep_wrapper()
 		local cut = false
 		if nightmare and slept and cfg.nightmare_wake_early and (cfg.nightmare_forced_sleep or not sleep_is_forced()) then
 			local asked = tonumber(hours) or slept
-			if slept >= asked and slept >= c_wake_min_hours then  -- GAMMA did not wake the player early already
-				local new_hours = clamp(floor(slept * random(c_wake_cut_min, c_wake_cut_max) / 100), 1, slept - 1)
+			local new_hours = slept >= asked and cut_hours(slept)  -- only when GAMMA did not wake the player early already
+			if new_hours then
 				res[1] = new_hours
 				cut = true
 				-- same message slot as GAMMA's "Slept for N hours": ours replaces it
@@ -255,19 +313,19 @@ function get_sleep_recovery_factor(hours)
 	if not cfg_loaded then read_config() end
 	local r = roll
 	roll = nil
-	if not (r and time_global() - r.t <= c_roll_valid_ms) then
+	if not (r and time_global() - r.t <= (r.valid_ms or c_roll_valid_ms)) then
 		-- the sleep did not go through the wrapped sleep dialog (wrapper missing, another sleep mod)
 		r = { nightmare = roll_nightmare(), cut = false }
 	end
 	if not r.nightmare then return 1 end
 
-	local factor = clamp((tonumber(cfg.nightmare_recovery) or 75) / 100, 0, 1)
+	local factor = clamp(cfg.nightmare_recovery / 100, 0, 1)
 	if not r.cut and not wrapped.sleep then factor = min(factor, c_fallback_recovery) end
 	if cfg.nightmare_psy_loss then
 		factor = 0
 		pending_psy_loss = math.min(pending_psy_loss + c_psy_loss, 1)
 	end
-	schedule_wake(r.cut)
+	schedule_wake(r.cut, nil, r.woke_hours)
 	dbg("nightmare sleep of %s h: psy recovery x%.2f", tostring(hours), factor)
 	return factor
 end
@@ -434,7 +492,7 @@ function play_fake_sound()
 	local pos = actor:position()
 	local sx, sz = math.sin(angle), math.cos(angle)
 	local x, y, z = pos.x + sx * dist, pos.y + 0.3, pos.z + sz * dist
-	local vol = clamp((tonumber(cfg.fake_sounds_volume) or 80) / 100, 0, 1)
+	local vol = clamp(cfg.fake_sounds_volume / 100, 0, 1)
 
 	if kind.burst then
 		-- footsteps: a few steps, coming closer
@@ -465,7 +523,7 @@ function fake_sounds_update()
 	if not (cfg.fake_sounds_enabled and tg - fake_last >= c_fake_gap_ms) then return end
 	local mean = c_fake_mean_s[stress_level()]
 	if not mean then return end
-	local freq = (tonumber(cfg.fake_sounds_frequency) or 100) / 100
+	local freq = cfg.fake_sounds_frequency / 100
 	if freq <= 0 or random() * mean >= freq then return end  -- chance per second = frequency / mean seconds
 	local why = fake_paused()
 	if why then
@@ -535,8 +593,8 @@ local function breath_blocked(actor, power, moved)
 end
 
 local function stamina_penalty(level)
-	if level == 1 then return clamp((tonumber(cfg.stamina_penalty_stage_1) or 10) / 100, 0, 1) end
-	if level >= 2 then return clamp((tonumber(cfg.stamina_penalty_stage_2) or 25) / 100, 0, 1) end
+	if level == 1 then return clamp(cfg.stamina_penalty_stage_1 / 100, 0, 1) end
+	if level >= 2 then return clamp(cfg.stamina_penalty_stage_2 / 100, 0, 1) end
 	return 0
 end
 
@@ -587,7 +645,7 @@ function stress_body_update()
 	local snd = breath_sound(pair[breath_half])
 	if not snd then return end
 	snd:play(actor, 0, sound_object.s2d)
-	snd.volume = clamp((tonumber(cfg.breathing_volume) or 60) / 100, 0, 1)
+	snd.volume = clamp(cfg.breathing_volume / 100, 0, 1)
 	local len = snd:length() or 1500
 	if breath_half == 1 then
 		breath_half = 2
@@ -632,7 +690,7 @@ local function anm_exists(file)
 end
 
 local function strength(key)
-	return clamp((tonumber(cfg[key]) or 100) / 100, 0, 2)
+	return clamp(cfg[key] / 100, 0, 2)
 end
 
 local function hands_target(level)
@@ -767,7 +825,7 @@ local function coping_reward(kind, amount)
 	if not (cfg.coping_enabled and actor and actor:alive() and amount > 0) then return end
 	local psy = arszi_psy
 	if not (psy and type(psy.change_psy_health) == "function") then return end
-	local cooldown = (tonumber(cfg.coping_cooldown_hours) or 1) * 3600
+	local cooldown = cfg.coping_cooldown_hours * 3600
 	local since = since_last(kind)
 	if since and since >= 0 and since < cooldown then
 		dbg("coping %s: on cooldown (%.0f of %.0f game min)", kind, since / 60, cooldown / 60)
@@ -786,7 +844,7 @@ local function song_ended()
 	if not (start and time_global() - start >= c_song_min_ms) then return end
 	local actor = db.actor
 	if not actor then return end
-	local amount = clamp((tonumber(cfg.coping_guitar) or 8) / 100, 0, 1)
+	local amount = clamp(cfg.coping_guitar / 100, 0, 1)
 	if companions_near(actor) > 0 then amount = amount * (1 + c_company_song_bonus) end
 	coping_reward("music", amount)
 end
@@ -827,7 +885,7 @@ local function install_coping_wrappers()
 	wrap_after(bind_hideout_cat, "toggle_hideout_cat", "petting the hideout cat calms (bind_hideout_cat wrapped)", function(obj_id)
 		local obj = obj_id and level.object_by_id(obj_id)
 		if obj and obj:section() == c_cat_section then
-			coping_reward("cat", clamp((tonumber(cfg.coping_cat) or 5) / 100, 0, 1))
+			coping_reward("cat", clamp(cfg.coping_cat / 100, 0, 1))
 		end
 	end)
 	wrap_after(bind_furniture_tv, "init", "hideout TVs calm (bind_furniture_tv wrapped)", function(obj)
@@ -874,12 +932,12 @@ function coping_update()
 	end
 	local calm, why = 0, ""
 	if next(tv_ids) and tv_watched(actor) then
-		calm = calm + clamp((tonumber(cfg.coping_tv) or 50) / 100, 0, 2)
+		calm = calm + clamp(cfg.coping_tv / 100, 0, 2)
 		why = "tv"
 	end
 	local psy = arszi_psy
 	if psy and type(psy.is_campfire_lit_near) == "function" and psy.is_campfire_lit_near() and companions_near(actor) > 0 then
-		calm = calm + clamp((tonumber(cfg.coping_campfire_company) or 25) / 100, 0, 2)
+		calm = calm + clamp(cfg.coping_campfire_company / 100, 0, 2)
 		why = why .. " campfire company"
 	end
 	set_calming(calm, why)

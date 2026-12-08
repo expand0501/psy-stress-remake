@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.7.2**
+**Psy Stress Remake by Expand 1.7.3**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -84,6 +84,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.7.0: radiation fields no longer cause hit stress; controller, psi-storm and psy emitter attacks follow the G.A.M.M.A. difficulty; any lit campfire in range counts (an unlit one nearby used to hide it); Perk-Based Artefacts' Signet and Chain only add psy recovery instead of multiplying the drain under stress. Two new options.
 - 1.7.1: fixed input cleanup when physical death interrupts the psy-death scene, and kept psi-storm and emitter hits separate from DAO/Arrival aura damage. Extra artefact ticks preserve the pending anomaly stress. Delayed remarks stay with their own dialogue. Voices at a start threshold of 20% or lower use the configured maximum volume.
 - 1.7.2: the psy-death scene waits for known input locks on older engines. Sleep and reading use basic and artefact recovery, without extending short-lived boosters or a nearby campfire over the time skip. The psy penalty from a nightmare survives loading the sleep autosave. Voice volume sliders use percentage gain, and voice/sound compatibility applies immediately in stress stage 2.
+- 1.7.3: hit stress fixes - damage beyond the health the player had left no longer counts (a downing or fatal hit at low health could take half the psy bar); with damage balancers that let the engine hit through (Obrien's GAMMA Overhaul for bullets) a hit no longer counts twice, the second time with its power before armor. Controller / psi-storm psy hits are scaled by difficulty once, whichever damage-balancer callback runs first. Nightmares wake the player early with SleepAnimationImSleep too (sleep dialog, forced sleep and alarm-watch sleep). One defaults table for every script (stress_mcm.script); MCM defaults read from it.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

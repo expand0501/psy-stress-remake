@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 1.7.2 - NPCs notice
+-- Psy Stress Remake by Expand 1.7.3 - NPCs notice
 --
 -- Stalkers notice when the player is stressed:
 --   dialog line     when a dialog opens at the chosen stress stage, the NPC may add one remark (an iconed line in the
@@ -16,15 +16,10 @@ local TAG = "[Psy Stress Remake npc]"
 local random = math.random
 local sformat, tostring, tonumber, type = string.format, tostring, tonumber, type
 
--- used without MCM and for missing values (same keys and defaults as stress_mcm.script)
-local defaults = {
-	npc_notice_enabled = true,
-	npc_notice_from_stage = 2,
-	npc_notice_chance = 35,
-	npc_notice_cooldown_hours = 24,
-	companion_comments = true,
-	severe_threshold = 25,
-	psy_debug = false,
+-- settings read from stress_mcm.script (MCM value or its default)
+local CFG_KEYS = {
+	"npc_notice_enabled", "npc_notice_from_stage", "npc_notice_chance", "npc_notice_cooldown_hours",
+	"companion_comments", "severe_threshold", "psy_debug",
 }
 
 -- number of text variants per group: st_psy_stress_npc_<group>_<1..n>
@@ -54,11 +49,9 @@ local talking_ok = nil                   -- actor:get_talking_npc() available (c
 local last_shown = nil                   -- { id, group, text } of the last line (debug / autotest)
 
 local function read_config()
-	local get = stress_mcm and stress_mcm.get_config
-	for key, def in pairs(defaults) do
-		local val = get and get(key)
-		if val == nil then val = def end
-		cfg[key] = val
+	for i = 1, #CFG_KEYS do
+		local key = CFG_KEYS[i]
+		cfg[key] = stress_mcm.get_config(key)
 	end
 	cfg_loaded = true
 end
@@ -79,7 +72,7 @@ local function stress_level()
 	if stage == 1 then return 1 end
 	if stage ~= 2 then return 0 end
 	local health = type(psy.get_psy_health) == "function" and psy.get_psy_health() or 1
-	if health < (tonumber(cfg.severe_threshold) or 25) / 100 then return 3 end
+	if health < cfg.severe_threshold / 100 then return 3 end
 	return 2
 end
 
@@ -179,7 +172,7 @@ function notice(npc_id)
 	local actor = db.actor
 	if not (actor and actor:alive() and npc_id) then return false end
 	local level = stress_level()
-	local from = tonumber(cfg.npc_notice_from_stage) or 2
+	local from = cfg.npc_notice_from_stage
 	if level < from then
 		dbg("npc %s: stress level %d below %d, no remark", npc_id, level, from)
 		return false
@@ -191,14 +184,14 @@ function notice(npc_id)
 		dbg("npc %s: no remark (not a stalker who would talk)", npc_id)
 		return false
 	end
-	local cooldown = (tonumber(cfg.npc_notice_cooldown_hours) or 24) * 3600
+	local cooldown = cfg.npc_notice_cooldown_hours * 3600
 	local since = game_seconds_since(last_notice[npc_id])
 	if since and since >= 0 and since < cooldown then
 		dbg("npc %s: remark on cooldown (%.0f of %.0f game min)", npc_id, since / 60, cooldown / 60)
 		return false
 	end
 	last_notice[npc_id] = game.get_game_time()
-	local chance = tonumber(cfg.npc_notice_chance) or 35
+	local chance = cfg.npc_notice_chance
 	if chance < 100 and random() * 100 >= chance then
 		dbg("npc %s: chance %.0f%% failed", npc_id, chance)
 		return false
