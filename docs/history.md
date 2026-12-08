@@ -229,3 +229,20 @@ of its actor lookup and rechecked with the Lua fixture.
 - Audio: verify 4% and 40% gain at the two ends of the voices ramp, including a start threshold at 20%. In stage 2, apply sound compatibility off and on without changing psy health. The shock effect appears once and is removed immediately.
 
 2026-12-06: LuaJIT 2.0 compiled all seven packaged scripts. Isolated Lua fixtures passed for known input owners, sleep and the Books Pass Time entry point, the pending nightmare penalty across save/load, and live voice settings. The ZIP matches source byte for byte. Mod-check reported zero errors and the expected GAMMA script override warning. The engine/UI regression plan above has not been run for 1.7.2.
+
+## HUD psy bar probe (2026-12-08, 1.7.3 live link)
+Profile `Claude Test`, Quark exe, save `test_cordon` (-Isolated; `claude_test` no longer loads: spawn GUID mismatch), run 20261208-130346, scenario `psy_bar`: 3 PASS, 0 FAIL. GetPsyBar 0.700 = psy health; m_ui_psy_bar_show true; bar IsShown true at 15,642.5 size 71.2x6 (next to the BHS HUD "PSY" label, UI Rework maingame_16.xml), progress 99.8 three seconds after psy 1.0 -> 0.7 (engine eases the bar). Texture region ui_actor_hint_wnd.dds 678,180..186 is opaque gray, only one texture id definition. **Verified**: Psy Stress feeds the bar and the engine shows it; why it is not seen on screen is **unknown** (drawing/overlay side, not Psy Stress). Loading test_cordon made SMR write respawn_idle / stalker_pop_factor into axr_options.ltx (backup reports\mcm-backup\axr_options_20261208-130346.ltx).
+
+## 1.7.3 autotest run (2026-12-08)
+Profile `Claude Test`, live link, Quark exe, save `test_rostok` (-Isolated), run 20261208-213511, 13 scenarios: 9 PASS, 4 FAIL (5 checks), 0 UNCLEAR. No Lua errors from Psy Stress (only missing footstep sounds in Audio Expansion). axr_options.ltx unchanged (md5).
+All 5 failed checks are runner errors (**verified** from code and the xray log), not fixed yet:
+- `logic` `mult_all_bad`, `sense_resets`: anomaly sense is now cleared by the timed tick, not by one read; the earlier case's +0.5 stays.
+- `hits` `anomaly_100`: expects GAMMA's difficulty factor; Obrien's balancer table is 1.0 (dropped 0.1799 = 0.2 x 0.9).
+- `nightmare_rules` `psy_loss_applied`: looks for the text "psy loss true"; the log says "psy loss 0.05", psy 0.300 -> 0.250.
+- `hit_cap` `dedupe_same_frame`: tolerance 1e-9 against the engine's float psy value. `dedupe_logged`: the runner's printf filter drops the line, which is in the xray log.
+- `hit_dedupe_real`: reported SKIP for the engine part for the same filter reason. The xray log shows a real bullet counted once and then "engine hit 0.300: already forwarded by the damage balancer" (**verified**).
+Skipped: `controller_hit` (no AI node 25 m away at this spot). Not covered: a real overkill hit, a real SleepAnimationImSleep sleep, profile `G.A.M.M.A`.
+
+Rerun after fixing those runner checks, same profile and save, run 20261208-214252 (`logic`, `hits`, `nightmare_rules`, `hit_cap`, `hit_dedupe_real`): 5 PASS, 0 FAIL, 0 UNCLEAR; `controller_hit` still skipped. The engine part of `hit_dedupe_real` now passes on a real bullet.
+
+2026-12-08: Expand confirmed 1.7.3 works and asked for the public stable release.
