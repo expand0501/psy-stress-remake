@@ -14,12 +14,15 @@ The Zone wears on your mind. Psy health slowly drains from stress, and you have 
   and from hunger, thirst and lack of sleep.
 - Stress falls in emission cover, in friendly camps and at lit campfires. Psy health recovers while calm, during
   sleep, with psy boosters (Psy-Block etc.), psy-protecting artefacts, and fully with anabiotic.
-- Low psy health brings blur, sound shock, voices and phantoms; at zero you die or become zombified.
+- Low psy health brings blur, double vision (optional), voices and phantoms; at zero you die or become zombified.
+- Psy emitter zones (Yantar, X16, Radar, Pripyat, CNPP) are dangerous without psy protection; the damage has its own slider.
 - Phantoms: realistic mutants (with "Phantoms at low psy health" + "Maybelline's Restore XCV phantoms", both in
   G.A.M.M.A.) or classic phantoms.
 - Campfires in MCM: either reduce stress or regenerate psy health, both configurable. D.O.G.M.A.'s campfire psy
   healing is turned off so it doesn't interfere (its body and limb healing still work).
 - Presets in MCM for psy damage (Uneasy 3x … Nightmare 15x) and psy regeneration (Steady 1x … Broken 0.1x).
+- Separate sliders for every source: recovery from sleep, artefacts and psy drugs, night stress in camps, psi-storm
+  damage, and the psy health at which stress and wounds stop draining.
 - Stress effects (MCM > Stress effects): nightmares that cut sleep short, fake sounds behind you, slower stamina
   recovery and uneven breathing, shaking hands and camera shake, reading counts as rest, coping habits (guitar,
   hideout cat, hideout TV, campfire with companions), NPCs who notice your stress in dialogs and companions who comment.
@@ -73,10 +76,13 @@ do not use it commercially and keep the same license. The parts from livvan's or
   ночью, а также от голода, жажды и недосыпа.
 - Стресс снижается в укрытии от выброса, в дружественных лагерях и у горящих костров. Пси-здоровье восстанавливается
   в спокойной обстановке, во сне, от пси-блокаторов, защищающих от пси артефактов и полностью — от анабиотика.
-- При низком пси-здоровье появляются размытие, звуковой шок, голоса и фантомы; при нуле — смерть или зомбирование.
+- При низком пси-здоровье появляются размытие, двоение в глазах (по желанию), голоса и фантомы; при нуле — смерть или зомбирование.
+- Зоны пси-излучателей (Янтарь, X16, Радар, Припять, ЧАЭС) опасны без пси-защиты; их урон задаёт отдельный ползунок.
 - Фантомы: реалистичные мутанты (с модами "Phantoms at low psy health" и "Maybelline's Restore XCV phantoms",
   оба есть в G.A.M.M.A.) или классические фантомы.
 - Пресеты в MCM: пси-урон (Uneasy 3x … Nightmare 15x) и пси-регенерация (Steady 1x … Broken 0.1x).
+- Отдельные ползунки для каждого источника: восстановление от сна, артефактов и пси-препаратов, ночной стресс в
+  лагерях, урон пси-штормов, а также уровень пси-здоровья, ниже которого стресс и ранения его не опускают.
 - Эффекты стресса (MCM > Stress effects): кошмары, обрывающие сон, ложные звуки за спиной, медленное восстановление
   выносливости и сбитое дыхание, дрожь в руках и тряска камеры, чтение как отдых, способы успокоиться (гитара, кот
   и телевизор в убежище, костёр с напарниками), NPC замечают стресс в диалогах, напарники его комментируют.
@@ -90,7 +96,7 @@ do not use it commercially and keep the same license. The parts from livvan's or
 1. Установите zip из [Releases](https://github.com/expand0501/psy-stress-remake/releases) как новый мод.
 2. Поставьте его **ниже** "G.A.M.M.A. Psy rework" (оба заменяют `arszi_psy.script`).
 3. Отключите старые версии Psy Stress (включая Psy Stress GAMMA edition) и отдельный GAMMA hit patch.
-4. В игре: MCM > Ремейк пси-стресса. Новая игра не нужна.
+4. В игре: MCM > Пси-стресс ремейк. Новая игра не нужна.
 
 Для пресетов нужен MCM 1.7.1 или новее (входит в G.A.M.M.A.).
 Полное описание и история версий (на английском) — в [`src/readme.md`](src/readme.md), он же лежит в архиве.

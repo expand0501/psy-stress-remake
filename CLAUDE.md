@@ -46,12 +46,16 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
 - MCM presets as drop-downs using MCM's built-in preset option (text keys); names don't show multipliers:
   damage Uneasy 3x / Tense 5x / Harsh 8x / Brutal 10x / Nightmare 15x (default Harsh),
   regen Steady 1x / Shaken 0.7x / Fragile 0.3x / Broken 0.1x (default Steady), easiest first.
-- Damage preset also sets Controller psy damage 30/40/50/75/100% and psy anomaly damage 10/20/35/45/70% of base GAMMA (0.8.6).
+- Damage preset also sets Controller psy damage 30/40/50/75/100%, psy anomaly damage 10/20/35/45/70% of base GAMMA (0.8.6) and
+  psy emitter damage 30/40/50/75/100% of zone power.
 - Psy anomaly hits (draftsman is an anomaly zone) go through GAMMA's Actor Damage Balancer `shit_booster` (exact base
   GAMMA damage), scaled by the slider in `arszi_psy.apply_gamma_anomaly_psy_hit`; without the balancer, Psy Stress's
   own formula x slider. DAO (`zone_mine_radar`) / Arrival (`zone_mine_cdf`) use one handler installed in
   `drx_da_main.anomalies_near_actor_functions`. It sends the queued hit from the anomaly zone and passes the direct
-  drain to Psy Stress. Actor-sourced emitter and psi-storm hits follow the regular hit calculation.
+  drain to Psy Stress. Actor-sourced psi-storm and emission hits follow the regular hit calculation (x0.06 with overhauled protection).
+- Psy emitter zones (`sr_psy_antenna`; Expand, 2026-12-22): overhauled protection on = zone power x `psy_emitter_damage` slider x
+  (1 - 2 x protection) x difficulty; off = full damage as before, slider unused. `arszi_psy.patch_psy_emitters` wraps
+  `PsyAntenna.update_psy_hit` and remembers power + time; `take_emitter_hit` matches the queued hit once (500 ms, same power).
 - Name everywhere: "Psy Stress Remake"; Russian MCM tab "Пси-стресс ремейк" (0.8.6).
 - "Phantom appearance": realistic mutants (default, via xcvb's phantoms mod) or classic phantoms; all phantoms
   follow the Psy Stress threshold; xcvb's own spawning is turned off.
@@ -64,6 +68,13 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
   Body/limb healing untouched. Same in D.O.G.M.A. 0.6.5 and DOGMA_Russian_by_Expand 0.6.5.2.
 - 1.0.1 scene rules (keep): counter starts at 0 for every scene; psy above 5 % ends it (player survives), below it goes on; cleanup
   (`end_psy_death_scene`) runs before the kill, because Revival System disables input itself.
+- Immune survivor of the scene (`level_environment.is_actor_immune`: Monolith, "Radiotherapy", god mode): psy health is set to 10 %
+  (fixed, `c_psy_survival`), no death message (1.8.0).
+
+- Balance sliders (Expand, 2026-12-22, 1.9.0; table `tune` in `arszi_psy.script`, not moved by presets): artefact recovery 3 %, psy drug
+  recovery 25 %, sleep 100 %, night stress in camps / at fires 0 %, psi-storm and emission damage 6 %, wounds stop draining at 25 %,
+  stress at 0 % (off). Each floor stops only its own drain; hits go lower. `campfire_regen` 1x = 5. Numbers per preset: `docs/history.md`,
+  "1.9.0 balance". New top-level values in `arszi_psy.script` go into `tune` (Lua limits).
 
 ## Check in game
 After loading a save the log should contain:
@@ -72,12 +83,12 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
-- Two design questions from the 1.0.1 tests, still open (ask Expand); details in `docs/history.md`, "Open items and test
-  log", item "Found":
-  1. Radiation zone hits (`zone_field_radioactive_weak`, 10 per s) each count as hit stress: -0.045 psy per 10 s on Harsh
-     (**verified**, Agroprom). Original logic (every engine hit counts).
-  2. Non-anomaly psy hits (controllers, storms: **inference**) get no difficulty factor; psy anomalies scale with difficulty
-     twice (base GAMMA balancer).
+- Design question from the 1.0.1 tests (ask Expand): psy anomalies scale with difficulty twice (base GAMMA balancer). Details:
+  `docs/history.md`, "Open items and test log", item "Found".
+- 1.8.0 (never released alone) and 1.9.0 are not tested in game; offline tests pass (`tests/unit/`). To test: a real emitter (Yantar or
+  X16), the Pripyat antenna zone (`pri_a25_psy_effect_restrictor`, hits every 0.1 s) and a `zone_field_psychic_weak`, each with and
+  without a psy artefact (artefact recovery no longer hides their damage); a psi-storm; autotest scenario `second_death`. The psy autotest
+  suite runs with the new sliders at their old behaviour. Reviews: `docs/reviews/2026-12-22-*.md`.
 
 ## More detail (read only the section the task needs)
-- `docs/history.md` (versions, build progress, test runs, regression plans): "Open items and test log (until 1.7.2)"; "1.7.1 regression plan"; "1.7.2 regression plan"
+- `docs/history.md` (versions, build progress, test runs, regression plans): "Open items and test log (until 1.7.2)"; "1.7.1 regression plan"; "1.7.2 regression plan"; "1.9.0 balance"

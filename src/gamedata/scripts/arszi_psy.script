@@ -1,9 +1,14 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.7.3 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.9.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
 local c_ppe_audio_max_intensity = 0.5
+local function get_double_vision_strength()
+	--strength of snd_shock.ppe (double vision, pulsing colors, grain) at stress stage 2: 0 = off, 1 = full
+	return clamp(stress_mcm.get_config("double_vision_strength") / 100, 0, 1)
+end
+local c_double_vision_strength = get_double_vision_strength()
 local psy_audio_shock_active = false
 local function get_blur_strength()
 	--screen blur strength at stress stages 1 and 2: 0 = no blur, 1 = full blur.ppe (factor 0..1)
@@ -63,6 +68,9 @@ local safe_distance_to_campfire = ( stress_mcm.get_config("campfire_distance" ) 
 local telepatic_protection_overhaul = stress_mcm.get_config("telepatic_protection_overhaul" )             --psy protection works as a % reduction for psy damage instat of flat subtraction.
 local c_psy_controller_damage_multiplier = ( stress_mcm.get_config("controller_damage_multiplier" ) ) / 100  --psy damage divider, to balace out controller attacks
 local c_psy_anomaly_damage_multiplier = math.max(( stress_mcm.get_config("psy_anomaly_damage" ) ) / 100, 0)  --psy anomaly damage, 1 = base G.A.M.M.A. damage
+--psy emitters (sr_psy_antenna zones: Yantar, X16, Radar...). mult: psy_emitter_damage slider, 1 = full zone power;
+--power / time: the emitter hit waiting in the engine's event queue (see patch_psy_emitters)
+local emitter = { mult = stress_mcm.get_config("psy_emitter_damage") / 100, power = nil, time = 0, patched = false }
 local c_controller_damage_max_distance = ( stress_mcm.get_config("controller_damage_max_distance" ) )        --with every X meters, controller's tube attack will do 1% less damage. 100*X for max distance.
 local c_psy_hit_stress_multiplier = ( stress_mcm.get_config("hit_stress") ) / 100                           --multiplier for stress on being hit
 local c_psy_wound_stress_multiplier = ( stress_mcm.get_config("wounded_stress") ) / 600000                   --multiplier for stress drain from not being at full physical health
@@ -83,6 +91,20 @@ local function get_regen_ratio()
 	return math.max(( stress_mcm.get_config("regen") ) / c_psy_regen_original, 0)
 end
 local psy_regen_ratio = get_regen_ratio()
+
+--BALANCE SLIDERS---------------------------------------------------------------
+--one table: the file is close to the Lua limits for locals and upvalues
+local tune = {}
+local function read_tune()
+	tune.sleep = stress_mcm.get_config("sleep_recovery") / 100                --recovery while sleeping / reading, 1 = basic regeneration + sleep bonus
+	tune.artefacts = stress_mcm.get_config("artefact_recovery") / 100         --recovery from psy-protecting artefacts (their protection is not changed)
+	tune.boosters = stress_mcm.get_config("booster_recovery") / 100           --recovery from psy boosters such as Psy-Block (their protection is not changed)
+	tune.calm_night = stress_mcm.get_config("calm_night_stress") / 100        --share of the night stress left in a safe camp or near a lit campfire
+	tune.psi_storm = stress_mcm.get_config("psi_storm_damage") / 100          --psy hits without a slider of their own (psi-storms, emissions), overhauled protection only
+	tune.stress_floor = stress_mcm.get_config("stress_floor") / 100           --stress stops draining at this psy health, 0 = never
+	tune.wound_floor = stress_mcm.get_config("wound_floor") / 100             --wounds stop draining at this psy health, 0 = never
+end
+read_tune()
 
 
 --PSY-STATE CONTROLS------------------------------------------------------------
@@ -279,12 +301,12 @@ end
 function get_ppe_audio_intensity()
 	local health_factor = 1 - get_psy_health()
 	
-	return health_factor * c_ppe_audio_max_intensity
+	return health_factor * c_ppe_audio_max_intensity * c_double_vision_strength
 end
 
 
 local function sync_psy_audio_shock(stage)
-	local enabled = stage == c_stage_2 and not sound_mods_compatibility
+	local enabled = stage == c_stage_2 and not sound_mods_compatibility and c_double_vision_strength > 0
 	if enabled ~= psy_audio_shock_active then
 		if enabled then
 			level.add_pp_effector("snd_shock.ppe", c_id_ppe_audio_shock, true)
@@ -447,8 +469,10 @@ end
 local function apply_sound_config()
 	c_sound_zombified_volume_min, c_sound_zombified_volume_max = read_voice_gains()
 	local compatible = stress_mcm.get_config("sound_mods_compatibility") ~= false
-	if compatible ~= sound_mods_compatibility then
+	local strength = get_double_vision_strength()
+	if compatible ~= sound_mods_compatibility or strength ~= c_double_vision_strength then
 		sound_mods_compatibility = compatible
+		c_double_vision_strength = strength
 		if db.actor and level.present() then sync_psy_audio_shock(psy_table.current_stage) end
 	end
 end
@@ -483,12 +507,14 @@ function mcm_reinitialization()
 		telepatic_protection_overhaul = stress_mcm.get_config("telepatic_protection_overhaul" )
 		c_psy_controller_damage_multiplier = ( stress_mcm.get_config("controller_damage_multiplier" )) / 100
 		c_psy_anomaly_damage_multiplier = math.max(( stress_mcm.get_config("psy_anomaly_damage" ) ) / 100, 0)
+		emitter.mult = stress_mcm.get_config("psy_emitter_damage") / 100
 		c_controller_damage_max_distance = ( stress_mcm.get_config("controller_damage_max_distance" ))
 		c_psy_hit_stress_multiplier = ( stress_mcm.get_config("hit_stress") ) / 100
 		c_psy_wound_stress_multiplier = ( stress_mcm.get_config("wounded_stress") ) / 600000
 		c_hit_stress_radiation = stress_mcm.get_config("hit_stress_radiation")
 		c_psy_hit_difficulty = stress_mcm.get_config("psy_hit_difficulty") ~= false
 		psy_regen_ratio = get_regen_ratio()
+		read_tune()
 		c_psy_stage_3_enabled = stress_mcm.get_config("phantoms_enabled" )
 		phantom_style = stress_mcm.get_config("phantom_style")
 		c_psy_stage_1 = ( stress_mcm.get_config("stage_1") ) / 100
@@ -537,6 +563,7 @@ function mcm_reinitialization()
 	printdbg("  contoller:         damage modifier %.2f / max distance %u |",
 	  c_psy_controller_damage_multiplier, c_controller_damage_max_distance)
 	printdbg("  psy anomalies:     damage modifier %.2f |", c_psy_anomaly_damage_multiplier)
+	printdbg("  psy emitters:      damage modifier %.2f |", emitter.mult)
 end
 
 
@@ -700,6 +727,41 @@ function note_balancer_psy_hit()
 	balancer_psy_time = time_global()
 end
 
+--Emitter hits have the player as source, like psi-storm and emission hits, and the engine delivers them later from its
+--event queue. So the power is remembered when the emitter fires, and the next matching hit is the emitter's.
+local function patch_psy_emitters()
+	if emitter.patched then return end
+	local class = sr_psy_antenna and sr_psy_antenna.PsyAntenna
+	local base = class and class.update_psy_hit
+	if not base then
+		printf("[psy_stress] sr_psy_antenna.PsyAntenna.update_psy_hit not found: psy emitter damage slider has no effect")
+		return
+	end
+	emitter.patched = true
+	class.update_psy_hit = function(self, ...)
+		local last_hit = self.hit_time
+		local result = base(self, ...)
+		if self.hit_time ~= last_hit and self.hit_type ~= "chemical" then
+			emitter.power = self.hit_amplitude * self.hit_intensity
+			emitter.time = time_global()
+		end
+		return result
+	end
+end
+
+--true once for the hit an emitter sent; power = hit power before any difficulty scaling
+local function take_emitter_hit(draftsman, power)
+	local sent = emitter.power
+	if not sent or not draftsman or draftsman:id() ~= AC_ID then return false end
+	if time_global() - emitter.time > 500 then
+		emitter.power = nil
+		return false
+	end
+	if math.abs(power - sent) > 0.001 * sent then return false end
+	emitter.power = nil
+	return true
+end
+
 function actor_on_before_hit(s_hit)
 	hit_memo.type = s_hit.type   --read by actor_on_hit_callback (radiation hits)
 	hit_memo.time = time_global()
@@ -722,7 +784,8 @@ function actor_on_before_hit(s_hit)
 	local damage = s_hit.power
 	local total_damage = 0
 	local damage_multiplier = 1
-	if telepatic_protection_overhaul then damage_multiplier = 0.06 end
+	--psy anomalies only get here without the G.A.M.M.A. balancer; their own slider is applied below
+	if telepatic_protection_overhaul then damage_multiplier = anomaly_hit and 0.06 or tune.psi_storm end
 
 	local psy_protection = get_telepatic_protection_total()
 
@@ -730,6 +793,18 @@ function actor_on_before_hit(s_hit)
 	if (draftsman and is_controller(draftsman)) then
 		damage = get_controller_tube_damage(draftsman:position(), s_hit.power)
 		damage_multiplier = c_psy_controller_damage_multiplier
+	end
+
+	--the balancer's callback may run first and scale the hit power by its own difficulty
+	local balancer_scaled = false
+	if not anomaly_hit then
+		balancer_scaled = balancer_psy_time == time_global()
+		balancer_psy_time = nil
+		local mult = balancer_scaled and gamma_difficulty_multiplier() or 1
+		if take_emitter_hit(draftsman, mult > 0 and s_hit.power / mult or s_hit.power) then
+			if telepatic_protection_overhaul then damage_multiplier = emitter.mult end
+			if PSY_DEBUG then printdbg_psy(true, "psy emitter hit: x%.2f", damage_multiplier) end
+		end
 	end
 	
 	--apply psy protection
@@ -743,10 +818,7 @@ function actor_on_before_hit(s_hit)
 	if PSY_DEBUG then printdbg_psy(true, "pwr %f,prt %f,dmg %f", damage, psy_protection, total_damage) end
 	total_damage = clamp(total_damage, 0, s_hit.power)
 	if not anomaly_hit then
-		--the balancer's callback may run first and scale the hit power by its own difficulty: then it is not scaled again
-		--(and with the option off that scaling is taken back)
-		local balancer_scaled = balancer_psy_time == time_global()
-		balancer_psy_time = nil
+		--already scaled by the balancer: not scaled again (and with the option off that scaling is taken back)
 		local factor = gamma_difficulty_factor()
 		if balancer_scaled then
 			local mult = gamma_difficulty_multiplier()
@@ -1013,6 +1085,9 @@ end
 --psy health above this ends a running psy death scene; below it the scene goes on
 --(a small gradual restore, e.g. a cigarette, doesn't make the scene start and stop)
 local c_psy_scene_recovery = 0.05
+--psy health after a scene the player survives because the game protects him (level_environment.is_actor_immune: Monolith,
+--"Radiotherapy", god mode). At 0 nothing would regenerate and no new scene could start
+local c_psy_survival = 0.10
 
 -- Older engines cannot query the global input lock. Check the owners GAMMA exposes
 -- through sleep flags and the public APIs of the optional integrations.
@@ -1130,10 +1205,13 @@ function manage_zombification()
 				
 				printui(game.translate_string("st_psy_zombification_scene"))
 			else 
-				if (not level_environment.is_actor_immune()) then
+				if level_environment.is_actor_immune() then
+					set_psy_health(c_psy_survival)
+					printf("[Psy Stress Remake] psy death scene survived: the player is immune, psy health set to 10 percent")
+				else
 					actor:kill(actor)
+					printui(game.translate_string("st_psy_death_scene"))
 				end
-				printui(game.translate_string("st_psy_death_scene"))
 			end
 		end
 	end
@@ -1235,7 +1313,15 @@ function manage_psy_health(time_delta)
 			printf("%s", string.format("[Psy Stress Remake] time skip of %.0f s: drain limited to %d s", local_delta, c_time_skip_sec))  --printf only fills %s
 			local_delta = c_time_skip_sec
 		end
-		psy_health = psy_health + rate * local_delta
+		local new_health = psy_health + rate * local_delta
+		if rate < 0 then
+			--stop at the first floor crossed: that drain is off from the next tick on (see get_psy_health_regeneration)
+			local high = math.max(tune.stress_floor, tune.wound_floor)
+			local low = math.min(tune.stress_floor, tune.wound_floor)
+			if psy_health > high and new_health < high then new_health = high
+			elseif psy_health > low and new_health < low then new_health = low end
+		end
+		psy_health = new_health
 	end
 
 	set_psy_health(psy_health)
@@ -1246,10 +1332,10 @@ function get_psy_health_regeneration(asleep, skipped_rest)
 	-- asleep selects the sleeping rate even after the info portion is gone.
 	-- skipped_rest applies that rate over a time jump without sampling a timed booster or a cached fire.
 	local awake = (not asleep) and (not db.actor:has_info("actor_is_sleeping"))
-	local bonus_psy_heal_booster = skipped_rest and 0 or get_telepatic_protection_booster() / c_psy_health_regen_booster_divider * psy_regen_ratio
+	local bonus_psy_heal_booster = skipped_rest and 0 or get_telepatic_protection_booster() / c_psy_health_regen_booster_divider * psy_regen_ratio * tune.boosters
 	--negative psy protection of artefacts only weakens defence against psy hits, no drain (as in G.A.M.M.A. Psy rework);
 	--before the clamp the regeneration slider multiplied that drain
-	local bonus_psy_heal_artefacts = math.max(get_telepatic_protection_artefacts(), 0) / c_psy_health_regen_artefacts_divider * psy_regen_ratio
+	local bonus_psy_heal_artefacts = math.max(get_telepatic_protection_artefacts(), 0) / c_psy_health_regen_artefacts_divider * psy_regen_ratio * tune.artefacts
 	local bonus_psy_heal_campfire = skipped_rest and 0 or get_nearby_lit_campfire_bonus(safe_distance_to_campfire)
 	local stress_multiplier = awake and get_stress_multiplier() or -1
 	
@@ -1261,6 +1347,15 @@ function get_psy_health_regeneration(asleep, skipped_rest)
 	local psy_stress = (stress_multiplier > 0) and (c_psy_stress_drain_per_second * stress_multiplier)
 	  or (c_psy_recovery_base_per_second * stress_multiplier * psy_regen_ratio)
 	local psy_wound_stress = awake and get_psy_wound_stress() or 0
+	
+	if awake then
+		--floors: stress and wounds each stop draining at their own psy health; hits still go below
+		local psy_health = get_psy_health()
+		if psy_stress > 0 and psy_health <= tune.stress_floor then psy_stress = 0 end
+		if psy_health <= tune.wound_floor then psy_wound_stress = 0 end
+	else
+		psy_regen, psy_stress = psy_regen * tune.sleep, psy_stress * tune.sleep
+	end
 	
 	local change_calc = psy_regen + bonus_psy_heal_booster + bonus_psy_heal_artefacts + bonus_psy_heal_campfire -
 	  psy_stress - psy_wound_stress
@@ -1331,6 +1426,8 @@ function get_stress_multiplier()
 	local active_anomaly_sense_stress = psy_env_state.anomaly_sense and anomaly_sense_stress_increase or 0
 	local active_combat_stress = psy_env_state.in_combat and combat_stress_increase or 0
 	local active_nighttime_stress = psy_env_state.night and nighttime_stress_increase or 0
+	--campfire_lit instead of psy_env_state.campfire: that one is always off in the campfire regeneration mode
+	if psy_env_state.safe_camp or env_cache.campfire_lit then active_nighttime_stress = active_nighttime_stress * tune.calm_night end
 	
 	local active_hunger_stress = psy_env_state.hunger * hunger_stress_increase
 	local active_thirst_stress = psy_env_state.dehydration * thirst_stress_increase
@@ -1542,6 +1639,7 @@ end
 --------------------------------------------------------------------------------
 --CALLBACKS REGISTRATION--------------------------------------------------------
 function on_game_start()
+	patch_psy_emitters()
 	RegisterScriptCallback("actor_on_update", actor_on_update)
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)

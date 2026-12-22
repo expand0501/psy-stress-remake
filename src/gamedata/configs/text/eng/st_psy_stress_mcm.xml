@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.7.3 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.9.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -81,7 +81,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_sound_mods_compatibility_desc">
 		<text>\n
-		Turns off the audio shock in the second stress stage so it does not interfere with player voice and sound mods. Applies immediately.</text>
+		Turns off the shock effect of the second stress stage: double vision, pulsing colors and film grain. When this is off, its strength is set by "Double vision strength". Applies immediately.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_debug">
@@ -97,19 +97,90 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_regen">
-		<text>Basic psy regeneration (X% in 6 hours)</text>
+		<text>Basic psy regeneration (X% in 6 game hours)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_regen_desc">
 		<text>\n
-		Basic psy regeneration, is added when other stress recovering effects are present.</text>
+		Added while you are calm: other calming effects outweigh the stress, you sleep, or a psy drug works. Recovery from sleep, artefacts, psy drugs and surge cover is also scaled by this slider.\n
+		6 game hours = about 1 real hour at the default time speed.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_drain">
-		<text>Basic psy drain (X% in 6 hours)</text>
+		<text>Basic psy drain (X% in 6 game hours)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_drain_desc">
 		<text>\n
-		Basic drain of psy health due to stress, enviromental modifiers affect this value. Can be adjusted in the environmental evaluation menu item.</text>
+		Basic drain of psy health due to stress. The environmental modifiers below raise or lower it.\n
+		6 game hours = about 1 real hour at the default time speed.</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_psyloss">
+		<text>Psy Loss</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_psyrecovery">
+		<text>Psy Recovery</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_stress_floor">
+		<text>Stress stops draining at (X% of psy health)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_stress_floor_desc">
+		<text>\n
+		Constant stress cannot lower psy health below this value. Hits, psy attacks and wounds still can.\n
+		0% = off: stress alone can drain psy health to zero.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_wound_floor">
+		<text>Wounds stop draining at (X% of psy health)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_wound_floor_desc">
+		<text>\n
+		The constant drain from being wounded cannot lower psy health below this value. Stress, hits and psy attacks still can.\n
+		0% = off.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psi_storm_damage">
+		<text>Psi-storm and emission psy damage (X% of hit power)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_psi_storm_damage_desc">
+		<text>\n
+		Psy damage from psi-storm strikes and from emissions in the open, also from other psy attacks without their own slider. At 6% a psi-storm strike right next to you takes up to about 12% psy health, less with distance and psy protection.\n
+		Works only with "Overhauled calculation for psy-protection" on; when that is off, these hits deal full damage. Not changed by the presets.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_sleep_recovery">
+		<text>Recovery from sleep (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_sleep_recovery_desc">
+		<text>\n
+		How much psy health sleep restores, also reading and other rest. At 100% with the Steady preset, 8 hours of sleep restore about 52%, plus the recovery from artefacts. Nightmares lower it.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_artefact_recovery">
+		<text>Recovery from psy artefacts (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_artefact_recovery_desc">
+		<text>\n
+		How fast psy-protecting artefacts on the belt restore psy health. At 3% a medium artefact about cancels daytime stress on the Harsh preset; a strong belt nearly cancels the night. At 100% one artefact fills psy health in 2-3 minutes.\n
+		Their protection against psy attacks does not change.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_booster_recovery">
+		<text>Recovery from psy drugs (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_booster_recovery_desc">
+		<text>\n
+		How fast Psy-Block and other items with a psy booster restore psy health. At 25% Psy-Block fills it in about 4 minutes, at 100% in about one.\n
+		Their protection against psy attacks does not change. Anabiotic always restores psy health fully.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_calm_night_stress">
+		<text>Night stress in camps and at campfires (X%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_calm_night_stress_desc">
+		<text>\n
+		How much of "Night time stress increase" still applies in a non-hostile camp or near a burning campfire. 0% = nights there are as calm as days; 100% = same night stress as outside.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_hit_stress">
@@ -121,11 +192,11 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_wounded_stress">
-		<text>Psy stress from being wounded (for 10% of hp lost X% in 10 minutes)</text>
+		<text>Psy stress from being wounded (strength)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_wounded_stress_desc">
 		<text>\n
-		Ongoing psy drain due to existing wounds. For each 10% of health lost X% drain of psy health in 10 minutes).</text>
+		Constant psy drain while your health is not full. It grows faster the more health you have lost: at half health you lose X/40 % psy health in 10 game minutes (112: about 2.8%), at 10% health lost almost nothing.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_damage_preset">
@@ -133,9 +204,9 @@
 	</string>
 	<string id="ui_mcm_psy_stress_psy_damage_preset_desc">
 		<text>\n
-		Selecting a preset moves the psy drain, psy stress on receiving damage, psy stress from wounds, Controller psy damage and psy anomaly damage sliders to the preset values (press Accept to apply). You can fine-tune the sliders afterwards.\n
+		Selecting a preset moves the psy drain, psy stress on receiving damage, psy stress from wounds, Controller psy damage, psy anomaly damage and psy emitter damage sliders to the preset values (press Accept to apply). You can fine-tune the sliders afterwards.\n
 		Uneasy is the mildest preset (3x original Psy Stress), Nightmare the hardest (15x). Default: Harsh (8x).\n
-		Controller psy damage: 30% / 40% / 50% / 75% / 100%. Psy anomaly damage: 10% / 20% / 35% / 45% / 70% of base G.A.M.M.A.</text>
+		Controller psy damage: 30% / 40% / 50% / 75% / 100%. Psy anomaly damage: 10% / 20% / 35% / 45% / 70% of base G.A.M.M.A. Psy emitter damage: 30% / 40% / 50% / 75% / 100%.</text>
 	</string>
 	<string id="ui_mcm_psy_stress_psy_regen_preset">
 		<text>Psy regeneration preset</text>
@@ -144,7 +215,7 @@
 		<text>\n
 		Selecting a preset moves the basic psy regeneration and campfire regeneration sliders to the preset values (press Accept to apply). You can fine-tune the sliders afterwards.\n
 		Steady is the original Psy Stress regeneration (the easiest preset); Shaken, Fragile and Broken are slower (0.7x, 0.3x, 0.1x).\n
-		Psy boosters (Psy-Block etc.), psy-protecting artefacts, sleep and surge cover recovery follow the basic regeneration slider. Anabiotic always restores psy health fully.</text>
+		Recovery from psy drugs, artefacts, sleep and surge cover follows the basic regeneration slider; the first three also have their own sliders, which presets do not change. Anabiotic always restores psy health fully.</text>
 	</string>
 	<string id="ui_mcm_lst_psy_stress_dmg_uneasy">
 		<text>Uneasy</text>
@@ -339,6 +410,14 @@
 		How strong the screen blur is at the first and second stage of stress. 100% = original blur, 0% = no blur.</text>
 	</string>
 	
+	<string id="ui_mcm_psy_stress_double_vision_strength">
+		<text>Double vision strength (%)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_double_vision_strength_desc">
+		<text>\n
+		How strong the shock effect (double vision, pulsing colors, film grain) is at the second stage of stress; it grows as psy health falls. 100% = original effect, 0% = off. Works only when "Compatibility with voice/sound mods" is off.</text>
+	</string>
+	
 	<string id="ui_mcm_psy_stress_voices">
 		<text>Voices start (X% of psy health)</text>
 	</string>
@@ -406,9 +485,18 @@
 	<string id="ui_mcm_psy_stress_psy_anomaly_damage_desc">
 		<text>\n
 		Psy damage from psy anomalies (psy fields, other psy anomalies and the psy aura of Dynamic Anomalies Overhaul / Arrival). 100% = the damage of base G.A.M.M.A., calculated by G.A.M.M.A.'s Actor Damage Balancer with its psy protection; 0% = no damage.\n
-		Set by the psy damage preset (from 10% on Uneasy to 70% on Nightmare, Harsh: 35%). Psy emitters (Brain Scorcher, X16, Radar), psi-storms and mutants are not affected.</text>
+		Set by the psy damage preset (from 10% on Uneasy to 70% on Nightmare, Harsh: 35%). Psy emitters (Brain Scorcher, X16, Radar; own slider), psi-storms and mutants are not affected.</text>
 	</string>
 	
+	<string id="ui_mcm_psy_stress_psy_emitter_damage">
+		<text>Psy emitter damage (X% of zone power)</text>
+	</string>
+	<string id="ui_mcm_psy_stress_psy_emitter_damage_desc">
+		<text>\n
+		Psy damage from psy emitter zones (Yantar, X16, Radar, Pripyat, CNPP). 100% = close to base G.A.M.M.A., where a strong zone kills in one or two hits; 0% = no damage. Psy protection lowers it.\n
+		Set by the psy damage preset (from 30% on Uneasy to 100% on Nightmare, Harsh: 50%). Works only with "Overhauled calculation for psy-protection" on; when that is off, emitters deal full damage. Psi-storms and emissions are not affected.</text>
+	</string>
+
 	<string id="ui_mcm_psy_stress_controller_damage_max_distance">
 		<text>Controller Psy attack MAX hit distance (meters)</text>
 	</string>

@@ -246,3 +246,18 @@ Skipped: `controller_hit` (no AI node 25 m away at this spot). Not covered: a re
 Rerun after fixing those runner checks, same profile and save, run 20261208-214252 (`logic`, `hits`, `nightmare_rules`, `hit_cap`, `hit_dedupe_real`): 5 PASS, 0 FAIL, 0 UNCLEAR; `controller_hit` still skipped. The engine part of `hit_dedupe_real` now passes on a real bullet.
 
 2026-12-08: Expand confirmed 1.7.3 works and asked for the public stable release.
+
+## 1.9.0 balance
+Calculated from the code, not measured in game. % psy health per 6 game hours (= 1 real hour at time factor 6), full health, no hunger.
+
+| Situation | Uneasy | Tense | Harsh | Brutal | Nightmare |
+|---|---|---|---|---|---|
+| Day / night outside | -39 / -78 | -65 / -130 | -104 / -208 | -130 / -260 | -195 / -390 |
+| Camp + fire, stress mode | +29 | +29 | +29 | +29 | +29 |
+| Fire only, regen mode at 5 | +141 | +115 | +76 | +50 | -15 |
+| Camp + fire, regen mode at 5 | +160 | +148 | +128 | +115 | +82 |
+
+- Artefacts: protection sum x 21600 x slider. At 3 %: 0.11 = 71, 0.165 = 107, 0.30 = 194 (before: 2376, 3564, 6480).
+- Drugs: booster x 86400 x slider. At 25 %: Psy-Block (0.075, 1248 s real) = 1620; boost_time counts real seconds (engine `ActorCondition.cpp`).
+- Wound drain: (lost health)^2 x slider / 1000 per 10 game minutes (112 at half health: 2.8 %); the old label said X % per 10 % lost.
+- Psi-storm strike: power up to 2 at the player, so up to 12 % at slider 6; emission: up to 1/30 per hit, first wave 2.5.
