@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.10.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.11.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -22,7 +22,7 @@
 
 		Костры снижают стресс: потеря пси-здоровья уменьшается на 'Снижение стресса у костра'.
 
-		Костры восстанавливают пси-здоровье: пси-здоровье растёт на 'Регенерация пси-здоровья у костра' (её также задаёт пресет регенерации), обычная потеря продолжается.
+		Костры восстанавливают пси-здоровье: пси-здоровье растёт на 'Регенерация пси-здоровья у костра', обычная потеря продолжается.
 
 		Пси-лечение у костра из D.O.G.M.A. отключено, чтобы не складываться с этим. Лечение тела и конечностей из D.O.G.M.A. работает.</text>
 	</string>
@@ -73,7 +73,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_zombfication_enabled_desc">
 		<text>\n
-		Включает возможность превращения в зомби, если персонаж умирает от пси-урона.</text>
+		Вкл.: с шансом 50% персонаж, погибший от пси-урона, превращается в зомби.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_sound_mods_compatibility">
@@ -93,7 +93,7 @@
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_generalconfig">
-		<text>Общие настройки</text>
+		<text>Баланс</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_regen">
@@ -146,7 +146,7 @@
 
 	<string id="ui_mcm_psy_stress_emission_drain_desc">
 		<text>\n
-		Постоянная потеря пси-здоровья во время выброса на поверхности, в укрытии или без него. Значение - сколько отнимает весь выброс без укрытия и пси-защиты. Лагеря и костры её не отменяют; пси-препараты и артефакты по-прежнему восстанавливают. Останавливается на уровне "Стресс не опускает пси-здоровье ниже". 0 = выключено.</text>
+		Работает, только если включено "Выбросы и пси-штормы истощают пси-здоровье". Постоянная потеря пси-здоровья во время выброса на поверхности, в укрытии или без него. Значение - сколько отнимает весь выброс без укрытия и пси-защиты. Лагеря и костры её не отменяют; пси-препараты и артефакты по-прежнему восстанавливают. Останавливается на уровне "Стресс не опускает пси-здоровье ниже". 0 = без потери.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_psi_storm_drain">
@@ -155,7 +155,7 @@
 
 	<string id="ui_mcm_psy_stress_psi_storm_drain_desc">
 		<text>\n
-		То же самое для пси-шторма, дополнительно к урону от его ударов. 0 = выключено.</text>
+		То же самое для пси-шторма, дополнительно к урону от его ударов. 0 = без потери.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_cover_blocking">
@@ -173,7 +173,7 @@
 	<string id="ui_mcm_psy_stress_psi_storm_damage_desc">
 		<text>\n
 		Пси-урон от ударов пси-шторма и от выброса на открытой местности, а также от других пси-атак без своего ползунка. При 6% удар пси-шторма прямо рядом с вами отнимает до 12% пси-здоровья, меньше - с расстоянием и пси-защитой.\n
-		Работает, только если включён "Переработанный рассчёт пси-защит"; если он выключен, эти удары наносят полный урон. Пресеты этот ползунок не меняют.</text>
+		Работает, только если включён "Переработанный рассчёт пси-защит"; если он выключен, эти удары наносят полный урон.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_sleep_recovery">
@@ -181,7 +181,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_sleep_recovery_desc">
 		<text>\n
-		Сколько пси-здоровья восстанавливает сон, а также чтение и другой отдых. При 100% и пресете "Стойкость" 8 часов сна восстанавливают около 52%, плюс восстановление от артефактов. Кошмары уменьшают его.</text>
+		Сколько пси-здоровья восстанавливает сон, а также чтение и другой отдых. При 100% и базовой пси-регенерации 26 8 часов сна восстанавливают около 52%, плюс восстановление от артефактов. Кошмары уменьшают его.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_artefact_recovery">
@@ -189,7 +189,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_artefact_recovery_desc">
 		<text>\n
-		Как быстро артефакты с пси-защитой на поясе восстанавливают пси-здоровье. При 3% средний артефакт примерно компенсирует дневной стресс на пресете "Сурово", а сильный набор почти компенсирует ночной. При 100% один артефакт заполняет пси-здоровье за 2-3 минуты.\n
+		Как быстро артефакты с пси-защитой на поясе восстанавливают пси-здоровье. При 3% средний артефакт примерно компенсирует дневной стресс на пресете "Обычный", а сильный набор почти компенсирует ночной. При 100% один артефакт заполняет пси-здоровье за 2-3 минуты.\n
 		Их защита от пси-атак не меняется.</text>
 	</string>
 
@@ -202,14 +202,6 @@
 		Их защита от пси-атак не меняется. Анабиотик всегда полностью восстанавливает пси-здоровье.</text>
 	</string>
 
-	<string id="ui_mcm_psy_stress_calm_night_stress">
-		<text>Ночной стресс в лагерях и у костров (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_calm_night_stress_desc">
-		<text>\n
-		Какая часть "Усиления стресса ночью" действует в невраждебном лагере или рядом с горящим костром. 0% = ночью там так же спокойно, как днём; 100% = такой же ночной стресс, как снаружи.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_hit_stress">
 		<text>Пси-стресс при получении урона (X% урона)</text>
 	</string>
@@ -226,88 +218,8 @@
 		Постоянная потеря пси-здоровья, пока здоровье неполное. Чем больше здоровья потеряно, тем быстрее она растёт: при половине здоровья теряется X/40 % пси-здоровья за 10 игровых минут (112: около 2.8%), при потере 10% здоровья - почти ничего.</text>
 	</string>
 	
-	<string id="ui_mcm_psy_stress_psy_damage_preset">
-		<text>Пресет пси-урона</text>
-	</string>
-	<string id="ui_mcm_psy_stress_psy_damage_preset_desc">
-		<text>\n
-		Выбор пресета передвигает ползунки пси-истощения, пси-стресса от урона, пси-стресса от ранений, пси-урона Контролёра, пси-урона аномалий и пси-урона излучателей на значения пресета (нажмите "Принять"). После этого ползунки можно подстроить вручную.\n
-		Тревожно - самый мягкий пресет (3x от оригинального Psy Stress), Кошмар - самый тяжёлый (15x). По умолчанию: Сурово (8x).\n
-		Пси-урон Контролёра: 30% / 40% / 50% / 75% / 100%. Пси-урон аномалий: 10% / 20% / 35% / 45% / 70% от базовой G.A.M.M.A. Пси-урон излучателей: 30% / 40% / 50% / 75% / 100%.</text>
-	</string>
-	<string id="ui_mcm_psy_stress_psy_regen_preset">
-		<text>Пресет пси-регенерации</text>
-	</string>
-	<string id="ui_mcm_psy_stress_psy_regen_preset_desc">
-		<text>\n
-		Выбор пресета передвигает ползунки базовой пси-регенерации и регенерации у костра на значения пресета (нажмите "Принять"). После этого ползунки можно подстроить вручную.\n
-		Стойкость - оригинальная регенерация Psy Stress (самый лёгкий пресет); Потрясение, Хрупкость и Надлом медленнее (0.7x, 0.3x, 0.1x).\n
-		Восстановление от пси-препаратов, артефактов, сна и укрытия от выброса следует ползунку базовой регенерации; у первых трёх есть и свои ползунки, их пресеты не меняют. Анабиотик всегда полностью восстанавливает пси-здоровье.</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_uneasy">
-		<text>Тревожно</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_tense">
-		<text>Напряжённо</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_harsh">
-		<text>Сурово</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_brutal">
-		<text>Жестоко</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_nightmare">
-		<text>Кошмар</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_steady">
-		<text>Стойкость</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_broken">
-		<text>Надлом</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_fragile">
-		<text>Хрупкость</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_shaken">
-		<text>Потрясение</text>
-	</string>
-	
 	<string id="ui_mcm_menu_psy_stress_title_enviromentevaluation">
-		<text>Настройка эффектов окружающей среды</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_safe_distance_to_camp">
-		<text>Безопасная дистанция до лагеря (в метрах)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_safe_distance_to_camp_desc">
-		<text>\n
-		Расстояние от центральной точки лагеря до игрока. Игрок считается находящимся в лагере, если расстояние меньше этого значения. Лагеря, в которых находятся спавны только враждебных группировок, не считаются безопасными.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_campfire_distance">
-		<text>
-		Дистанция эффекта спокойствия от костра (в метрах)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_campfire_distance_desc">
-		<text>\n
-		Если расстояние до костра меньше этого значения, применяется эффект спокойствия от костра.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_danger_distance_static_anomaly">
-		<text>Радиус статичных аномальных зон (в метрах)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_danger_distance_static_anomaly_desc">
-		<text>\n
-		Расстояние от центра статичной аномальной зоны, с которого начинает применяться эффект, усиливающий стресс.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_emission_cover_stress_reduction">
-		<text>Снижение стресса при нахождении в укрытии (-X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_emission_cover_stress_reduction_desc">
-		<text>\n
-		Снижение стресса, если персонаж находится в защищённом от выбросов месте. Рассчитывается по формуле (100 - X)%.\n
-		При отрицательном значении пси-здоровье будет восстанавливаться. Например: (100-125)% = -25%, 25% от базового пси-стресса будет восстанавливаться.</text>
+		<text>Окружение</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_safe_camp_stress_reduction">
@@ -330,14 +242,6 @@
 		При отрицательном значении пси-здоровье будет восстанавливаться. Например: (100-125)% = -25%, 25% от базового пси-стресса будет восстанавливаться.</text>
 	</string>
 	
-	<string id="ui_mcm_psy_stress_surge_stress_increase">
-		<text>Усиление стресса во время выбросов (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_surge_stress_increase_desc">
-		<text>\n
-		Усиление базового стресса во время выбросов.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_ungerground_stress_increase">
 		<text>Усиление стресса в подземных локациях (X%)</text>
 	</string>
@@ -345,22 +249,6 @@
 		<text>\n
 		Усиление базового стресса, если персонаж находится в подземных локациях.\n
 		При отрицательном значении стресс будет снижаться.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_azone_close_stress_increase">
-		<text>Усиление стресса в статичных аномальных зонах (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_azone_close_stress_increase_desc">
-		<text>\n
-		Усиление базового стресса, если персонаж находится в статичной аномальной зоне.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_anomaly_sense_stress_increase">
-		<text>Усиление стресса рядом с активной аномалией (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_anomaly_sense_stress_increase_desc">
-		<text>\n
-		Усиление базового стресса, если персонаж находится рядом с активной аномалией.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_combat_stress_increase">
@@ -379,41 +267,17 @@
 		Усиление базового стресса между 20:00 и 06:00.</text>
 	</string>
 	
-	<string id="ui_mcm_psy_stress_hunger_stress_increase">
-		<text>Усиление стресса от голода (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_hunger_stress_increase_desc">
-		<text>\n
-		Усиление базового стресса из-за голода. Умножается на текущий уровень голода.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_thirst_stress_increase">
-		<text>Усиление стресса от жажды (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_thirst_stress_increase_desc">
-		<text>\n
-		Усиление базового стресса из-за обезвоживания. Умножается на текущий уровень обезвоживания.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_sleepness_stress_increase">
-		<text>Усиление стресса от недосыпа (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_sleepness_stress_increase_desc">
-		<text>\n
-		Усиление базового стресса из-за недостаток сна. Умножается на текущий уровень недосыпа.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_campfire_regen">
 		<text>Регенерация пси-здоровья у костра (X% в 10 минут)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_campfire_regen_desc">
 		<text>\n
 		Регенерация пси-здоровья рядом с горящим костром.\n
-		Работает, только если 'Влияние костра на пси-здоровье' = 'Костры восстанавливают пси-здоровье'. Также задаётся пресетом регенерации.</text>
+		Работает, только если 'Влияние костра на пси-здоровье' = 'Костры восстанавливают пси-здоровье'.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_stressstages">
-		<text>Уровни стресса</text>
+		<text>Уровни стресса, зрение и голоса</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_stage_1">
@@ -488,25 +352,12 @@
 		Если пси-здоровье ниже этого значения, начинаются визуальные галлюцинации.</text>
 	</string>
 	
-	<string id="ui_mcm_menu_psy_stress_title_additionaloptions">
-		<text>Дополнительные настройки</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_zombfication_chance">
-		<text>Шанс зомбификации (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_zombfication_chance_desc">
-		<text>\n
-		Вероятность того, что персонаж не умрет от потери пси-здоровья, а превратится в зомби.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_controller_damage_multiplier">
 		<text>Множитель для пси-атаки Контролёра (X% изначального)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_controller_damage_multiplier_desc">
 		<text>\n
-		Балансирует урон от пси-атаки Контролёра. Применяется после расчёта защитных пси-эффектов, чтобы сохранить их эффективность.\n
-		Задаётся пресетом пси-урона (Сурово: 50%).</text>
+		Балансирует урон от пси-атаки Контролёра. Применяется после расчёта защитных пси-эффектов, чтобы сохранить их эффективность.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_anomaly_damage">
@@ -515,7 +366,7 @@
 	<string id="ui_mcm_psy_stress_psy_anomaly_damage_desc">
 		<text>\n
 		Пси-урон от пси-аномалий (пси-полей, других пси-аномалий и пси-ауры Dynamic Anomalies Overhaul / Arrival). 100% = урон базовой G.A.M.M.A., рассчитанный её Actor Damage Balancer с его пси-защитой; 0% = без урона.\n
-		Задаётся пресетом пси-урона (от 10% на "Тревожно" до 70% на "Кошмар", Сурово: 35%). Пси-излучатели (Выжигатель мозгов, X16, Радар; отдельный ползунок), пси-бури и мутанты не затрагиваются.</text>
+		Пси-излучатели (Выжигатель мозгов, X16, Радар; отдельный ползунок), пси-бури и мутанты не затрагиваются.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_emitter_damage">
@@ -524,19 +375,9 @@
 	<string id="ui_mcm_psy_stress_psy_emitter_damage_desc">
 		<text>\n
 		Пси-урон в зонах пси-излучателей (Янтарь, X16, Радар, Припять, ЧАЭС). 100% = почти как в базовой G.A.M.M.A., где сильная зона убивает за один-два удара; 0% = без урона. Пси-защита снижает этот урон.\n
-		Задаётся пресетом пси-урона (от 30% на "Тревожно" до 100% на "Кошмар", Сурово: 50%). Работает, только если включён "Переработанный рассчёт пси-защит"; если он выключен, излучатели наносят полный урон. Пси-бури и выбросы не затрагиваются.</text>
+		Работает, только если включён "Переработанный рассчёт пси-защит"; если он выключен, излучатели наносят полный урон. Пси-бури и выбросы не затрагиваются.</text>
 	</string>
 
-	<string id="ui_mcm_psy_stress_controller_damage_max_distance">
-		<text>Максимальная дистанция пси-атаки Контролёра (в метрах)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_controller_damage_max_distance_desc">
-		<text>\n
-		Если дистанция больше максимальной, пси-атака Контролёра не наносит урона.\n
-		Если дистанция 0.1 от максимальной, пси-атака Контролёра наносит полный урон.\n
-		Между этими дистанциями урон снижается линейно до 10% урона на максимальной дистанции.</text>
-	</string>
-	
 	<string id="ui_mcm_menu_psy_stress_title_stresseffects">
 		<text>Эффекты стресса</text>
 	</string>
@@ -656,20 +497,12 @@
 		Выкл.: в дружественных лагерях и на базах ложных звуков нет. Вкл.: они могут звучать везде.</text>
 	</string>
 
-	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1">
-		<text>Медленнее восстановление выносливости, первая стадия (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1_desc">
-		<text>\n
-		На первой стадии стресса выносливость восстанавливается на столько медленнее. 0% = без изменений. Замедляется только восстановление: бег тратит столько же.</text>
-	</string>
-
 	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2">
-		<text>Медленнее восстановление выносливости, вторая стадия (X%)</text>
+		<text>Медленнее восстановление выносливости при стрессе (X%)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2_desc">
 		<text>\n
-		На второй стадии стресса и ниже выносливость восстанавливается на столько медленнее. Выносливость дольше остаётся низкой, поэтому и тяжёлое дыхание самой игры длится дольше.</text>
+		На второй стадии стресса и ниже выносливость восстанавливается на столько медленнее, на первой - на 40% от этого значения. Замедляется только восстановление: бег тратит столько же. Выносливость дольше остаётся низкой, поэтому и тяжёлое дыхание самой игры длится дольше.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_breathing_enabled">
@@ -733,7 +566,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_coping_enabled_desc">
 		<text>\n
-		Спокойные занятия снижают пси-стресс: игра на гитаре, кот в убежище, телевизор в убежище, горящий костёр рядом с напарниками. Каждое работает, только если установлен его мод.</text>
+		Спокойные занятия снижают пси-стресс: игра на гитаре, кот в убежище, телевизор в убежище, горящий костёр рядом с напарниками. Каждое работает, только если установлен его мод. Песня или кот помогают раз в игровой час.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_coping_guitar">
@@ -750,30 +583,6 @@
 	<string id="ui_mcm_psy_stress_coping_cat_desc">
 		<text>\n
 		Сколько пси-здоровья восстанавливает кот в убежище (Hideout Cat for Hideout Furniture).</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_coping_tv">
-		<text>Телевизор (% снижения стресса)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_coping_tv_desc">
-		<text>\n
-		Пока включённый телевизор в убежище ближе 6 м, стресс ниже на эту величину, как у костра (Functional TV for Hideout Furniture). 100 % гасит обычный стресс.</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_coping_campfire_company">
-		<text>Костёр с напарниками (% снижения стресса)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_coping_campfire_company_desc">
-		<text>\n
-		Дополнительное снижение стресса у горящего костра, если напарник ближе 15 м, сверх настройки костра.</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_coping_cooldown_hours">
-		<text>Перерыв между занятиями (игровые часы)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_coping_cooldown_hours_desc">
-		<text>\n
-		Через сколько то же занятие (гитара или кот) снова восстанавливает пси-здоровье. 0 = без перерыва.</text>
 	</string>
 
 	<string id="st_psy_stress_coping_music">
@@ -865,4 +674,61 @@
 		Xxx</text>
 	</string>
 	-->
+
+	<string id="ui_mcm_menu_psy_stress_main">
+		<text>Настройки и баланс</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_effects">
+		<text>Эффекты и звук</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_phantoms">
+		<text>Фантомы</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_body">
+		<text>Ложные звуки, дыхание и дрожь</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_npc">
+		<text>Реплики NPC</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_balance">
+		<text>Пресет баланса</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_balance_desc">
+		<text>\n Насколько тяжёл пси-стресс.\n Лёгкий: пси-здоровье падает медленнее, один только стресс не убивает, а любой дружественный лагерь успокаивает.\n Обычный: так задуман мод.\n Сложный: пси-здоровье падает быстрее, пси-атаки сильнее, восстановление медленнее; планируйте отдых, лагеря и препараты.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_custom_balance">
+		<text>Своя настройка баланса</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_custom_balance_desc">
+		<text>\n Выкл.: всё задаёт пресет. Вкл.: появляются ползунки баланса, и вместо пресета действуют они. Выбор пресета задаёт их все; сохранённые раньше ползунки до этого остаются прежними.</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_easy">
+		<text>Лёгкий</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_normal">
+		<text>Обычный</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_hard">
+		<text>Сложный</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_event_drain_enabled">
+		<text>Выбросы и пси-штормы истощают пси-здоровье</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_event_drain_enabled_desc">
+		<text>\n Вкл.: пока вы на поверхности, целый выброс или пси-шторм отнимает 20 / 40 / 60% пси-здоровья (Лёгкий / Обычный / Сложный), дополнительно к его ударам. Хорошее укрытие блокирует до 75% этой потери, пси-защита её снижает.\n Выкл. (по умолчанию): действуют только удары и обычный стресс.</text>
+	</string>
+
 </string_table>

@@ -1,7 +1,7 @@
 {
   "name": "Psy Stress Remake",
   "indexNote": "formerly Psy Stress Overhaul",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "zip": "Psy_Stress_Remake_by_Expand_{version}",
   "zipLegacy": ["PsyStressOverhaulByExpand_{version}", "Psy Stress Overhaul by Expand {version}", "Psy Stress Remake by Expand {version}"],
   "versionFiles": [
@@ -12,6 +12,7 @@
     "src/gamedata/scripts/psy_stress_dogma_patch.script",
     "src/gamedata/scripts/psy_stress_effects.script",
     "src/gamedata/scripts/psy_stress_npc.script",
+    "src/gamedata/scripts/stress_mcm.script",
     "src/gamedata/configs/text/eng/st_psy_stress_mcm.xml",
     "src/gamedata/configs/text/rus/st_psy_stress_mcm.xml"
   ]

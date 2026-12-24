@@ -16,7 +16,12 @@ local function setup(config, w)
 	local actor = { psy_health = 1, health = 1, id = function() return 0 end, section = function() return "actor" end }
 	function actor.has_info() return false end
 	function actor.position() return { distance_to_sqr = function() return 0 end } end
-	local mcm = T.load_script("stress_mcm", { ui_mcm = { get = function(path) return (config or {})[path:match("([^/]+)$")] end } })
+	local mcm = T.load_script("stress_mcm", {})
+	local read = mcm.get_config
+	function mcm.get_config(key)
+		if config and config[key] ~= nil then return config[key] end
+		return read(key)
+	end
 	local env = T.load_script("arszi_psy", {
 		hit = { telepatic = 4, radiation = 3 }, AC_ID = 0, db = { actor = actor }, printf = function() end, DEV_DEBUG = false,
 		clamp = function(v, a, b) return math.max(a, math.min(b, v)) end,

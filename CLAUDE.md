@@ -27,8 +27,9 @@ Shipped readme: `src/readme.md` (full feature list, presets, version history, in
 - `src/gamedata/anims/psy_stress/{hands,camera}_tremor.anm` (1.4.0): our own tremor curves, written by `tools/make_tremor_anm.py`
   (sums of sines that loop in 4 s; format from xray-monolith `motion.cpp` / `envelope.h`). Re-run it after changing amplitudes.
 - `src/gamedata/scripts/psy_stress_npc.script` (1.6.0): NPCs notice. Hook `GUI_on_show("Dialog")`, partner via `actor:get_talking_npc()` else `GetEvent("used_npc_id")`; line via `db.actor:give_talk_message2` (only while talking); companion comment via `give_game_news` from `actor_on_update` gated 2 s. Nothing saved. Strings `configs/text/{eng,rus}/st_psy_stress_npc.xml` (`st_psy_stress_npc_<group>_<n>`, 46 lines).
-- `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк") and the one
-  defaults table: `get_config` returns the MCM value or the default; MCM `def` and the other scripts read it (1.7.3).
+- `src/gamedata/scripts/stress_mcm.script`: MCM menu (tab "Psy Stress Remake" / "Пси-стресс ремейк", pages `psy_stress/main` and
+  `psy_stress/effects`) and all settings: tables `default` (switches, effects), `presets` (balance), `fixed` (no option). Every script reads
+  only `get_config(key)`. String ids come from `hint = "psy_stress_<id>"`, without the page. `carry_over` copies settings of 1.10.0 once.
 - `src/gamedata/configs/text/{eng,rus}/st_psy_stress_mcm.xml`: strings (rus = Windows-1251).
 
 ## Version
@@ -43,11 +44,8 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
   Smokes & alcohol go to a separate mod (see ROADMAP.md).
 - Items with a psy booster (Psy-Block etc.) still restore psy health.
 - ARX and EFP variants dropped; no installer.
-- MCM presets as drop-downs using MCM's built-in preset option (text keys); names don't show multipliers:
-  damage Uneasy 3x / Tense 5x / Harsh 8x / Brutal 10x / Nightmare 15x (default Harsh),
-  regen Steady 1x / Shaken 0.7x / Fragile 0.3x / Broken 0.1x (default Steady), easiest first.
-- Damage preset also sets Controller psy damage 30/40/50/75/100%, psy anomaly damage 10/20/35/45/70% of base GAMMA (0.8.6) and
-  psy emitter damage 30/40/50/75/100% of zone power.
+- One preset (Expand, 2026-12-24, 1.11.0): Easy / Normal / Hard + "Custom balance" (27 sliders). Numbers, fixed values and what they mean in
+  play: `docs/notes.md`. Normal = the defaults of 1.10.0. Presets never move switches, effects or sound.
 - Psy anomaly hits (draftsman is an anomaly zone) go through GAMMA's Actor Damage Balancer `shit_booster` (exact base
   GAMMA damage), scaled by the slider in `arszi_psy.apply_gamma_anomaly_psy_hit`; without the balancer, Psy Stress's
   own formula x slider. DAO (`zone_mine_radar`) / Arrival (`zone_mine_cdf`) use one handler installed in
@@ -60,9 +58,8 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
 - "Phantom appearance": realistic mutants (default, via xcvb's phantoms mod) or classic phantoms; all phantoms
   follow the Psy Stress threshold; xcvb's own spawning is turned off.
 - Author credit "Expand" at the top of the MCM page.
-- Campfire psy effect: MCM list `campfire_psy_mode` = stress (default, slider `campfire_stress_reduction`) / regen
-  (slider `campfire_regen`, set by the regen preset); it replaced the checkbox `cozy_campfire_enabled` ("Use Cozy
-  Campfires by Voland33", a built-in mode, not a compatibility option; saved value not migrated).
+- Campfire psy effect: MCM list `campfire_psy_mode` = stress (default, slider `campfire_stress_reduction`) / regen (slider
+  `campfire_regen`, 5 in every preset).
 - D.O.G.M.A. Campfire Healing must not touch psy: `psy_stress_dogma_patch.script` wraps `__dogma_mcm.float` so
   `dogma/game/campfire_healing` `psy_pct` reads 0 (patched at script load, before D.O.G.M.A.'s on_game_start reads it).
   Body/limb healing untouched. Same in D.O.G.M.A. 0.6.5 and DOGMA_Russian_by_Expand 0.6.5.2.
@@ -71,12 +68,10 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
 - Immune survivor of the scene (`level_environment.is_actor_immune`: Monolith, "Radiotherapy", god mode): psy health is set to 10 %
   (fixed, `c_psy_survival`), no death message (1.8.0).
 
-- Balance sliders (Expand, 2026-12-22, 1.9.0; table `tune` in `arszi_psy.script`, not moved by presets): artefact recovery 3 %, psy drug
-  recovery 25 %, sleep 100 %, night stress in camps / at fires 0 %, psi-storm and emission damage 6 %, wounds stop draining at 25 %,
-  stress at 0 % (off). Each floor stops only its own drain; hits go lower. `campfire_regen` 1x = 5. Numbers per preset: `docs/history.md`,
-  "1.9.0 balance". New top-level values in `arszi_psy.script` go into `tune` (Lua limits).
+- Floors (`stress_floor`, `wound_floor`): each stops only its own drain; hits go lower. New top-level values in `arszi_psy.script` go into its
+  table `tune` (Lua limits).
 
-- Emission / psi-storm drain (Expand, 2026-12-23, 1.10.0): `emission_drain` / `psi_storm_drain` (% psy health per whole event, default 0), `cover_blocking` (default 75); presets don't move them. `get_event_drain`: whole event on the surface, in cover or not; calm recovery (stress, natural regen, campfire) is off while it drains, psy drugs and artefacts still restore; overhauled protection x (1 - 2p); stops at `stress_floor`. Cover score = Dynamic Emission Cover's `ray_table` / `points_table` upvalues (Expand chose its data over own rays, 8 m range included); unreadable = full drain.
+- Emission / psi-storm drain (Expand, 2026-12-23, 1.10.0): `emission_drain` / `psi_storm_drain` (% psy health per whole event, set by the preset) count only with the switch `event_drain_enabled` (off by default); `cover_blocking` 75. `get_event_drain`: whole event on the surface, in cover or not; calm recovery (stress, natural regen, campfire) is off while it drains, psy drugs and artefacts still restore; overhauled protection x (1 - 2p); stops at `stress_floor`. Cover score = Dynamic Emission Cover's `ray_table` / `points_table` upvalues (Expand chose its data over own rays, 8 m range included); unreadable = full drain.
 
 ## Check in game
 After loading a save the log should contain:
@@ -85,6 +80,8 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- 1.11.0 is not tested in game: MCM pages in both languages, settings kept after the update, the three presets in play. Offline tests: `tests/unit/`,
+  workspace `tools/lua-test/mcm_balance_test.lua`.
 - Design question from the 1.0.1 tests (ask Expand): psy anomalies scale with difficulty twice (base GAMMA balancer). Details:
   `docs/history.md`, "Open items and test log", item "Found".
 - 1.8.0 (never released alone) and 1.9.0 are not tested in game; offline tests pass (`tests/unit/`). To test: a real emitter (Yantar or
@@ -95,4 +92,5 @@ After loading a save the log should contain:
 - 1.10.0: emission and psi-storm drain passed in game (runs `20261223-230300`, `-232144`; `docs/history.md`, "1.10.0 autotest"). Cover measured in game: part roof 0.5-0.67, house or bunker about 1.0. MCM page seen in both languages (English section headers in the Russian game come from the MCM option "Force English MCM names").
 
 ## More detail (read only the section the task needs)
+- `docs/notes.md`: "Balance preset", "Settings moved in 1.11.0"
 - `docs/history.md` (versions, build progress, test runs, regression plans): "Open items and test log (until 1.7.2)"; "1.7.1 regression plan"; "1.7.2 regression plan"; "1.9.0 balance"

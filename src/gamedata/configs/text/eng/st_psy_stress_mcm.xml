@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.10.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.11.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -23,7 +23,7 @@
 
 		Campfires reduce stress: psy drain is lowered by 'Campfire stress reduction'.
 
-		Campfires regenerate psy health: psy health goes up by 'Campfire psy regeneration' (also set by the psy regeneration preset), normal drain still applies.
+		Campfires regenerate psy health: psy health goes up by 'Campfire psy regeneration', normal drain still applies.
 
 		D.O.G.M.A.'s campfire psy healing is turned off so it doesn't add to this. Its body and limb healing still work.</text>
 	</string>
@@ -73,7 +73,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_zombfication_enabled_desc">
 		<text>\n
-		Enables the chance that after death from psy damage the player character rises as a zombie.</text>
+		On: there is a 50% chance that after death from psy damage the player character rises as a zombie.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_sound_mods_compatibility">
@@ -93,7 +93,7 @@
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_generalconfig">
-		<text>General Configuration</text>
+		<text>Balance</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_regen">
@@ -146,7 +146,7 @@
 
 	<string id="ui_mcm_psy_stress_emission_drain_desc">
 		<text>\n
-		Steady psy drain during an emission while you are on the surface, in cover or not. The value is what a whole emission takes without cover or psy protection. Camps and campfires don't cancel it; psy drugs and artefacts still restore. It stops at "Stress stops draining at". 0 = off.</text>
+		Works only with "Emissions and psi-storms drain psy health" on. Steady psy drain during an emission while you are on the surface, in cover or not. The value is what a whole emission takes without cover or psy protection. Camps and campfires don't cancel it; psy drugs and artefacts still restore. It stops at "Stress stops draining at". 0 = no drain.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_psi_storm_drain">
@@ -155,7 +155,7 @@
 
 	<string id="ui_mcm_psy_stress_psi_storm_drain_desc">
 		<text>\n
-		The same for a psi-storm, on top of the damage from its strikes. 0 = off.</text>
+		The same for a psi-storm, on top of the damage from its strikes. 0 = no drain.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_cover_blocking">
@@ -173,7 +173,7 @@
 	<string id="ui_mcm_psy_stress_psi_storm_damage_desc">
 		<text>\n
 		Psy damage from psi-storm strikes and from emissions in the open, also from other psy attacks without their own slider. At 6% a psi-storm strike right next to you takes up to about 12% psy health, less with distance and psy protection.\n
-		Works only with "Overhauled calculation for psy-protection" on; when that is off, these hits deal full damage. Not changed by the presets.</text>
+		Works only with "Overhauled calculation for psy-protection" on; when that is off, these hits deal full damage.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_sleep_recovery">
@@ -181,7 +181,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_sleep_recovery_desc">
 		<text>\n
-		How much psy health sleep restores, also reading and other rest. At 100% with the Steady preset, 8 hours of sleep restore about 52%, plus the recovery from artefacts. Nightmares lower it.</text>
+		How much psy health sleep restores, also reading and other rest. At 100% with the basic regeneration at 26, 8 hours of sleep restore about 52%, plus the recovery from artefacts. Nightmares lower it.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_artefact_recovery">
@@ -189,7 +189,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_artefact_recovery_desc">
 		<text>\n
-		How fast psy-protecting artefacts on the belt restore psy health. At 3% a medium artefact about cancels daytime stress on the Harsh preset; a strong belt nearly cancels the night. At 100% one artefact fills psy health in 2-3 minutes.\n
+		How fast psy-protecting artefacts on the belt restore psy health. At 3% a medium artefact about cancels daytime stress on the Normal preset; a strong belt nearly cancels the night. At 100% one artefact fills psy health in 2-3 minutes.\n
 		Their protection against psy attacks does not change.</text>
 	</string>
 
@@ -202,14 +202,6 @@
 		Their protection against psy attacks does not change. Anabiotic always restores psy health fully.</text>
 	</string>
 
-	<string id="ui_mcm_psy_stress_calm_night_stress">
-		<text>Night stress in camps and at campfires (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_calm_night_stress_desc">
-		<text>\n
-		How much of "Night time stress increase" still applies in a non-hostile camp or near a burning campfire. 0% = nights there are as calm as days; 100% = same night stress as outside.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_hit_stress">
 		<text>Psy stress on receving damage (X% of damage)</text>
 	</string>
@@ -226,87 +218,8 @@
 		Constant psy drain while your health is not full. It grows faster the more health you have lost: at half health you lose X/40 % psy health in 10 game minutes (112: about 2.8%), at 10% health lost almost nothing.</text>
 	</string>
 	
-	<string id="ui_mcm_psy_stress_psy_damage_preset">
-		<text>Psy damage preset</text>
-	</string>
-	<string id="ui_mcm_psy_stress_psy_damage_preset_desc">
-		<text>\n
-		Selecting a preset moves the psy drain, psy stress on receiving damage, psy stress from wounds, Controller psy damage, psy anomaly damage and psy emitter damage sliders to the preset values (press Accept to apply). You can fine-tune the sliders afterwards.\n
-		Uneasy is the mildest preset (3x original Psy Stress), Nightmare the hardest (15x). Default: Harsh (8x).\n
-		Controller psy damage: 30% / 40% / 50% / 75% / 100%. Psy anomaly damage: 10% / 20% / 35% / 45% / 70% of base G.A.M.M.A. Psy emitter damage: 30% / 40% / 50% / 75% / 100%.</text>
-	</string>
-	<string id="ui_mcm_psy_stress_psy_regen_preset">
-		<text>Psy regeneration preset</text>
-	</string>
-	<string id="ui_mcm_psy_stress_psy_regen_preset_desc">
-		<text>\n
-		Selecting a preset moves the basic psy regeneration and campfire regeneration sliders to the preset values (press Accept to apply). You can fine-tune the sliders afterwards.\n
-		Steady is the original Psy Stress regeneration (the easiest preset); Shaken, Fragile and Broken are slower (0.7x, 0.3x, 0.1x).\n
-		Recovery from psy drugs, artefacts, sleep and surge cover follows the basic regeneration slider; the first three also have their own sliders, which presets do not change. Anabiotic always restores psy health fully.</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_uneasy">
-		<text>Uneasy</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_tense">
-		<text>Tense</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_harsh">
-		<text>Harsh</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_brutal">
-		<text>Brutal</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_dmg_nightmare">
-		<text>Nightmare</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_steady">
-		<text>Steady</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_broken">
-		<text>Broken</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_fragile">
-		<text>Fragile</text>
-	</string>
-	<string id="ui_mcm_lst_psy_stress_regen_shaken">
-		<text>Shaken</text>
-	</string>
-	
 	<string id="ui_mcm_menu_psy_stress_title_enviromentevaluation">
-		<text>Environmental Evaluation Configuration</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_safe_distance_to_camp">
-		<text>Safe distance to camp (meters)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_safe_distance_to_camp_desc">
-		<text>\n
-		The distance from the central point of a camp to the player. The player is considered to be in a camp when closer than this value. Camps with only hostile factions spawns are considered not safe.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_campfire_distance">
-		<text>Campfire calming distance (meters)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_campfire_distance_desc">
-		<text>\n
-		The distance at which the comforting effect from an active campfire gets applied.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_danger_distance_static_anomaly">
-		<text>Static anomaluos zone radius (meters)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_danger_distance_static_anomaly_desc">
-		<text>\n
-		The distance from the central point of a static anomaly at which the unnerving effect from being in an anomalous zone gets applied.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_emission_cover_stress_reduction">
-		<text>Surge cover stress reduction (-X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_emission_cover_stress_reduction_desc">
-		<text>\n
-		Psy drain recovery from being in a safe cover. Calculation of the resulting value: (100 - X)%.\n
-		A negative value would mean psy health recovery. For example (100-125)% = -25%, 25% of psy drain will be recovering.</text>
+		<text>Surroundings</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_safe_camp_stress_reduction">
@@ -329,36 +242,12 @@
 		A negative value would mean psy health recovery. For example (100-125)% = -25%, 25% of psy drain will be recovering.</text>
 	</string>
 	
-	<string id="ui_mcm_psy_stress_surge_stress_increase">
-		<text>Surge stress increase (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_surge_stress_increase_desc">
-		<text>\n
-		Psy drain increase during surges.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_ungerground_stress_increase">
 		<text>Ungerground stress increase (X%)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_ungerground_stress_increase_desc">
 		<text>\n
 		Psy drain increase while being in underground locations. A negative value would mean stress reduction.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_azone_close_stress_increase">
-		<text>Anomalous zones stress increase (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_azone_close_stress_increase_desc">
-		<text>\n
-		Psy drain increase from being in a static anomalous zone.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_anomaly_sense_stress_increase">
-		<text>Anomaly stress increase (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_anomaly_sense_stress_increase_desc">
-		<text>\n
-		Psy drain increase from being around an active anomaly.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_combat_stress_increase">
@@ -377,40 +266,16 @@
 		Psy drain increase between 20:00 and 06:00.</text>
 	</string>
 	
-	<string id="ui_mcm_psy_stress_hunger_stress_increase">
-		<text>Hunger stress increase (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_hunger_stress_increase_desc">
-		<text>\n
-		Psy drain increase from being hungry, will be mutiplyed by the current level of hunger.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_thirst_stress_increase">
-		<text>Thirst stress increase (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_thirst_stress_increase_desc">
-		<text>\n
-		Psy drain increase from dehydration, will be mutiplyed by the current level of dehydration.</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_sleepness_stress_increase">
-		<text>Sleepness stress increase (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_sleepness_stress_increase_desc">
-		<text>\n
-		Psy drain increase from being lack of sleep, will be mutiplyed by the current level of sleepness.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_campfire_regen">
 		<text>Campfire psy regeneration (X% in 10 minutes)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_campfire_regen_desc">
 		<text>\n
-		Psy regeneration near a burning campfire. Only used when 'Campfire psy effect' is 'Campfires regenerate psy health'. Also set by the psy regeneration preset.</text>
+		Psy regeneration near a burning campfire. Only used when 'Campfire psy effect' is 'Campfires regenerate psy health'.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_stressstages">
-		<text>Stress Stages</text>
+		<text>Stress stages, vision and voices</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_stage_1">
@@ -485,25 +350,12 @@
 		Visual gallucinations start at this psy health %.</text>
 	</string>
 	
-	<string id="ui_mcm_menu_psy_stress_title_additionaloptions">
-		<text>Additional options</text>
-	</string>
-	
-	<string id="ui_mcm_psy_stress_zombfication_chance">
-		<text>Zombification chance (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_zombfication_chance_desc">
-		<text>\n
-		The probability that a player character will turn into a zombie instead of dying from psy damage.</text>
-	</string>
-	
 	<string id="ui_mcm_psy_stress_controller_damage_multiplier">
 		<text>Multiplier for Controller psy damage (X% of original)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_controller_damage_multiplier_desc">
 		<text>\n
-		Balances the damage from a Controller psy attack. Gets applied after psy protection effects, to preserve them unchanged.\n
-		Set by the psy damage preset (Harsh: 50%).</text>
+		Balances the damage from a Controller psy attack. Gets applied after psy protection effects, to preserve them unchanged.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_psy_anomaly_damage">
@@ -512,7 +364,7 @@
 	<string id="ui_mcm_psy_stress_psy_anomaly_damage_desc">
 		<text>\n
 		Psy damage from psy anomalies (psy fields, other psy anomalies and the psy aura of Dynamic Anomalies Overhaul / Arrival). 100% = the damage of base G.A.M.M.A., calculated by G.A.M.M.A.'s Actor Damage Balancer with its psy protection; 0% = no damage.\n
-		Set by the psy damage preset (from 10% on Uneasy to 70% on Nightmare, Harsh: 35%). Psy emitters (Brain Scorcher, X16, Radar; own slider), psi-storms and mutants are not affected.</text>
+		Psy emitters (Brain Scorcher, X16, Radar; own slider), psi-storms and mutants are not affected.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_psy_emitter_damage">
@@ -521,17 +373,7 @@
 	<string id="ui_mcm_psy_stress_psy_emitter_damage_desc">
 		<text>\n
 		Psy damage from psy emitter zones (Yantar, X16, Radar, Pripyat, CNPP). 100% = close to base G.A.M.M.A., where a strong zone kills in one or two hits; 0% = no damage. Psy protection lowers it.\n
-		Set by the psy damage preset (from 30% on Uneasy to 100% on Nightmare, Harsh: 50%). Works only with "Overhauled calculation for psy-protection" on; when that is off, emitters deal full damage. Psi-storms and emissions are not affected.</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_controller_damage_max_distance">
-		<text>Controller Psy attack MAX hit distance (meters)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_controller_damage_max_distance_desc">
-		<text>\n
-		If the distance is more than the max. distance, the Controller psy attack deals 0 damage.\n
-		If the distance is 0.1 from the max. distance, the Controller psy attack deals full damage.\n
-		After 0.1 from the max. distance, the damage is linearly reduced down to 10% at max. distance.</text>
+		Works only with "Overhauled calculation for psy-protection" on; when that is off, emitters deal full damage. Psi-storms and emissions are not affected.</text>
 	</string>
 
 	<string id="ui_mcm_menu_psy_stress_title_stresseffects">
@@ -653,20 +495,12 @@
 		Off: no fake sounds inside friendly camps and bases. On: they can come anywhere.</text>
 	</string>
 
-	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1">
-		<text>Slower stamina recovery, first stage (X%)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_stamina_penalty_stage_1_desc">
-		<text>\n
-		At the first stage of stress, stamina recovers this much slower. 0% = no change. Only recovery is slowed: running costs the same.</text>
-	</string>
-
 	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2">
-		<text>Slower stamina recovery, second stage (X%)</text>
+		<text>Slower stamina recovery under stress (X%)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_stamina_penalty_stage_2_desc">
 		<text>\n
-		At the second stage of stress and below, stamina recovers this much slower. Because stamina stays low longer, the game's own heavy breathing also lasts longer.</text>
+		At the second stage of stress and below, stamina recovers this much slower; at the first stage it is 40% of this value. Only recovery is slowed: running costs the same. Because stamina stays low longer, the game's own heavy breathing also lasts longer.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_breathing_enabled">
@@ -730,7 +564,7 @@
 	</string>
 	<string id="ui_mcm_psy_stress_coping_enabled_desc">
 		<text>\n
-		Calm activities lower psy stress: playing the guitar, petting the hideout cat, watching a hideout TV, sitting at a lit campfire with companions. Each works only when its mod is installed.</text>
+		Calm activities lower psy stress: playing the guitar, petting the hideout cat, watching a hideout TV, sitting at a lit campfire with companions. Each works only when its mod is installed. A song or the cat helps once per game hour.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_coping_guitar">
@@ -747,30 +581,6 @@
 	<string id="ui_mcm_psy_stress_coping_cat_desc">
 		<text>\n
 		Psy health restored when you pet the hideout cat (Hideout Cat for Hideout Furniture).</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_coping_tv">
-		<text>Watching TV (% stress reduction)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_coping_tv_desc">
-		<text>\n
-		While a hideout TV that is on is within 6 m, stress is lower by this much, like a campfire (Functional TV for Hideout Furniture). 100 % cancels normal stress.</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_coping_campfire_company">
-		<text>Campfire with companions (% stress reduction)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_coping_campfire_company_desc">
-		<text>\n
-		Extra stress reduction at a lit campfire when a companion is within 15 m, on top of the campfire setting.</text>
-	</string>
-
-	<string id="ui_mcm_psy_stress_coping_cooldown_hours">
-		<text>Coping cooldown (game hours)</text>
-	</string>
-	<string id="ui_mcm_psy_stress_coping_cooldown_hours_desc">
-		<text>\n
-		How long until the same activity (guitar or cat) restores psy health again. 0 = no cooldown.</text>
 	</string>
 
 	<string id="st_psy_stress_coping_music">
@@ -862,4 +672,61 @@
 		Xxx</text>
 	</string>
 	-->
+
+	<string id="ui_mcm_menu_psy_stress_main">
+		<text>Settings and balance</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_effects">
+		<text>Effects and sound</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_phantoms">
+		<text>Phantoms</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_body">
+		<text>Fake sounds, breathing and shaking</text>
+	</string>
+
+	<string id="ui_mcm_menu_psy_stress_title_npc">
+		<text>NPC remarks</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_balance">
+		<text>Balance preset</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_balance_desc">
+		<text>\n How hard psy stress is on you.\n Easy: slower drain, stress alone cannot kill, and any friendly camp calms you.\n Normal: the intended experience.\n Hard: faster drain, stronger psy attacks and slower recovery; plan your rest, camps and medicine.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_custom_balance">
+		<text>Custom balance</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_custom_balance_desc">
+		<text>\n Off: the preset decides. On: shows the balance sliders, and they decide instead of the preset. Picking a preset sets them all; sliders saved earlier keep their values until you do.</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_easy">
+		<text>Easy</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_normal">
+		<text>Normal</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_hard">
+		<text>Hard</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_event_drain_enabled">
+		<text>Emissions and psi-storms drain psy health</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_event_drain_enabled_desc">
+		<text>\n On: while you are on the surface, a whole emission or psi-storm takes 20 / 40 / 60% psy health (Easy / Normal / Hard), on top of its strikes. Good cover blocks up to 75% of it, psy protection lowers it.\n Off (default): only strikes and normal stress.</text>
+	</string>
+
 </string_table>

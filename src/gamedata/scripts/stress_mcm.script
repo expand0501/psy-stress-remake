@@ -1,79 +1,38 @@
----[[
+--------------------------------------------------------------------------------
+-- Psy Stress Remake by Expand 1.11.0 - settings and MCM menu
+-- get_config(key) is the one source of settings for every Psy Stress Remake script.
+--------------------------------------------------------------------------------
+
+-- luacheck: globals ui_mcm axr_main RegisterScriptCallback clamp
+
+-- switches, play style, visuals, sound: never moved by a preset
 local default = {
+	balance = "normal",
+	custom_balance = false,
+	event_drain_enabled = false,
+
 	psy_debug = false,
 	sound_mods_compatibility = true,
-
-	psy_damage_preset = "harsh",
-	psy_regen_preset = "steady",
-
-	regen = 26,
-	drain = 104,
-	hit_stress = 22.4,
-	wounded_stress = 112,
 	hit_stress_radiation = false,
-
-	safe_distance_to_camp = 35,
-	danger_distance_static_anomaly = 30,
-
-	emission_cover_stress_reduction = 125,
-	safe_camp_stress_reduction = 50,
-	campfire_stress_reduction = 75,
-
-	surge_stress_increase  = 66,
-	ungerground_stress_increase = 33,
-	azone_close_stress_increase = 50,
-	anomaly_sense_stress_increase = 50,
-	combat_stress_increase = 66,
-	nighttime_stress_increase = 100,
-	hunger_stress_increase = 10,
-	thirst_stress_increase = 10,
-	sleepness_stress_increase = 10,
-
 	campfire_psy_mode = "stress",
-	campfire_regen = 5,
-	campfire_distance = 15,
-
 	stage_1 = 60,
 	stage_2 = 40,
 	blur_strength = 100,
 	double_vision_strength = 100,
 	voices = 50,
-
 	voices_volume_max = 40,
 	voices_volume_min = 4,
-
 	phantoms_enabled = true,
 	phantom_style = "realistic",
 	max_phantoms = 3,
 	stage_phantoms = 30,
-
 	zombfication_enabled = true,
-	zombfication_chance = 50,
-
 	telepatic_protection_overhaul = true,
-	controller_damage_multiplier = 50,
-	controller_damage_max_distance = 50,
-	psy_anomaly_damage = 35,
-	psy_emitter_damage = 50,
 	psy_hit_difficulty = true,
-
-	sleep_recovery = 100,
-	artefact_recovery = 3,
-	booster_recovery = 25,
-	calm_night_stress = 0,
-	psi_storm_damage = 6,
-	emission_drain = 0,
-	psi_storm_drain = 0,
-	cover_blocking = 75,
-	stress_floor = 0,
-	wound_floor = 25,
-
 	severe_threshold = 25,
 	nightmares_enabled = true,
-	nightmare_chance = 100,
 	nightmare_wake_early = true,
 	nightmare_forced_sleep = false,
-	nightmare_recovery = 75,
 	nightmare_psy_loss = false,
 	nightmare_scare_effect = true,
 	reading_rest = true,
@@ -82,8 +41,6 @@ local default = {
 	fake_sounds_volume = 80,
 	fake_sounds_mutants = true,
 	fake_sounds_in_camps = false,
-	stamina_penalty_stage_1 = 10,
-	stamina_penalty_stage_2 = 25,
 	breathing_enabled = true,
 	breathing_volume = 60,
 	breathing_mute_with_mask = true,
@@ -92,205 +49,339 @@ local default = {
 	camera_shake_enabled = true,
 	camera_shake_strength = 100,
 	coping_enabled = true,
-	coping_guitar = 8,
-	coping_cat = 5,
-	coping_tv = 50,
-	coping_campfire_company = 25,
-	coping_cooldown_hours = 1,
 	npc_notice_enabled = true,
 	npc_notice_from_stage = 2,
 	npc_notice_chance = 35,
 	npc_notice_cooldown_hours = 24,
 	companion_comments = true,
 }
---]]
 
---------------------------------------------------------------------------------
--- Psy Stress Remake: presets move the sliders
--- Uses MCM's built-in "preset" option type (MCM 1.7.1+): selecting a preset
--- sets the listed sliders on the same page (pending until "Accept").
--- Older MCM versions show a plain list instead (sliders are then set by hand).
---------------------------------------------------------------------------------
--- values at 1x (original Psy Stress; campfire_regen: own value) and slider precision
-local preset_base = {
-	psy_damage_preset = { drain = {13, 0}, hit_stress = {2.8, 1}, wounded_stress = {14, 1} },
-	psy_regen_preset  = { regen = {26, 1}, campfire_regen = {5, 2} },
+-- balance values without an MCM option
+fixed = {
+	safe_distance_to_camp = 35,
+	campfire_distance = 15,
+	danger_distance_static_anomaly = 30,
+	controller_damage_max_distance = 50,
+	emission_cover_stress_reduction = 125,
+	surge_stress_increase = 66,
+	azone_close_stress_increase = 50,
+	anomaly_sense_stress_increase = 50,
+	hunger_stress_increase = 10,
+	thirst_stress_increase = 10,
+	sleepness_stress_increase = 10,
+	calm_night_stress = 0,
+	coping_tv = 50,
+	coping_campfire_company = 25,
+	coping_cooldown_hours = 1,
+	zombfication_chance = 50,
 }
--- text keys (recommended by MCM for presets): key = multiplier
-local damage_multipliers = { {"uneasy", 3}, {"tense", 5}, {"harsh", 8}, {"brutal", 10}, {"nightmare", 15} }
-local regen_multipliers = { {"steady", 1}, {"shaken", 0.7}, {"fragile", 0.3}, {"broken", 0.1} }
--- preset values that don't follow the multiplier
--- psy_anomaly_damage: % of base G.A.M.M.A. psy anomaly damage; psy_emitter_damage: % of the emitter zone's power
-local preset_fixed = {
-	psy_damage_preset = {
-		uneasy    = { controller_damage_multiplier = 30,  psy_anomaly_damage = 10, psy_emitter_damage = 30 },
-		tense     = { controller_damage_multiplier = 40,  psy_anomaly_damage = 20, psy_emitter_damage = 40 },
-		harsh     = { controller_damage_multiplier = 50,  psy_anomaly_damage = 35, psy_emitter_damage = 50 },
-		brutal    = { controller_damage_multiplier = 75,  psy_anomaly_damage = 45, psy_emitter_damage = 75 },
-		nightmare = { controller_damage_multiplier = 100, psy_anomaly_damage = 70, psy_emitter_damage = 100 },
+
+-- balance values per preset (approved by Expand, 2026-12-24; docs\notes.md). "normal" is also the slider default
+presets = {
+	easy = {
+		drain = 65,
+		stress_floor = 15,
+		wounded_stress = 70,
+		wound_floor = 35,
+		hit_stress = 14,
+		controller_damage_multiplier = 40,
+		psy_anomaly_damage = 20,
+		psy_emitter_damage = 40,
+		psi_storm_damage = 4,
+		emission_drain = 20,
+		psi_storm_drain = 20,
+		cover_blocking = 75,
+		regen = 32.5,
+		sleep_recovery = 100,
+		artefact_recovery = 2,
+		booster_recovery = 25,
+		campfire_regen = 5,
+		coping_guitar = 10,
+		coping_cat = 7,
+		safe_camp_stress_reduction = 125,
+		campfire_stress_reduction = 75,
+		nighttime_stress_increase = 100,
+		ungerground_stress_increase = 33,
+		combat_stress_increase = 66,
+		nightmare_chance = 60,
+		nightmare_recovery = 90,
+		stamina_penalty_stage_2 = 15,
+	},
+	normal = {
+		drain = 104,
+		stress_floor = 0,
+		wounded_stress = 112,
+		wound_floor = 25,
+		hit_stress = 22.4,
+		controller_damage_multiplier = 50,
+		psy_anomaly_damage = 35,
+		psy_emitter_damage = 50,
+		psi_storm_damage = 6,
+		emission_drain = 40,
+		psi_storm_drain = 40,
+		cover_blocking = 75,
+		regen = 26,
+		sleep_recovery = 100,
+		artefact_recovery = 3,
+		booster_recovery = 25,
+		campfire_regen = 5,
+		coping_guitar = 8,
+		coping_cat = 5,
+		safe_camp_stress_reduction = 50,
+		campfire_stress_reduction = 75,
+		nighttime_stress_increase = 100,
+		ungerground_stress_increase = 33,
+		combat_stress_increase = 66,
+		nightmare_chance = 100,
+		nightmare_recovery = 75,
+		stamina_penalty_stage_2 = 25,
+	},
+	hard = {
+		drain = 130,
+		stress_floor = 0,
+		wounded_stress = 140,
+		wound_floor = 15,
+		hit_stress = 28,
+		controller_damage_multiplier = 75,
+		psy_anomaly_damage = 45,
+		psy_emitter_damage = 75,
+		psi_storm_damage = 9,
+		emission_drain = 60,
+		psi_storm_drain = 60,
+		cover_blocking = 75,
+		regen = 18.2,
+		sleep_recovery = 100,
+		artefact_recovery = 3,
+		booster_recovery = 25,
+		campfire_regen = 5,
+		coping_guitar = 5,
+		coping_cat = 3,
+		safe_camp_stress_reduction = 50,
+		campfire_stress_reduction = 75,
+		nighttime_stress_increase = 100,
+		ungerground_stress_increase = 33,
+		combat_stress_increase = 66,
+		nightmare_chance = 115,
+		nightmare_recovery = 50,
+		stamina_penalty_stage_2 = 40,
 	},
 }
 
-local function round(x, prec)
-	local m = 10 ^ prec
-	return math.floor(x * m + 0.5) / m
+local c_stamina_stage_1_share = 0.4   -- first stress stage: this share of stamina_penalty_stage_2
+local event_drains = { emission_drain = true, psi_storm_drain = true }   -- off unless event_drain_enabled
+
+local MAIN = "psy_stress/main"
+local EFFECTS = "psy_stress/effects"
+local page_of = {}   -- option id -> path of its page, filled by on_mcm_load
+
+--------------------------------------------------------------------------------
+-- "Custom balance": sliders shown and hidden on the open page
+--------------------------------------------------------------------------------
+local menu    -- main menu object; it holds the MCM window
+local drawing -- the page is being drawn, up to the first slider
+
+local function on_main_menu(mm)
+	menu = mm
 end
 
-local function build_presets(preset_id, multipliers)
-	local presets = {}
-	local fixed = preset_fixed[preset_id] or {}
-	for _, entry in ipairs(multipliers) do
-		local values = {}
-		for key, data in pairs(preset_base[preset_id]) do
-			values[key] = round(data[1] * entry[2], data[2])
-		end
-		for key, value in pairs(fixed[entry[1]] or {}) do
-			values[key] = value
-		end
-		presets[entry[1]] = values
+local function start_drawing()
+	drawing = true
+	return true
+end
+
+-- Sliders are shown while the checkbox is ticked on the page, applied or not.
+local function custom()
+	drawing = false
+	local dlg, shown = menu and menu.mcm_dlg
+	if dlg then shown = dlg:GetCurrentValue(MAIN, "custom_balance", { val = 1 }) end
+	if shown == nil then shown = ui_mcm.get(MAIN .. "/custom_balance") end
+	return shown
+end
+
+-- MCM fills only visible sliders from a picked preset. Fill the hidden ones too, so that the checkbox
+-- starts from the preset. The Default button (it changes values while drawing) resets all of them.
+local function on_preset(_, _, name)
+	local dlg = menu and menu.mcm_dlg
+	if not dlg or (not drawing and custom()) then return end
+	for key, value in pairs(presets[name] or {}) do
+		dlg:CacheValue(MAIN, key, value, dlg:GetOption(MAIN .. "/" .. key))
 	end
-	return presets
 end
 
-local damage_presets = build_presets("psy_damage_preset", damage_multipliers)
-local regen_presets = build_presets("psy_regen_preset", regen_multipliers)
-
-local function preset_type()
-	-- get_gui() was added in MCM 1.7.1 together with the preset widget
-	return (ui_mcm and ui_mcm.get_gui) and "preset" or "list"
+-- Redraws the open page inside the click. Safe for a checkbox only: the engine doesn't touch it after
+-- its click callback (CUICheckButton::OnMouseDown); a normal button would crash.
+local function on_custom_click()
+	local dlg = menu and menu.mcm_dlg
+	if drawing or not dlg or dlg.last_path ~= MAIN then return end
+	local pos = dlg.scroll_opt:GetCurrentScrollPos()
+	dlg:Reset_opt(dlg.last_curr_tree, dlg.last_path)
+	dlg.scroll_opt:SetScrollPos(pos)
 end
 
----[[
+--------------------------------------------------------------------------------
+-- Settings saved by 1.10.0 and older ("psy_stress/<id>", one page) move to the two pages once.
+-- The event drains are left out: their old default 0 meant "off", which is a checkbox now.
+--------------------------------------------------------------------------------
+local function carry_over(page, path)
+	local config = axr_main and axr_main.config
+	if not config then return end
+	local moved = 0
+	for _, o in ipairs(page.gr) do
+		if o.def ~= nil and not event_drains[o.id] and config:r_value("mcm", path .. "/" .. o.id, o.val) == nil then
+			local value = config:r_value("mcm", "psy_stress/" .. o.id, o.val)
+			if value ~= nil then
+				if o.type == "track" then value = clamp(value, o.min, o.max) end
+				config:w_value("mcm", path .. "/" .. o.id, value)
+				moved = moved + 1
+			end
+		end
+	end
+	if moved > 0 then
+		config:save()
+		printf("[Psy Stress Remake] %s saved MCM settings moved to %s", moved, path)
+	end
+end
+
 function on_mcm_load()
-	local raw_config = { id = "psy_stress", sh = true, gr = {
-		{ id = "author_info", type = "desc", text = "ui_mcm_psy_stress_author_info"},
-		{ type = "line"},
-		--{ id = "gameplay_modes" type = "title", text = "Gameplay modes"},
-		{ id = "title_gameplay", type = "title", text = "ui_mcm_menu_psy_stress_title_gameplay"},
-		{ id = "telepatic_protection_overhaul", type = "check", val = 1, def = default.telepatic_protection_overhaul},
-		{ id = "campfire_psy_mode", type = "list", val = 0, def = default.campfire_psy_mode, content = { {"stress", "psy_stress_campfire_stress"}, {"regen", "psy_stress_campfire_regen"} } },
-		{ id = "phantoms_enabled", type = "check", val = 1, def = default.phantoms_enabled},
-		{ id = "phantom_style", type = "list", val = 0, def = default.phantom_style, content = { {"classic", "psy_stress_phantoms_classic"}, {"realistic", "psy_stress_phantoms_realistic"} } },
-		{ id = "zombfication_enabled", type = "check", val = 1, def = default.zombfication_enabled},
-		{ id = "sound_mods_compatibility", type = "check", val = 1, def = default.sound_mods_compatibility},
-		{ id = "psy_debug", type = "check", val = 1, def = default.psy_debug},
-		{ type = "line"},
-		--{ type = "title", text = "General Configuration"},
-		{ id = "title_generalconfig", type = "title", text = "ui_mcm_menu_psy_stress_title_generalconfig"},
-		{ id = "psy_damage_preset", type = preset_type(), val = 0, def = default.psy_damage_preset, content = { {"uneasy", "psy_stress_dmg_uneasy"}, {"tense", "psy_stress_dmg_tense"}, {"harsh", "psy_stress_dmg_harsh"}, {"brutal", "psy_stress_dmg_brutal"}, {"nightmare", "psy_stress_dmg_nightmare"} }, presets = damage_presets },
-		{ id = "psy_regen_preset", type = preset_type(), val = 0, def = default.psy_regen_preset, content = { {"steady", "psy_stress_regen_steady"}, {"shaken", "psy_stress_regen_shaken"}, {"fragile", "psy_stress_regen_fragile"}, {"broken", "psy_stress_regen_broken"} }, presets = regen_presets },
-		{ type = "line"},
-		{ id = "title_psyloss", type = "title", text = "ui_mcm_menu_psy_stress_title_psyloss"},
-		{ id = "drain", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.drain},
-		{ id = "stress_floor", type = "track", val = 2, min = 0, max = 50, step = 1, prec = 0, def = default.stress_floor},
-		{ id = "wounded_stress", type = "track", val = 2, min = 0, max = 250, step = 0.1, prec = 1, def = default.wounded_stress},
-		{ id = "wound_floor", type = "track", val = 2, min = 0, max = 50, step = 1, prec = 0, def = default.wound_floor},
-		{ id = "hit_stress", type = "track", val = 2, min = 0, max = 50, step = 0.1, prec = 1, def = default.hit_stress},
-		{ id = "hit_stress_radiation", type = "check", val = 1, def = default.hit_stress_radiation},
-		{ id = "controller_damage_multiplier", type = "track", val = 2, min = 25, max = 150, step = 1, prec = 0, def = default.controller_damage_multiplier},
-		{ id = "controller_damage_max_distance", type = "track", val = 2, min = 25, max = 150, step = 1, prec = 0, def = default.controller_damage_max_distance},
-		{ id = "psy_anomaly_damage", type = "track", val = 2, min = 0, max = 500, step = 1, prec = 0, def = default.psy_anomaly_damage},
-		{ id = "psy_emitter_damage", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.psy_emitter_damage},
-		{ id = "psi_storm_damage", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.psi_storm_damage},
-		{ id = "psy_hit_difficulty", type = "check", val = 1, def = default.psy_hit_difficulty},
-		{ id = "emission_drain", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.emission_drain},
-		{ id = "psi_storm_drain", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.psi_storm_drain},
-		{ id = "cover_blocking", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.cover_blocking},
-		{ type = "line"},
-		{ id = "title_psyrecovery", type = "title", text = "ui_mcm_menu_psy_stress_title_psyrecovery"},
-		{ id = "regen", type = "track", val = 2, min = 0, max = 100, step = 0.1, prec = 1, def = default.regen},
-		{ id = "sleep_recovery", type = "track", val = 2, min = 0, max = 300, step = 1, prec = 0, def = default.sleep_recovery},
-		{ id = "artefact_recovery", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.artefact_recovery},
-		{ id = "booster_recovery", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.booster_recovery},
-		{ id = "campfire_regen", type = "track", val = 2, min = 0, max = 25, step = 0.01, prec = 2, def = default.campfire_regen},
-		{ type = "line"},
-		--{ id = "enviroment_evaluation", type = "title", text = "Environmental evaluation config"},
-		{ id = "title_enviromentevaluation", type = "title", text = "ui_mcm_menu_psy_stress_title_enviromentevaluation"},
-		{ id = "safe_distance_to_camp", type = "track", val = 2, min = 10, max = 50, step = 1, prec = 0, def = default.safe_distance_to_camp},
-		{ id = "campfire_distance", type = "track", val = 2, min = 5, max = 25, step = 1, prec = 0, def = default.campfire_distance},
-		{ id = "danger_distance_static_anomaly", type = "track", val = 2, min = 15, max = 50, prec = 0, step = 1, def = default.danger_distance_static_anomaly},
-
-		{ id = "emission_cover_stress_reduction", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.emission_cover_stress_reduction},
-		{ id = "safe_camp_stress_reduction", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.safe_camp_stress_reduction},
-		{ id = "campfire_stress_reduction", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.campfire_stress_reduction},
-
-		{ id = "surge_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.surge_stress_increase},
-		{ id = "ungerground_stress_increase", type = "track", val = 2, min = -150, max = 200, step = 1, prec = 0, def = default.ungerground_stress_increase},
-		{ id = "azone_close_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.azone_close_stress_increase},
-		{ id = "anomaly_sense_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.anomaly_sense_stress_increase},
-		{ id = "combat_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.combat_stress_increase},
-		{ id = "nighttime_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.nighttime_stress_increase},
-		{ id = "calm_night_stress", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.calm_night_stress},
-		{ id = "hunger_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.hunger_stress_increase},
-		{ id = "thirst_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.thirst_stress_increase},
-		{ id = "sleepness_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = default.sleepness_stress_increase},
-
-		{ type = "line"},
-		--{ type = "title", text = "Stress Stages"},
-		{ id = "title_stressstages", type = "title" , text = "ui_mcm_menu_psy_stress_title_stressstages"},
-		{ id = "stage_1", type = "track", val = 2, min = 50, max = 90, step = 1, prec = 0, def = default.stage_1},
-		{ id = "stage_2", type = "track", val = 2, min = 25, max = 80, step = 1, prec = 0, def = default.stage_2},
-		{ id = "blur_strength", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.blur_strength},
-		{ id = "double_vision_strength", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.double_vision_strength},
-		{ id = "voices", type = "track", val = 2, min = 1, max = 100, step = 1, prec = 0, def = default.voices},
-
-		{ id = "voices_volume_max", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.voices_volume_max},
-		{ id = "voices_volume_min", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.voices_volume_min},
-
-		{ id = "max_phantoms", type = "track", val = 2, min = 0, max = 9, step = 1, prec = 0, def = default.max_phantoms},
-		{ id = "stage_phantoms", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.stage_phantoms},
-		{ type = "line"},
-		{ id = "title_stresseffects", type = "title", text = "ui_mcm_menu_psy_stress_title_stresseffects"},
-		{ id = "severe_threshold", type = "track", val = 2, min = 10, max = 40, step = 1, prec = 0, def = default.severe_threshold},
-		{ id = "nightmares_enabled", type = "check", val = 1, def = default.nightmares_enabled},
-		{ id = "nightmare_chance", type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = default.nightmare_chance},
-		{ id = "nightmare_wake_early", type = "check", val = 1, def = default.nightmare_wake_early},
-		{ id = "nightmare_forced_sleep", type = "check", val = 1, def = default.nightmare_forced_sleep},
-		{ id = "nightmare_recovery", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.nightmare_recovery},
-		{ id = "nightmare_psy_loss", type = "check", val = 1, def = default.nightmare_psy_loss},
-		{ id = "nightmare_scare_effect", type = "check", val = 1, def = default.nightmare_scare_effect},
-		{ id = "reading_rest", type = "check", val = 1, def = default.reading_rest},
-		{ id = "fake_sounds_enabled", type = "check", val = 1, def = default.fake_sounds_enabled},
-		{ id = "fake_sounds_frequency", type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = default.fake_sounds_frequency},
-		{ id = "fake_sounds_volume", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.fake_sounds_volume},
-		{ id = "fake_sounds_mutants", type = "check", val = 1, def = default.fake_sounds_mutants},
-		{ id = "fake_sounds_in_camps", type = "check", val = 1, def = default.fake_sounds_in_camps},
-		{ id = "stamina_penalty_stage_1", type = "track", val = 2, min = 0, max = 50, step = 5, prec = 0, def = default.stamina_penalty_stage_1},
-		{ id = "stamina_penalty_stage_2", type = "track", val = 2, min = 0, max = 75, step = 5, prec = 0, def = default.stamina_penalty_stage_2},
-		{ id = "breathing_enabled", type = "check", val = 1, def = default.breathing_enabled},
-		{ id = "breathing_volume", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.breathing_volume},
-		{ id = "breathing_mute_with_mask", type = "check", val = 1, def = default.breathing_mute_with_mask},
-		{ id = "hands_enabled", type = "check", val = 1, def = default.hands_enabled},
-		{ id = "hands_strength", type = "track", val = 2, min = 0, max = 200, step = 10, prec = 0, def = default.hands_strength},
-		{ id = "camera_shake_enabled", type = "check", val = 1, def = default.camera_shake_enabled},
-		{ id = "camera_shake_strength", type = "track", val = 2, min = 0, max = 200, step = 10, prec = 0, def = default.camera_shake_strength},
-		{ id = "coping_enabled", type = "check", val = 1, def = default.coping_enabled},
-		{ id = "coping_guitar", type = "track", val = 2, min = 0, max = 25, step = 1, prec = 0, def = default.coping_guitar},
-		{ id = "coping_cat", type = "track", val = 2, min = 0, max = 25, step = 1, prec = 0, def = default.coping_cat},
-		{ id = "coping_tv", type = "track", val = 2, min = 0, max = 150, step = 5, prec = 0, def = default.coping_tv},
-		{ id = "coping_campfire_company", type = "track", val = 2, min = 0, max = 150, step = 5, prec = 0, def = default.coping_campfire_company},
-		{ id = "coping_cooldown_hours", type = "track", val = 2, min = 0, max = 12, step = 0.5, prec = 1, def = default.coping_cooldown_hours},
-		{ id = "npc_notice_enabled", type = "check", val = 1, def = default.npc_notice_enabled},
-		{ id = "npc_notice_from_stage", type = "list", val = 2, def = default.npc_notice_from_stage, content = { {1, "psy_stress_npc_stage_1"}, {2, "psy_stress_npc_stage_2"} } },
-		{ id = "npc_notice_chance", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.npc_notice_chance},
-		{ id = "npc_notice_cooldown_hours", type = "track", val = 2, min = 0, max = 72, step = 1, prec = 0, def = default.npc_notice_cooldown_hours},
-		{ id = "companion_comments", type = "check", val = 1, def = default.companion_comments},
-		{ type = "line"},
-		--{ id = "additional_options", type = "title", text = "Addtional options"},
-		{ id = "title_additionaloptions", type = "title", text = "ui_mcm_menu_psy_stress_title_additionaloptions"},
-		{ id = "zombfication_chance", type = "track",  val = 2, min = 10, max = 100, step = 1, prec = 0, def = default.zombfication_chance},
-
-		},
-	}
-	
-	return raw_config
+	RegisterScriptCallback("main_menu_on_init", on_main_menu) -- MCM loads its options before the menu sends it
+	local tree = { id = "psy_stress", gr = {
+		{ id = "main", sh = true, text = "ui_mcm_menu_psy_stress_main", gr = {
+			{ id = "author_info", type = "desc", text = "ui_mcm_psy_stress_author_info" },
+			{ type = "line" },
+			{ id = "title_gameplay", type = "title", text = "ui_mcm_menu_psy_stress_title_gameplay" },
+			{ id = "telepatic_protection_overhaul", type = "check", val = 1, def = default.telepatic_protection_overhaul, hint = "psy_stress_telepatic_protection_overhaul" },
+			{ id = "psy_hit_difficulty", type = "check", val = 1, def = default.psy_hit_difficulty, hint = "psy_stress_psy_hit_difficulty" },
+			{ id = "hit_stress_radiation", type = "check", val = 1, def = default.hit_stress_radiation, hint = "psy_stress_hit_stress_radiation" },
+			{ id = "campfire_psy_mode", type = "list", val = 0, def = default.campfire_psy_mode, content = { {"stress", "psy_stress_campfire_stress"}, {"regen", "psy_stress_campfire_regen"} }, hint = "psy_stress_campfire_psy_mode" },
+			{ id = "event_drain_enabled", type = "check", val = 1, def = default.event_drain_enabled, hint = "psy_stress_event_drain_enabled" },
+			{ id = "zombfication_enabled", type = "check", val = 1, def = default.zombfication_enabled, hint = "psy_stress_zombfication_enabled" },
+			{ id = "nightmares_enabled", type = "check", val = 1, def = default.nightmares_enabled, hint = "psy_stress_nightmares_enabled" },
+			{ id = "nightmare_wake_early", type = "check", val = 1, def = default.nightmare_wake_early, hint = "psy_stress_nightmare_wake_early" },
+			{ id = "nightmare_forced_sleep", type = "check", val = 1, def = default.nightmare_forced_sleep, hint = "psy_stress_nightmare_forced_sleep" },
+			{ id = "nightmare_psy_loss", type = "check", val = 1, def = default.nightmare_psy_loss, hint = "psy_stress_nightmare_psy_loss" },
+			{ id = "reading_rest", type = "check", val = 1, def = default.reading_rest, hint = "psy_stress_reading_rest" },
+			{ id = "coping_enabled", type = "check", val = 1, def = default.coping_enabled, hint = "psy_stress_coping_enabled" },
+			{ type = "line" },
+			{ id = "title_generalconfig", type = "title", text = "ui_mcm_menu_psy_stress_title_generalconfig" },
+			{ id = "balance", type = "preset", val = 0, def = default.balance, hint = "psy_stress_balance", content = {
+				{ "easy", "psy_stress_easy" },
+				{ "normal", "psy_stress_normal" },
+				{ "hard", "psy_stress_hard" },
+			}, presets = presets, precondition = { start_drawing }, on_selection_functor = { on_preset } },
+			{ id = "custom_balance", type = "check", val = 1, def = default.custom_balance, hint = "psy_stress_custom_balance", on_selection_functor = { on_custom_click } },
+			{ id = "title_psyloss", type = "title", text = "ui_mcm_menu_psy_stress_title_psyloss", precondition = { custom } },
+			{ id = "drain", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = presets.normal.drain, hint = "psy_stress_drain", precondition = { custom } },
+			{ id = "stress_floor", type = "track", val = 2, min = 0, max = 50, step = 1, prec = 0, def = presets.normal.stress_floor, hint = "psy_stress_stress_floor", precondition = { custom } },
+			{ id = "wounded_stress", type = "track", val = 2, min = 0, max = 250, step = 0.1, prec = 1, def = presets.normal.wounded_stress, hint = "psy_stress_wounded_stress", precondition = { custom } },
+			{ id = "wound_floor", type = "track", val = 2, min = 0, max = 50, step = 1, prec = 0, def = presets.normal.wound_floor, hint = "psy_stress_wound_floor", precondition = { custom } },
+			{ id = "hit_stress", type = "track", val = 2, min = 0, max = 50, step = 0.1, prec = 1, def = presets.normal.hit_stress, hint = "psy_stress_hit_stress", precondition = { custom } },
+			{ id = "controller_damage_multiplier", type = "track", val = 2, min = 25, max = 150, step = 1, prec = 0, def = presets.normal.controller_damage_multiplier, hint = "psy_stress_controller_damage_multiplier", precondition = { custom } },
+			{ id = "psy_anomaly_damage", type = "track", val = 2, min = 0, max = 500, step = 1, prec = 0, def = presets.normal.psy_anomaly_damage, hint = "psy_stress_psy_anomaly_damage", precondition = { custom } },
+			{ id = "psy_emitter_damage", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = presets.normal.psy_emitter_damage, hint = "psy_stress_psy_emitter_damage", precondition = { custom } },
+			{ id = "psi_storm_damage", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = presets.normal.psi_storm_damage, hint = "psy_stress_psi_storm_damage", precondition = { custom } },
+			{ id = "emission_drain", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = presets.normal.emission_drain, hint = "psy_stress_emission_drain", precondition = { custom } },
+			{ id = "psi_storm_drain", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = presets.normal.psi_storm_drain, hint = "psy_stress_psi_storm_drain", precondition = { custom } },
+			{ id = "cover_blocking", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = presets.normal.cover_blocking, hint = "psy_stress_cover_blocking", precondition = { custom } },
+			{ id = "title_psyrecovery", type = "title", text = "ui_mcm_menu_psy_stress_title_psyrecovery", precondition = { custom } },
+			{ id = "regen", type = "track", val = 2, min = 0, max = 100, step = 0.1, prec = 1, def = presets.normal.regen, hint = "psy_stress_regen", precondition = { custom } },
+			{ id = "sleep_recovery", type = "track", val = 2, min = 0, max = 300, step = 1, prec = 0, def = presets.normal.sleep_recovery, hint = "psy_stress_sleep_recovery", precondition = { custom } },
+			{ id = "artefact_recovery", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = presets.normal.artefact_recovery, hint = "psy_stress_artefact_recovery", precondition = { custom } },
+			{ id = "booster_recovery", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = presets.normal.booster_recovery, hint = "psy_stress_booster_recovery", precondition = { custom } },
+			{ id = "campfire_regen", type = "track", val = 2, min = 0, max = 25, step = 0.01, prec = 2, def = presets.normal.campfire_regen, hint = "psy_stress_campfire_regen", precondition = { custom } },
+			{ id = "coping_guitar", type = "track", val = 2, min = 0, max = 25, step = 1, prec = 0, def = presets.normal.coping_guitar, hint = "psy_stress_coping_guitar", precondition = { custom } },
+			{ id = "coping_cat", type = "track", val = 2, min = 0, max = 25, step = 1, prec = 0, def = presets.normal.coping_cat, hint = "psy_stress_coping_cat", precondition = { custom } },
+			{ id = "title_enviromentevaluation", type = "title", text = "ui_mcm_menu_psy_stress_title_enviromentevaluation", precondition = { custom } },
+			{ id = "safe_camp_stress_reduction", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = presets.normal.safe_camp_stress_reduction, hint = "psy_stress_safe_camp_stress_reduction", precondition = { custom } },
+			{ id = "campfire_stress_reduction", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = presets.normal.campfire_stress_reduction, hint = "psy_stress_campfire_stress_reduction", precondition = { custom } },
+			{ id = "nighttime_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = presets.normal.nighttime_stress_increase, hint = "psy_stress_nighttime_stress_increase", precondition = { custom } },
+			{ id = "ungerground_stress_increase", type = "track", val = 2, min = -150, max = 200, step = 1, prec = 0, def = presets.normal.ungerground_stress_increase, hint = "psy_stress_ungerground_stress_increase", precondition = { custom } },
+			{ id = "combat_stress_increase", type = "track", val = 2, min = 0, max = 200, step = 1, prec = 0, def = presets.normal.combat_stress_increase, hint = "psy_stress_combat_stress_increase", precondition = { custom } },
+			{ id = "title_stresseffects", type = "title", text = "ui_mcm_menu_psy_stress_title_stresseffects", precondition = { custom } },
+			{ id = "nightmare_chance", type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = presets.normal.nightmare_chance, hint = "psy_stress_nightmare_chance", precondition = { custom } },
+			{ id = "nightmare_recovery", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = presets.normal.nightmare_recovery, hint = "psy_stress_nightmare_recovery", precondition = { custom } },
+			{ id = "stamina_penalty_stage_2", type = "track", val = 2, min = 0, max = 75, step = 5, prec = 0, def = presets.normal.stamina_penalty_stage_2, hint = "psy_stress_stamina_penalty_stage_2", precondition = { custom } },
+			{ type = "line" },
+			{ id = "psy_debug", type = "check", val = 1, def = default.psy_debug, hint = "psy_stress_psy_debug" },
+		} },
+		{ id = "effects", sh = true, text = "ui_mcm_menu_psy_stress_effects", gr = {
+			{ id = "title_stressstages", type = "title", text = "ui_mcm_menu_psy_stress_title_stressstages" },
+			{ id = "stage_1", type = "track", val = 2, min = 50, max = 90, step = 1, prec = 0, def = default.stage_1, hint = "psy_stress_stage_1" },
+			{ id = "stage_2", type = "track", val = 2, min = 25, max = 80, step = 1, prec = 0, def = default.stage_2, hint = "psy_stress_stage_2" },
+			{ id = "severe_threshold", type = "track", val = 2, min = 10, max = 40, step = 1, prec = 0, def = default.severe_threshold, hint = "psy_stress_severe_threshold" },
+			{ id = "blur_strength", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.blur_strength, hint = "psy_stress_blur_strength" },
+			{ id = "double_vision_strength", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.double_vision_strength, hint = "psy_stress_double_vision_strength" },
+			{ id = "sound_mods_compatibility", type = "check", val = 1, def = default.sound_mods_compatibility, hint = "psy_stress_sound_mods_compatibility" },
+			{ id = "voices", type = "track", val = 2, min = 1, max = 100, step = 1, prec = 0, def = default.voices, hint = "psy_stress_voices" },
+			{ id = "voices_volume_max", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.voices_volume_max, hint = "psy_stress_voices_volume_max" },
+			{ id = "voices_volume_min", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.voices_volume_min, hint = "psy_stress_voices_volume_min" },
+			{ type = "line" },
+			{ id = "title_phantoms", type = "title", text = "ui_mcm_menu_psy_stress_title_phantoms" },
+			{ id = "phantoms_enabled", type = "check", val = 1, def = default.phantoms_enabled, hint = "psy_stress_phantoms_enabled" },
+			{ id = "phantom_style", type = "list", val = 0, def = default.phantom_style, content = { {"classic", "psy_stress_phantoms_classic"}, {"realistic", "psy_stress_phantoms_realistic"} }, hint = "psy_stress_phantom_style" },
+			{ id = "max_phantoms", type = "track", val = 2, min = 0, max = 9, step = 1, prec = 0, def = default.max_phantoms, hint = "psy_stress_max_phantoms" },
+			{ id = "stage_phantoms", type = "track", val = 2, min = 0, max = 100, step = 1, prec = 0, def = default.stage_phantoms, hint = "psy_stress_stage_phantoms" },
+			{ type = "line" },
+			{ id = "title_body", type = "title", text = "ui_mcm_menu_psy_stress_title_body" },
+			{ id = "nightmare_scare_effect", type = "check", val = 1, def = default.nightmare_scare_effect, hint = "psy_stress_nightmare_scare_effect" },
+			{ id = "fake_sounds_enabled", type = "check", val = 1, def = default.fake_sounds_enabled, hint = "psy_stress_fake_sounds_enabled" },
+			{ id = "fake_sounds_frequency", type = "track", val = 2, min = 0, max = 200, step = 5, prec = 0, def = default.fake_sounds_frequency, hint = "psy_stress_fake_sounds_frequency" },
+			{ id = "fake_sounds_volume", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.fake_sounds_volume, hint = "psy_stress_fake_sounds_volume" },
+			{ id = "fake_sounds_mutants", type = "check", val = 1, def = default.fake_sounds_mutants, hint = "psy_stress_fake_sounds_mutants" },
+			{ id = "fake_sounds_in_camps", type = "check", val = 1, def = default.fake_sounds_in_camps, hint = "psy_stress_fake_sounds_in_camps" },
+			{ id = "breathing_enabled", type = "check", val = 1, def = default.breathing_enabled, hint = "psy_stress_breathing_enabled" },
+			{ id = "breathing_volume", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.breathing_volume, hint = "psy_stress_breathing_volume" },
+			{ id = "breathing_mute_with_mask", type = "check", val = 1, def = default.breathing_mute_with_mask, hint = "psy_stress_breathing_mute_with_mask" },
+			{ id = "hands_enabled", type = "check", val = 1, def = default.hands_enabled, hint = "psy_stress_hands_enabled" },
+			{ id = "hands_strength", type = "track", val = 2, min = 0, max = 200, step = 10, prec = 0, def = default.hands_strength, hint = "psy_stress_hands_strength" },
+			{ id = "camera_shake_enabled", type = "check", val = 1, def = default.camera_shake_enabled, hint = "psy_stress_camera_shake_enabled" },
+			{ id = "camera_shake_strength", type = "track", val = 2, min = 0, max = 200, step = 10, prec = 0, def = default.camera_shake_strength, hint = "psy_stress_camera_shake_strength" },
+			{ type = "line" },
+			{ id = "title_npc", type = "title", text = "ui_mcm_menu_psy_stress_title_npc" },
+			{ id = "npc_notice_enabled", type = "check", val = 1, def = default.npc_notice_enabled, hint = "psy_stress_npc_notice_enabled" },
+			{ id = "npc_notice_from_stage", type = "list", val = 2, def = default.npc_notice_from_stage, content = { {1, "psy_stress_npc_stage_1"}, {2, "psy_stress_npc_stage_2"} }, hint = "psy_stress_npc_notice_from_stage" },
+			{ id = "npc_notice_chance", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = default.npc_notice_chance, hint = "psy_stress_npc_notice_chance" },
+			{ id = "npc_notice_cooldown_hours", type = "track", val = 2, min = 0, max = 72, step = 1, prec = 0, def = default.npc_notice_cooldown_hours, hint = "psy_stress_npc_notice_cooldown_hours" },
+			{ id = "companion_comments", type = "check", val = 1, def = default.companion_comments, hint = "psy_stress_companion_comments" },
+		} },
+	} }
+	for i, path in ipairs({ MAIN, EFFECTS }) do
+		for _, o in ipairs(tree.gr[i].gr) do
+			if o.def ~= nil then page_of[o.id] = path end
+		end
+		carry_over(tree.gr[i], path)
+	end
+	return tree
 end
---]]
 
--- the one source of settings for every Psy Stress Remake script: the MCM value, or the default above
--- (no MCM, or a key MCM does not return)
-function get_config(key)
-	local value = ui_mcm and ui_mcm.get("psy_stress/"..key)
+--------------------------------------------------------------------------------
+-- Reading settings
+--------------------------------------------------------------------------------
+-- the MCM value, or nil without MCM (or for a key MCM does not return). The pages are known after MCM built its
+-- options, which its first get() does: the paths are constants, so ask with them before page_of is filled.
+local function saved(key)
+	if not ui_mcm then return nil end
+	if not page_of[key] then ui_mcm.get(MAIN .. "/balance") end
+	return page_of[key] and ui_mcm.get(page_of[key] .. "/" .. key)
+end
+
+local function setting(key)
+	local value = saved(key)
 	if value == nil then value = default[key] end
 	return value
+end
+
+local function balance_value(key)
+	local preset = presets[setting("balance")] or presets.normal
+	if not setting("custom_balance") then return preset[key] end
+	local value = saved(key)
+	if value == nil then value = preset[key] end
+	return value
+end
+
+function get_config(key)
+	if fixed[key] ~= nil then return fixed[key] end
+	if key == "stamina_penalty_stage_1" then return balance_value("stamina_penalty_stage_2") * c_stamina_stage_1_share end
+	if event_drains[key] and not setting("event_drain_enabled") then return 0 end
+	if presets.normal[key] ~= nil then return balance_value(key) end
+	return setting(key)
 end

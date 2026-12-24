@@ -11,7 +11,13 @@ local function setup(config, w)
 	local actor = { psy_health = 1, health = w.health or 1, id = function() return 0 end, section = function() return "actor" end }
 	function actor.has_info() return false end
 	function actor.position() return { distance_to_sqr = function() return 0 end } end
-	local mcm = T.load_script("stress_mcm", { ui_mcm = { get = function(path) return config[path:match("([^/]+)$")] end } })
+	local mcm = T.load_script("stress_mcm", {})
+	-- balance values given here count as sliders of "Custom balance"; values without an option replace the fixed ones
+	local read = mcm.get_config
+	function mcm.get_config(key)
+		if config[key] ~= nil then return config[key] end
+		return read(key)
+	end
 	local fire = { campfire = { is_on = function() return w.fire end }, object = { position = function() end } }
 	local env = T.load_script("arszi_psy", {
 		hit = { telepatic = 4, radiation = 3 }, AC_ID = 0, db = { actor = actor }, printf = function() end, DEV_DEBUG = false,

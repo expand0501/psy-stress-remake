@@ -1,4 +1,15 @@
-# Test plan: Psy Stress Remake 1.10.0 (emission / psi-storm drain)
+# Test plan: Psy Stress Remake 1.11.0 (one balance preset)
+
+For Expand, in game:
+1. MCM > Psy Stress Remake: two pages, no raw text ids in English and Russian; switches and effect settings are as before the update.
+2. Pick Hard, tick "Custom balance": 27 sliders appear at once with the Hard values; untick hides them. Apply, reopen: values stayed.
+   Then Reset, Default and Discard.
+3. Easy, friendly camp without a fire: psy health rises. Normal: it falls slowly.
+4. "Emissions and psi-storms drain psy health" on: an emission in the open takes far more than one in a house.
+
+Autotest: `tools\autotest\run.ps1 -Suite psy` (the runner reads the 1.11.0 settings since 2026-12-24, not run yet).
+
+## 1.10.0 (emission / psi-storm drain)
 
 Run: `tools\autotest\run.ps1 -Suite psy -Scenarios drain_emission,drain_storm` (profile `Claude Test`, save `claude_test`, one launch, about 10-12 min).
 
