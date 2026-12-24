@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.9.0**
+**Psy Stress Remake by Expand 1.10.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -35,6 +35,8 @@ MCM > Psy Stress Remake > Psy Loss and Psy Recovery. Presets don't change these.
 - Recovery from sleep (default 100%): 8 hours restore about 52%, plus artefacts; also used for reading.
 - Night stress in camps and at campfires (default 0%, in Environmental Evaluation): how much of the night stress applies there.
 - Psi-storm and emission psy damage (default 6% of the hit's power): with "Overhauled calculation for psy-protection" on; also covers other psy attacks without their own slider.
+- Emission drain and psi-storm drain (default 0 = off): psy health a whole emission or storm drains on the surface, in cover or not. Camps and campfires don't cancel it; psy drugs and artefacts still restore; psy protection reduces it (with the overhauled calculation on); it stops at "Stress stops draining at".
+- Cover reduces emission / psi-storm drain (default up to 75%): the better the shelter, the less of those two drains you take, measured by Dynamic Emission Cover (G.A.M.M.A.). Without that mod cover does not matter.
 - Wounds stop draining at (default 25% psy health) and Stress stops draining at (default 0% = off): each limits only its own drain; hits and psy attacks always go lower.
 
 **Stress effects**
@@ -99,6 +101,7 @@ MCM > Psy Stress Remake > Stress effects.
 - 1.7.3: hit stress fixes - damage beyond the health the player had left no longer counts (a downing or fatal hit at low health could take half the psy bar); with damage balancers that let the engine hit through (Obrien's GAMMA Overhaul for bullets) a hit no longer counts twice, the second time with its power before armor. Controller / psi-storm psy hits are scaled by difficulty once, whichever damage-balancer callback runs first. Nightmares wake the player early with SleepAnimationImSleep too (sleep dialog, forced sleep and alarm-watch sleep). One defaults table for every script (stress_mcm.script); MCM defaults read from it.
 - 1.8.0: psy emitter zones (Yantar, X16, Radar, Pripyat, CNPP) are dangerous again. With "Overhauled calculation for psy-protection" on (default) they did only 6% of the zone's power; the new "Psy emitter damage" slider sets it (Harsh, default: 50%, about 8 times more than before; Uneasy 30%, Nightmare 100%), and the psy damage preset moves it. Your saved preset does not change, but the new slider starts at 50%: select your preset again to get its value. New "Double vision strength" slider for the shock effect of the second stress stage (works when "Compatibility with voice/sound mods" is off). Fixed: a player who survives the psy-death scene (Monolith, the "Radiotherapy" achievement, god mode) stayed at zero psy health with no regeneration; now you recover to 10%, and the death message is not shown.
 - 1.9.0: balance update with seven new MCM sliders. Psy artefacts restore psy health at 3% of the old speed and psy drugs at 25%: before, one artefact outweighed all stress in the game and one Psy-Block filled the bar in under a minute. Their protection against psy attacks is unchanged. Nights in camps and at campfires are as calm as days (before, even a camp with a fire drained you at night). The drain from wounds stops at 25% psy health; stress, hits and psy attacks still go lower. New sliders: recovery from sleep, artefacts and psy drugs, night stress in camps, psi-storm and emission damage (6%, as before), and the psy health at which stress (off by default) and wounds stop draining. "Campfires regenerate psy health" mode is stronger: 5% per 10 game minutes (was 1.8%), regeneration presets scaled to match; a saved value stays, select the preset again to get the new one. The new sliders start at these defaults for everyone; to play as before set artefacts, drugs and night stress to 100%, wounds to 0%. MCM page regrouped into "Psy Loss" and "Psy Recovery" (your settings are kept); corrected the text of the wound slider, which promised far more drain than it caused.
+- 1.10.0: emissions and psi-storms can drain psy health even in cover (two new MCM sliders, off by default); a third slider sets how much good cover reduces it.
 
 **Requirements**
 - MCM 1.7.1 or newer for presets that move the sliders (GAMMA ships MCM by RavenAscendant).

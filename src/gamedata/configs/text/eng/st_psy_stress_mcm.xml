@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.9.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 1.10.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -138,6 +138,33 @@
 		<text>\n
 		The constant drain from being wounded cannot lower psy health below this value. Stress, hits and psy attacks still can.\n
 		0% = off.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_emission_drain">
+		<text>Emission drain (X% psy health per emission)</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_emission_drain_desc">
+		<text>\n
+		Steady psy drain during an emission while you are on the surface, in cover or not. The value is what a whole emission takes without cover or psy protection. Camps and campfires don't cancel it; psy drugs and artefacts still restore. It stops at "Stress stops draining at". 0 = off.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psi_storm_drain">
+		<text>Psi-storm drain (X% psy health per storm)</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psi_storm_drain_desc">
+		<text>\n
+		The same for a psi-storm, on top of the damage from its strikes. 0 = off.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_cover_blocking">
+		<text>Cover reduces emission / psi-storm drain (up to X%)</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_cover_blocking_desc">
+		<text>\n
+		How much cover reduces the "Emission drain" and "Psi-storm drain" sliders above; no other drain is affected. A fully closed shelter blocks this share, partial cover less. Uses the cover measurement of Dynamic Emission Cover; without it every place takes the full drain. 0 = cover does not matter.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_psi_storm_damage">
@@ -459,7 +486,7 @@
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_additionaloptions">
-		<text>Addtional options</text>
+		<text>Additional options</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_zombfication_chance">

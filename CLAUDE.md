@@ -76,6 +76,8 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
   stress at 0 % (off). Each floor stops only its own drain; hits go lower. `campfire_regen` 1x = 5. Numbers per preset: `docs/history.md`,
   "1.9.0 balance". New top-level values in `arszi_psy.script` go into `tune` (Lua limits).
 
+- Emission / psi-storm drain (Expand, 2026-12-23, 1.10.0): `emission_drain` / `psi_storm_drain` (% psy health per whole event, default 0), `cover_blocking` (default 75); presets don't move them. `get_event_drain`: whole event on the surface, in cover or not; calm recovery (stress, natural regen, campfire) is off while it drains, psy drugs and artefacts still restore; overhauled protection x (1 - 2p); stops at `stress_floor`. Cover score = Dynamic Emission Cover's `ray_table` / `points_table` upvalues (Expand chose its data over own rays, 8 m range included); unreadable = full drain.
+
 ## Check in game
 After loading a save the log should contain:
 `hit stress forwarded from GAMMA damage balancer to Psy Stress`; with DAO or Arrival also
@@ -89,6 +91,8 @@ After loading a save the log should contain:
   X16), the Pripyat antenna zone (`pri_a25_psy_effect_restrictor`, hits every 0.1 s) and a `zone_field_psychic_weak`, each with and
   without a psy artefact (artefact recovery no longer hides their damage); a psi-storm; autotest scenario `second_death`. The psy autotest
   suite runs with the new sliders at their old behaviour. Reviews: `docs/reviews/2026-12-22-*.md`.
+
+- 1.10.0: emission and psi-storm drain passed in game (runs `20261223-230300`, `-232144`; `docs/history.md`, "1.10.0 autotest"). Cover measured in game: part roof 0.5-0.67, house or bunker about 1.0. MCM page seen in both languages (English section headers in the Russian game come from the MCM option "Force English MCM names").
 
 ## More detail (read only the section the task needs)
 - `docs/history.md` (versions, build progress, test runs, regression plans): "Open items and test log (until 1.7.2)"; "1.7.1 regression plan"; "1.7.2 regression plan"; "1.9.0 balance"

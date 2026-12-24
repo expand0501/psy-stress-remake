@@ -261,3 +261,34 @@ Calculated from the code, not measured in game. % psy health per 6 game hours (=
 - Drugs: booster x 86400 x slider. At 25 %: Psy-Block (0.075, 1248 s real) = 1620; boost_time counts real seconds (engine `ActorCondition.cpp`).
 - Wound drain: (lost health)^2 x slider / 1000 per 10 game minutes (112 at half health: 2.8 %); the old label said X % per 10 % lost.
 - Psi-storm strike: power up to 2 at the player, so up to 12 % at slider 6; emission: up to 1/30 per hit, first wave 2.5.
+
+## 1.10.0 autotest (2026-12-23, live link, uncommitted)
+
+Profile `Claude Test`, save `claude_test`, Quark, run `20261223-230300` (`drain_emission,drain_storm`).
+PASS 1, FAIL 0, UNCLEAR 0, `drain_storm` not run. No Psy Stress Lua errors (**verified**, log-triage).
+
+- `drain_emission` PASS, 11 checks: drain slider 40, cover score 0.05 -> 1.00, lost 0.1110 psy, expected 0.1055.
+- `drain_storm`: the game crashed in the load before it (access violation, `QUARK-ENGINE\ERROR\CRASH-LOG-51.log`).
+  Lua stack: `fatal_error_mcm.script:659` `process_pda_call` -> `SetActiveSubdialog` (mod `fatal-error-1796test`);
+  no Psy Stress frame (**verified**). That a PDA entering its slot during the load triggers it is **inference**.
+- Untested: psi-storm drain, MCM page look, a small roof against a bunker.
+
+Rerun of the storm alone, same day, same build and profile, run `20261223-232144` (`drain_storm`): PASS 1 (8 checks),
+FAIL 0, UNCLEAR 0, no Psy Stress Lua errors, no crash. No drain at slider 0; rate in the open as expected (cover 0.05);
+in the cover zone score 1.00, lost 0.0307 psy, expected 0.0306 (**verified**).
+Untested: MCM page look, a small roof against a bunker.
+
+### Small roof against a bunker (2026-12-23, live link, `claude_test`, Cordon)
+
+Mod's cover score read at each spot (DEC rays on), drain factor = 1 - score x 0.75 (**verified** by numbers and screenshots):
+open 0.05 (0.96); under tree canopies 0.09-0.31 (0.93-0.77); part-roofed ruins and a concrete shelter open on one side
+0.43-0.67 (0.68-0.50; the 0.43 spot is by a wire fence); houses with windows 0.98-1.00 (0.26); Sidorovich's bunker 0.99 (0.26).
+A small roof and a bunker are told apart. Screenshots: `reports\shots-cover_spots*`, `shots-cover_bunker`.
+
+### MCM page look (2026-12-24, live link, scripted screenshots)
+
+Seen in English and Russian (**verified**): all options, the three 1.10.0 sliders and hints show, no clipped or broken text.
+Open: in the Russian game the section headers show in English. `game.translate_string` returns English for
+`ui_mcm_menu_psy_stress_title_*` there while other strings of the same `rus` file come back Russian; the file defines
+them in Russian and no enabled mod defines them again. Cause (Expand, 2026-12-24): the MCM option "Force English MCM names" is on; not a mod bug. English header typo "Addtional options" fixed in 1.10.0.
+Screenshots: `reports\shots-mcm_en` (Russian, despite the name), `shots-mcm_eng` (English).

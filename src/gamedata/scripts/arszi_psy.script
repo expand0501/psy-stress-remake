@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 1.9.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 1.10.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -103,8 +103,14 @@ local function read_tune()
 	tune.psi_storm = stress_mcm.get_config("psi_storm_damage") / 100          --psy hits without a slider of their own (psi-storms, emissions), overhauled protection only
 	tune.stress_floor = stress_mcm.get_config("stress_floor") / 100           --stress stops draining at this psy health, 0 = never
 	tune.wound_floor = stress_mcm.get_config("wound_floor") / 100             --wounds stop draining at this psy health, 0 = never
+	tune.emission_drain = stress_mcm.get_config("emission_drain") / 100       --psy health a whole emission drains, 0 = off
+	tune.storm_drain = stress_mcm.get_config("psi_storm_drain") / 100         --the same for a psi-storm
+	tune.cover_block = stress_mcm.get_config("cover_blocking") / 100          --share of that drain a fully closed shelter blocks
 end
 read_tune()
+
+--Dynamic Emission Cover (base G.A.M.M.A.) keeps its ray scan in two locals of its update function; slots found once
+local dec_cover = { looked = false }
 
 
 --PSY-STATE CONTROLS------------------------------------------------------------
@@ -1347,23 +1353,87 @@ function get_psy_health_regeneration(asleep, skipped_rest)
 	local psy_stress = (stress_multiplier > 0) and (c_psy_stress_drain_per_second * stress_multiplier)
 	  or (c_psy_recovery_base_per_second * stress_multiplier * psy_regen_ratio)
 	local psy_wound_stress = awake and get_psy_wound_stress() or 0
-	
+	local event_drain = awake and get_event_drain() or 0
+	if event_drain > 0 then
+		--calm places don't cancel the emission / psi-storm drain; psy drugs and artefacts still restore
+		if psy_stress < 0 then psy_stress = 0 end
+		if bonus_psy_heal_booster == 0 then psy_regen = 0 end
+		bonus_psy_heal_campfire = 0
+	end
+
 	if awake then
 		--floors: stress and wounds each stop draining at their own psy health; hits still go below
 		local psy_health = get_psy_health()
-		if psy_stress > 0 and psy_health <= tune.stress_floor then psy_stress = 0 end
+		if psy_health <= tune.stress_floor then
+			if psy_stress > 0 then psy_stress = 0 end
+			event_drain = 0
+		end
 		if psy_health <= tune.wound_floor then psy_wound_stress = 0 end
 	else
 		psy_regen, psy_stress = psy_regen * tune.sleep, psy_stress * tune.sleep
 	end
 	
 	local change_calc = psy_regen + bonus_psy_heal_booster + bonus_psy_heal_artefacts + bonus_psy_heal_campfire -
-	  psy_stress - psy_wound_stress
-	
-	if PSY_DEBUG then printdbg_psy(false, "awake %s boost %f arts boost %f cfire %f regen %f stress %f wound %f total %f",
-	  tostring(awake), bonus_psy_heal_booster, bonus_psy_heal_artefacts, bonus_psy_heal_campfire, psy_regen, psy_stress, psy_wound_stress, change_calc) end
-	
+	  psy_stress - psy_wound_stress - event_drain
+
+	if PSY_DEBUG then printdbg_psy(false, "awake %s boost %f arts boost %f cfire %f regen %f stress %f wound %f event %f total %f",
+	  tostring(awake), bonus_psy_heal_booster, bonus_psy_heal_artefacts, bonus_psy_heal_campfire, psy_regen, psy_stress, psy_wound_stress, event_drain, change_calc) end
+
 	return change_calc
+end
+
+
+--Cover score 0..1 from Dynamic Emission Cover's rays (it scans during every emission and psi-storm);
+--0 (full drain) without the mod or when its data can't be read
+function get_cover_score()
+	local dec = dynamic_emission_cover_mcm
+	local update = dec and dec.actor_on_update
+	if not update then return 0 end
+	if not dec_cover.looked then
+		dec_cover.looked = true
+		for i = 1, 60 do
+			local name = debug.getupvalue(update, i)
+			if not name then break end
+			if name == "ray_table" then dec_cover.rays = i
+			elseif name == "points_table" then dec_cover.points = i end
+		end
+		if not (dec_cover.rays and dec_cover.points) then
+			printf("[Psy Stress Remake] Dynamic Emission Cover ray data not found: cover does not reduce the emission drain")
+		end
+	end
+	if not (dec_cover.rays and dec_cover.points) then return 0 end
+
+	local _, rays = debug.getupvalue(update, dec_cover.rays)
+	local _, points = debug.getupvalue(update, dec_cover.points)
+	if type(rays) ~= "table" or type(points) ~= "table" or #rays == 0 then return 0 end
+	local total = 0
+	for _, value in pairs(points) do total = total + value end
+	return clamp(total / #rays, 0, 1)
+end
+
+
+--Flat emission / psi-storm drain per in-game second: the slider's share of psy health spread over the whole event
+function get_event_drain()
+	if not psy_env_state.surge then return 0 end
+	local storm = GetEvent("psi_storm", "state")
+	local share = storm and tune.storm_drain or tune.emission_drain
+	if share <= 0 then return 0 end
+
+	--event lengths in real seconds, from the managers (the numbers: base G.A.M.M.A.)
+	local length
+	if storm then
+		local manager = psi_storm_manager and psi_storm_manager.PsiStormManager
+		length = manager and manager.psi_storm_duration or 103
+	else
+		local manager = surge_manager and surge_manager.SurgeManager
+		length = manager and manager.surge_time or 216
+	end
+
+	if tune.cover_block > 0 then share = share * (1 - get_cover_score() * tune.cover_block) end
+	--as for psy emitters
+	if telepatic_protection_overhaul then share = share * math.max(1 - 2 * get_telepatic_protection_total(), 0) end
+
+	return share / (length * level.get_time_factor())
 end
 
 

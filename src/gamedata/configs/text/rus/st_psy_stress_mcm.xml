@@ -5,7 +5,7 @@
 	</string>
 	
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 1.9.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
+		<text>Psy Stress Remake 1.10.0 - автор: Expand. Основано на Psy Stress 1.06.04 от livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -138,6 +138,33 @@
 		<text>\n
 		Постоянная потеря пси-здоровья от ранений не может опустить его ниже этого значения. Стресс, попадания и пси-атаки по-прежнему могут.\n
 		0% = выключено.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_emission_drain">
+		<text>Истощение при выбросе (X% пси-здоровья за выброс)</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_emission_drain_desc">
+		<text>\n
+		Постоянная потеря пси-здоровья во время выброса на поверхности, в укрытии или без него. Значение - сколько отнимает весь выброс без укрытия и пси-защиты. Лагеря и костры её не отменяют; пси-препараты и артефакты по-прежнему восстанавливают. Останавливается на уровне "Стресс не опускает пси-здоровье ниже". 0 = выключено.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psi_storm_drain">
+		<text>Истощение при пси-шторме (X% пси-здоровья за шторм)</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_psi_storm_drain_desc">
+		<text>\n
+		То же самое для пси-шторма, дополнительно к урону от его ударов. 0 = выключено.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_cover_blocking">
+		<text>Укрытие снижает истощение от выброса и пси-шторма (до X%)</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_cover_blocking_desc">
+		<text>\n
+		Насколько укрытие снижает значения двух ползунков выше: истощение при выбросе и при пси-шторме. Другое истощение оно не меняет. Полностью закрытое укрытие блокирует эту долю, частичное - меньше. Используется измерение укрытия из Dynamic Emission Cover; без него в любом месте истощение полное. 0 = укрытие не важно.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_psi_storm_damage">
