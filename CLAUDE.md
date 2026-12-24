@@ -80,8 +80,8 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
-- 1.11.0 is not tested in game: MCM pages in both languages, settings kept after the update, the three presets in play. Offline tests: `tests/unit/`,
-  workspace `tools/lua-test/mcm_balance_test.lua`.
+- 1.11.0 is only partly tested in game (`basics`, `hits`, `drain_emission` pass; `docs/history.md`, "1.11.0 autotest"). Not tested: MCM pages in both
+  languages, settings kept after the update, the three presets in play.  Offline tests: `tests/unit/`, workspace `tools/lua-test/mcm_balance_test.lua`.
 - Design question from the 1.0.1 tests (ask Expand): psy anomalies scale with difficulty twice (base GAMMA balancer). Details:
   `docs/history.md`, "Open items and test log", item "Found".
 - 1.8.0 (never released alone) and 1.9.0 are not tested in game; offline tests pass (`tests/unit/`). To test: a real emitter (Yantar or

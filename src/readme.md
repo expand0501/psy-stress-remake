@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 1.11.0**
+**Psy Stress Remake by Expand 2.0.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -120,3 +120,4 @@ After loading a save, the log (F:\Anomaly\appdata\logs) should contain:
 "hit stress forwarded from GAMMA damage balancer to Psy Stress".
 - 1.11.0: one balance preset. Easy / Normal / Hard replaces the psy damage and psy regeneration presets, and "Custom balance" shows 27 sliders when you want your own numbers. Normal plays exactly like the old defaults (Harsh / Steady). Easy: slower drain, stress alone stops at 15% psy health, any friendly camp restores psy health even without a fire. Hard: close to the old Brutal / Shaken, with stronger psi-storms, more nightmares and slower stamina. New checkbox "Emissions and psi-storms drain psy health" (off by default) replaces setting those two sliders above 0. Visual, sound, phantom and NPC settings moved to their own page, "Effects and sound". Sixteen rarely used sliders (distances, hunger, thirst, anomalies, hideout TV and similar) are gone and keep their default values.
   - After the update your switches and effect settings are kept. Your old balance sliders and presets stop counting: pick Easy, Normal or Hard, or turn on "Custom balance" to use your old slider values again. If you used the emission or psi-storm drain, turn on its new checkbox.
+- 2.0.0: the balance overhaul of 1.10.0 and 1.11.0 as a major version. No gameplay changes since 1.11.0; if you update from 1.9.0 or older, read those two entries.

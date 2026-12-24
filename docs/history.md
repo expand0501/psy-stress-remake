@@ -292,3 +292,14 @@ Open: in the Russian game the section headers show in English. `game.translate_s
 `ui_mcm_menu_psy_stress_title_*` there while other strings of the same `rus` file come back Russian; the file defines
 them in Russian and no enabled mod defines them again. Cause (Expand, 2026-12-24): the MCM option "Force English MCM names" is on; not a mod bug. English header typo "Addtional options" fixed in 1.10.0.
 Screenshots: `reports\shots-mcm_en` (Russian, despite the name), `shots-mcm_eng` (English).
+
+## 1.11.0 autotest (2026-12-24, live link)
+
+Profile `Claude Test`, save `claude_test`, Quark, `-Isolated`.
+- Run `20261224-135242` (13 other launch-1 scenarios plus `hits`): 13 PASS, `hits` FAIL (`psy_hit_flat`). The suite run was cut short after it.
+- Run `20261224-140342` (`basics,hits,drain_emission`): PASS 2 (18 and 11 checks), FAIL 1 (`hits`, same check).
+- `psy_hit_flat`: **test bug** (verified by numbers): dropped 0.3028 = (0.6 - protection 0.134) x difficulty 0.65; the runner expects
+  0.6 x 0.65 - protection or no factor, which agree only at protection 0. The formula is the same as in v1.9.0.
+- Both runs warned that mod files changed during the run.
+- Not run: psi-storm drain, effects, sounds, habits, NPC lines, death scenes. Not covered by the suite: MCM pages, Easy / Hard.
+- Runner's `psy_hit_flat` fixed (difficulty after protection); run `20261224-141704` (`hits`): PASS 1 (12 checks), FAIL 0.
