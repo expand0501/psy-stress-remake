@@ -44,8 +44,10 @@ No version labels next to features ("Fake sounds (1.2.0)", "new in ..."): bumps 
   Smokes & alcohol go to a separate mod (see ROADMAP.md).
 - Items with a psy booster (Psy-Block etc.) still restore psy health.
 - ARX and EFP variants dropped; no installer.
-- One preset (Expand, 2026-12-24, 1.11.0): Easy / Normal / Hard + "Custom balance" (27 sliders). Numbers, fixed values and what they mean in
-  play: `docs/notes.md`. Normal = the defaults of 1.10.0. Presets never move switches, effects or sound.
+- One preset (Expand, 2026-12-24, 1.11.0): Easy / Moderate / Normal / Tough / Hard (the two midpoints: 2.1.0, 2026-12-26) + "Custom balance" (27 sliders). Numbers, fixed values and what they mean in
+  play: `docs/notes.md`. Balance presets never move switches, effects or sound.
+- Effects preset (Expand, 2026-12-26, 2.1.0): Weak / Normal / Strong fills the ten strength sliders of the effects page, not the start thresholds.
+  Blur comes only as short pulses. `docs/notes.md`, "Effects preset and blur pulses".
 - Psy anomaly hits (draftsman is an anomaly zone) go through GAMMA's Actor Damage Balancer `shit_booster` (exact base
   GAMMA damage), scaled by the slider in `arszi_psy.apply_gamma_anomaly_psy_hit`; without the balancer, Psy Stress's
   own formula x slider. DAO (`zone_mine_radar`) / Arrival (`zone_mine_cdf`) use one handler installed in
@@ -81,7 +83,7 @@ After loading a save the log should contain:
 
 ## Open items
 - 1.11.0 is only partly tested in game (`basics`, `hits`, `drain_emission` pass; `docs/history.md`, "1.11.0 autotest"). Not tested: MCM pages in both
-  languages, settings kept after the update, the three presets in play.  Offline tests: `tests/unit/`, workspace `tools/lua-test/mcm_balance_test.lua`.
+  languages, settings kept after the update, the five presets in play.  Offline tests: `tests/unit/`, workspace `tools/lua-test/mcm_balance_test.lua`.
 - Design question from the 1.0.1 tests (ask Expand): psy anomalies scale with difficulty twice (base GAMMA balancer). Details:
   `docs/history.md`, "Open items and test log", item "Found".
 - 1.8.0 (never released alone) and 1.9.0 are not tested in game; offline tests pass (`tests/unit/`). To test: a real emitter (Yantar or
@@ -92,5 +94,5 @@ After loading a save the log should contain:
 - 1.10.0: emission and psi-storm drain passed in game (runs `20261223-230300`, `-232144`; `docs/history.md`, "1.10.0 autotest"). Cover measured in game: part roof 0.5-0.67, house or bunker about 1.0. MCM page seen in both languages (English section headers in the Russian game come from the MCM option "Force English MCM names").
 
 ## More detail (read only the section the task needs)
-- `docs/notes.md`: "Balance preset", "Settings moved in 1.11.0"
+- `docs/notes.md`: "Balance preset", "Effects preset and blur pulses", "Settings moved in 1.11.0"
 - `docs/history.md` (versions, build progress, test runs, regression plans): "Open items and test log (until 1.7.2)"; "1.7.1 regression plan"; "1.7.2 regression plan"; "1.9.0 balance"

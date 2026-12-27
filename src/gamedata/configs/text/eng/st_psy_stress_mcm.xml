@@ -6,7 +6,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_author_info">
-		<text>Psy Stress Remake 2.0.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
+		<text>Psy Stress Remake 2.1.0 - made by Expand. Based on Psy Stress 1.06.04 by livvan.</text>
 	</string>
 	
 	<string id="ui_mcm_menu_psy_stress_title_gameplay">
@@ -282,24 +282,21 @@
 		<text>First stage of stress (X% of psy health)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_stage_1_desc">
-		<text>\n
-		Below this psy health % the screen gets blurry (strength: 'Screen blur strength').</text>
+		<text>\n Below this psy health % the first effects start: short blur pulses, trembling hands, uneven breathing, fake sounds, slower stamina recovery and a small nightmare chance.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_stage_2">
 		<text>Second stage of stress (X% of psy health)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_stage_2_desc">
-		<text>\n
-		Below this psy health % sounds get muffled, stronger the lower your psy health. Only works when 'Compatibility with voice/sound mods' is off; the blur stays the same. Must be lower than the first stage.</text>
+		<text>\n Below this psy health % the effects get stronger: more blur pulses and fake sounds, stronger trembling, slower stamina, a much higher nightmare chance. With 'Compatibility with voice/sound mods' off, double vision starts here too. Must be lower than the first stage.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_blur_strength">
 		<text>Screen blur strength (%)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_blur_strength_desc">
-		<text>\n
-		How strong the screen blur is at the first and second stage of stress. 100% = original blur, 0% = no blur.</text>
+		<text>\n How strong the short blur pulses are. They get longer, stronger and more frequent as psy health falls. 100% = full strength at severe stress, 0% = no blur.</text>
 	</string>
 	
 	<string id="ui_mcm_psy_stress_double_vision_strength">
@@ -384,8 +381,7 @@
 		<text>Severe stress (X% of psy health)</text>
 	</string>
 	<string id="ui_mcm_psy_stress_severe_threshold_desc">
-		<text>\n
-		Below this psy health % the stress effects are at their strongest (nightmares most likely, the camera shakes). Should be lower than the second stage of stress.</text>
+		<text>\n Below this psy health % the effects are at their strongest: nightmares are most likely, blur pulses most frequent and the camera shakes. Should be lower than the second stage of stress.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_nightmares_enabled">
@@ -698,7 +694,7 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_balance_desc">
-		<text>\n How hard psy stress is on you.\n Easy: slower drain, stress alone cannot kill, and any friendly camp calms you.\n Normal: the intended experience.\n Hard: faster drain, stronger psy attacks and slower recovery; plan your rest, camps and medicine.</text>
+		<text>\n How hard psy stress is on you.\n Easy: slower drain, stress alone cannot kill, and any friendly camp calms you.\n Moderate: halfway between Easy and Normal.\n Normal: the intended experience.\n Tough: halfway between Normal and Hard.\n Hard: faster drain, stronger psy attacks and slower recovery; plan your rest, camps and medicine.</text>
 	</string>
 
 	<string id="ui_mcm_psy_stress_custom_balance">
@@ -713,8 +709,16 @@
 		<text>Easy</text>
 	</string>
 
+	<string id="ui_mcm_lst_psy_stress_moderate">
+		<text>Moderate</text>
+	</string>
+
 	<string id="ui_mcm_lst_psy_stress_normal">
 		<text>Normal</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_tough">
+		<text>Tough</text>
 	</string>
 
 	<string id="ui_mcm_lst_psy_stress_hard">
@@ -726,7 +730,27 @@
 	</string>
 
 	<string id="ui_mcm_psy_stress_event_drain_enabled_desc">
-		<text>\n On: while you are on the surface, a whole emission or psi-storm takes 20 / 40 / 60% psy health (Easy / Normal / Hard), on top of its strikes. Good cover blocks up to 75% of it, psy protection lowers it.\n Off (default): only strikes and normal stress.</text>
+		<text>\n On: while you are on the surface, a whole emission or psi-storm takes 20 / 30 / 40 / 50 / 60% psy health (from Easy to Hard), on top of its strikes. Good cover blocks up to 75% of it, psy protection lowers it.\n Off (default): only strikes and normal stress.</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_effects_preset">
+		<text>Effects preset</text>
+	</string>
+
+	<string id="ui_mcm_psy_stress_effects_preset_desc">
+		<text>\n How strong the visual and sound effects are, and how many phantoms can be around you. Sets the sliders below, which you can still change one by one; the list then keeps showing the last preset you picked.\n Switches, start thresholds and NPC remarks do not change.</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_effects_weak">
+		<text>Weak</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_effects_normal">
+		<text>Normal</text>
+	</string>
+
+	<string id="ui_mcm_lst_psy_stress_effects_strong">
+		<text>Strong</text>
 	</string>
 
 </string_table>

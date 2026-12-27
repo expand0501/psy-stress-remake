@@ -5,9 +5,14 @@ For Expand, in game:
 2. Pick Hard, tick "Custom balance": 27 sliders appear at once with the Hard values; untick hides them. Apply, reopen: values stayed.
    Then Reset, Default and Discard.
 3. Easy, friendly camp without a fire: psy health rises. Normal: it falls slowly.
+   2.1.0: the list shows five presets, Easy to Hard, in both languages; Moderate and Tough fill the sliders.
+   2.1.0, effects page: "Effects preset" fills the ten sliders; a slider can still be moved; texts in both languages.
+   2.1.0, blur: no constant blur; a short pulse on entering 60 / 40 / 25 % psy health, then one now and then; none in sleep; strength 0 = none.
 4. "Emissions and psi-storms drain psy health" on: an emission in the open takes far more than one in a house.
 
-Autotest: `tools\autotest\run.ps1 -Suite psy` (the runner reads the 1.11.0 settings since 2026-12-24, not run yet).
+Autotest of 2.1.0 (one launch, about 8 min, profile `Claude Test`, save `claude_test`, not run yet):
+`tools\autotest\run.ps1 -Suite psy -Isolated -Scenarios basics,logic,live,regen_zero,fx_basics,shake_stages,perf,presets_210,blur_pulses`
+(new: `presets_210`, `blur_pulses`; what they prove: `tools\autotest\suites\psy.md`).
 
 ## 1.10.0 (emission / psi-storm drain)
 

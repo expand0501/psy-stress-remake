@@ -14,13 +14,13 @@ The Zone wears on your mind. Psy health slowly drains from stress, and you have 
   and from hunger, thirst and lack of sleep.
 - Stress falls in emission cover, in friendly camps and at lit campfires. Psy health recovers while calm, during
   sleep, with psy boosters (Psy-Block etc.), psy-protecting artefacts, and fully with anabiotic.
-- Low psy health brings blur, double vision (optional), voices and phantoms; at zero you die or become zombified.
+- Low psy health brings short blur pulses, double vision (optional), voices and phantoms; at zero you die or become zombified.
 - Psy emitter zones (Yantar, X16, Radar, Pripyat, CNPP) are dangerous without psy protection; the preset sets their damage.
 - Phantoms: realistic mutants (with "Phantoms at low psy health" + "Maybelline's Restore XCV phantoms", both in
   G.A.M.M.A.) or classic phantoms.
 - Campfires in MCM: either reduce stress or regenerate psy health, both configurable. D.O.G.M.A.'s campfire psy
   healing is turned off so it doesn't interfere (its body and limb healing still work).
-- One balance preset in MCM: Easy, Normal or Hard. "Custom balance" shows the sliders for your own numbers.
+- One balance preset in MCM with five levels: Easy, Moderate, Normal, Tough, Hard. "Custom balance" shows the sliders for your own numbers.
 - Optional: emissions and psi-storms drain psy health, less in good cover.
 - Stress effects: nightmares that cut sleep short, fake sounds behind you, slower stamina
   recovery and uneven breathing, shaking hands and camera shake, reading counts as rest, coping habits (guitar,

@@ -1,4 +1,4 @@
-**Psy Stress Remake by Expand 2.0.0**
+**Psy Stress Remake by Expand 2.1.0**
 
 Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zone 1.06.04 by livvan
 (https://www.moddb.com/mods/stalker-anomaly/addons/psy-stress). Single version for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.
@@ -8,7 +8,7 @@ Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zon
 - Stress increases: combat, being hit, being wounded, near active anomalies and anomaly zones, surges and psi storms, underground, at night, hunger, thirst, lack of sleep.
 - Stress decreases: emission cover, non-hostile camps, lit campfires.
 - Psy-health recovery: natural regeneration while calm, sleep, items with a psy booster (Psy-Block and similar), psy-protecting artefacts, anabiotic (full restore).
-- Psy damage from psy fields, psy emitters and controllers, low-psy effects (blur, double vision, voices, phantoms), death or zombification at zero psy health.
+- Psy damage from psy fields, psy emitters and controllers, low-psy effects (short blur pulses, double vision, voices, phantoms), death or zombification at zero psy health.
 - Everything configurable in MCM (Psy Stress Remake tab).
 
 **Campfires**
@@ -26,24 +26,24 @@ Psy Stress remake for G.A.M.M.A. by Expand, based on Psy Stress / Stressfull Zon
 **Balance**
 MCM > Psy Stress Remake > Settings and balance. One preset sets all balance values:
 
-| | Easy | Normal (default) | Hard |
-|---|---|---|---|
-| Psy drain outside by day, per game hour | 11% | 17% | 22% |
-| Stress alone stops at | 15% psy health | never | never |
-| Drain from wounds stops at | 35% | 25% | 15% |
-| Friendly camp without a fire | restores | slower drain | slower drain |
-| Controller / psy anomaly / psy emitter damage | 40 / 20 / 40% | 50 / 35 / 50% | 75 / 45 / 75% |
-| Strongest psi-storm strike | 8% | 12% | 18% |
-| 8 hours of calm sleep | 65% | 52% | 36% |
+| | Easy | Moderate | Normal (default) | Tough | Hard |
+|---|---|---|---|---|---|
+| Psy drain outside by day, per game hour | 9% | 12% | 15% | 17% | 18% |
+| Stress alone stops at | 15% psy health | 8% | never | never | never |
+| Drain from wounds stops at | 35% | 30% | 25% | 20% | 15% |
+| Friendly camp without a fire | restores | almost stops the drain | slower drain | slower drain | slower drain |
+| Controller / psy anomaly / psy emitter damage | 40 / 20 / 40% | 45 / 28 / 45% | 50 / 35 / 50% | 63 / 40 / 63% | 75 / 45 / 75% |
+| Strongest psi-storm strike | 8% | 10% | 12% | 16% | 18% |
+| 8 hours of calm sleep | 65% | 59% | 52% | 44% | 36% |
 
-- Normal = the old Harsh and Steady presets. At night the drain outside is twice as high; in camps and at fires nights are as calm as days.
+- At night the drain outside is 75% higher; in camps and at fires nights are as calm as days.
 - Custom balance (off by default) shows the sliders and lets them decide instead of the preset: psy loss, psy recovery, surroundings, nightmares and stamina. Picking a preset sets them all; sliders saved earlier keep their values until you do.
-- Emissions and psi-storms drain psy health (off by default): a whole emission or storm takes 20 / 40 / 60% on the surface, in cover or not. Camps and campfires don't cancel it; psy drugs and artefacts still restore; psy protection reduces it (with the overhauled calculation on); it stops where stress stops. The better the shelter, the less you take, up to 75% (measured by Dynamic Emission Cover, G.A.M.M.A.). Without that mod cover does not matter.
+- Emissions and psi-storms drain psy health (off by default): a whole emission or storm takes 20 / 30 / 40 / 50 / 60% (from Easy to Hard) on the surface, in cover or not. Camps and campfires don't cancel it; psy drugs and artefacts still restore; psy protection reduces it (with the overhauled calculation on); it stops where stress stops. The better the shelter, the less you take, up to 75% (measured by Dynamic Emission Cover, G.A.M.M.A.). Without that mod cover does not matter.
 - Psy artefacts restore slowly: on Normal a medium one about cancels daytime stress. Psy-Block fills psy health in about 4 minutes. Anabiotic always restores it fully. Artefacts with negative psy protection don't drain psy health (as in G.A.M.M.A. Psy rework); they only weaken your protection.
 - The damage values for emitters and psi-storms work with "Overhauled calculation for psy-protection" on (default).
 
 **Stress effects**
-Switches are in MCM > Psy Stress Remake > Settings and balance, sounds and visuals in Effects and sound. Percentages below are for the Normal preset.
+Switches are in MCM > Psy Stress Remake > Settings and balance, sounds and visuals in Effects and sound, where one preset (Weak / Normal / Strong) sets their strength. Percentages below are for the Normal preset.
 - Nightmares: sleeping while stressed can end in a nightmare. Chance per sleep: 20% at the first stress stage, 50% at the second, 80% below "Severe stress" (default 25% psy health); none when calm. A nightmare ends the sleep after 40-90% of the chosen hours (sleeps under 3 hours and sleeps G.A.M.M.A. already ended early are not cut), the sleep restores 75% of its normal psy recovery, and you wake with a camera jolt, a flash and a heartbeat. Options: chance, early wake-up, forced sleep, recovery %, "Nightmares hurt" (no recovery, -5% psy health), wake-up effect.
 - Works with the sleep dialog of G.A.M.M.A. Sleep Balance and Sleep Animation (wraps get_immersive_sleep_hours). With another sleep mod a nightmare halves the psy recovery instead of waking you early.
 - Fake sounds: under stress you hear things that aren't there, from behind you: footsteps coming closer, rustling in the bushes, eerie noises, distant shots, mutant howls (underground: banging and noises of the deep). About one every 5 minutes at the first stress stage, every 2-3 minutes at the second, more often at severe stress, at least 45 s apart. NPCs and mutants don't hear them. Paused in combat, menus and dialogs, during emissions and psi-storms, while sleeping, and (option) in friendly camps. Options: frequency, volume, mutant sounds, camps. Uses vanilla sound files only.
@@ -55,7 +55,7 @@ Switches are in MCM > Psy Stress Remake > Settings and balance, sounds and visua
 
 **Changes from the original**
 - G.A.M.M.A. hit fix: GAMMA's Actor Damage Balancer cancels engine hits on the player, so being shot or bitten never caused psy stress. psy_stress_gamma_hit_patch.script forwards the real damage to Psy Stress.
-- One balance preset in MCM: Easy, Normal, Hard, or your own numbers.
+- One balance preset in MCM with five levels from Easy to Hard, or your own numbers.
 - Radiation fields cause no hit stress: inside one you take about 10 small hits per second, which used to count as being wounded. Option "Radiation hits cause stress" (off by default) brings the original behavior back.
 - Controllers, psi-storms and psy emitters deal psy damage x the G.A.M.M.A. difficulty multiplier (0.65 on the easiest to 1.2 on the hardest), like all other damage; before, it depended on which script happened to run first. Option "Psy attacks follow the difficulty" (on by default). Psy anomalies already used it.
 - Psy emitter zones (Yantar, X16, Radar, Pripyat, CNPP): damage = the zone's power x "Psy emitter damage" (default 50%), lowered by psy protection. Works with "Overhauled calculation for psy-protection" on (default); with it off, emitters deal full damage. Bring a psy helmet or psy protection.
@@ -121,3 +121,5 @@ After loading a save, the log (F:\Anomaly\appdata\logs) should contain:
 - 1.11.0: one balance preset. Easy / Normal / Hard replaces the psy damage and psy regeneration presets, and "Custom balance" shows 27 sliders when you want your own numbers. Normal plays exactly like the old defaults (Harsh / Steady). Easy: slower drain, stress alone stops at 15% psy health, any friendly camp restores psy health even without a fire. Hard: close to the old Brutal / Shaken, with stronger psi-storms, more nightmares and slower stamina. New checkbox "Emissions and psi-storms drain psy health" (off by default) replaces setting those two sliders above 0. Visual, sound, phantom and NPC settings moved to their own page, "Effects and sound". Sixteen rarely used sliders (distances, hunger, thirst, anomalies, hideout TV and similar) are gone and keep their default values.
   - After the update your switches and effect settings are kept. Your old balance sliders and presets stop counting: pick Easy, Normal or Hard, or turn on "Custom balance" to use your old slider values again. If you used the emission or psi-storm drain, turn on its new checkbox.
 - 2.0.0: the balance overhaul of 1.10.0 and 1.11.0 as a major version. No gameplay changes since 1.11.0; if you update from 1.9.0 or older, read those two entries.
+- 2.1.0: two more balance presets, "Moderate" (halfway between Easy and Normal) and "Tough" (halfway between Normal and Hard). Psy health falls more slowly on every preset: stress and wounds drain 15% less, and night adds 75% to the drain instead of 100%. Normal is therefore milder than in 2.0.0. The screen no longer stays blurred: short blur pulses come now and then, longer and more often as psy health falls. New "Effects preset" (Weak / Normal / Strong) on the "Effects and sound" page sets the strength of all visual and sound effects and the number of phantoms. Clearer hints for the stress stages. The "artefact recovery" slider moves in steps of 0.5.
+  - After the update your effect settings are kept until you pick an effects preset. With "Custom balance" on, your sliders keep their saved values.

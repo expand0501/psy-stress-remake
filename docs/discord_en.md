@@ -3,7 +3,7 @@ The Zone wears on your mind. Psy health slowly drains from stress, and you have 
 ## Features
 - Stress grows in combat, from wounds, near anomalies, in surges and psi storms, underground, at night, from hunger, thirst and lack of sleep. It falls in emission cover, friendly camps and by lit campfires. Every factor is MCM configurable.
 - Psy damage and regeneration presets, MCM configurable. Controller, psi-storm and psy emitter attacks follow the GAMMA difficulty.
-- Low psy health brings blur, voices and phantoms (real mutants or classic); at zero you die or turn into a zombie.
+- Low psy health brings short blur pulses, voices and phantoms (real mutants or classic); at zero you die or turn into a zombie.
 - Stress effects, each MCM configurable:
   - nightmares that cut your sleep short
   - fake sounds behind you (steps, rustling, shots, mutants)

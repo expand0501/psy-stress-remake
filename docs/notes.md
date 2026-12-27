@@ -9,9 +9,9 @@ to Brutal / Shaken.
 
 | Value (MCM id) | Easy | Normal | Hard |
 |---|---|---|---|
-| Psy drain (`drain`) | 65 | 104 | 130 |
+| Psy drain (`drain`) | 55 | 88 | 110 |
 | Stress stops draining at, % (`stress_floor`) | 15 | 0 | 0 |
-| Wound drain (`wounded_stress`) | 70 | 112 | 140 |
+| Wound drain (`wounded_stress`) | 60 | 95 | 119 |
 | Wounds stop draining at, % (`wound_floor`) | 35 | 25 | 15 |
 | Stress from hits (`hit_stress`) | 14 | 22.4 | 28 |
 | Controller damage, % (`controller_damage_multiplier`) | 40 | 50 | 75 |
@@ -28,14 +28,41 @@ to Brutal / Shaken.
 | Guitar / cat, % (`coping_guitar`, `coping_cat`) | 10 / 7 | 8 / 5 | 5 / 3 |
 
 The drains count only with the switch `event_drain_enabled` (off by default, never moved by a preset).
-The same in every preset, slider kept: sleep 100, psy drugs 25, campfire regeneration 5, campfire calming 75, night 100, underground 33,
+The same in every preset, slider kept: sleep 100, psy drugs 25, campfire regeneration 5, campfire calming 75, night 75, underground 33,
 combat 66, cover blocks 75. Campfire regeneration does not follow the regeneration: at 3.5 a fire outside a camp restored nothing on Hard.
 
 **Fixed** (`fixed` in `stress_mcm.script`): camp 35 m, campfire 15 m, anomaly zone 30 m, controller 50 m, emission cover 125, emission
 stress 66, anomaly zone 50, anomaly nearby 50, hunger / thirst / sleepiness 10 per level, night in camps 0, TV 50, campfire company 25,
 guitar / cat cooldown 1 h, zombification chance 50 %. The first-stage stamina penalty is 40 % of the second.
 
-What it means in play (mod's code run offline, not measured in game; % psy health per game hour = 10 real minutes):
+**2.1.0, two steps in between** (Expand asked, 2026-12-26): the midpoint of the neighbours, rounded to the slider step
+(`moderate` / `tough`; values not named are the same in every preset):
+- `drain`: 72 / 99
+- `stress_floor`: 8 / 0
+- `wounded_stress`: 77 / 107
+- `wound_floor`: 30 / 20
+- `hit_stress`: 18.2 / 25.2
+- `controller_damage_multiplier`: 45 / 63
+- `psy_anomaly_damage`: 28 / 40
+- `psy_emitter_damage`: 45 / 63
+- `psi_storm_damage`: 5 / 8
+- `emission_drain`: 30 / 50
+- `psi_storm_drain`: 30 / 50
+- `regen`: 29.3 / 22.1
+- `artefact_recovery`: 2.5 / 3
+- `coping_guitar`: 9 / 7
+- `coping_cat`: 6 / 4
+- `safe_camp_stress_reduction`: 88 / 50
+- `nightmare_chance`: 80 / 110
+- `nightmare_recovery`: 85 / 60
+- `stamina_penalty_stage_2`: 20 / 35
+Artefact recovery got a 0.5 slider step: at 3 an artefact on Moderate would give more than on Easy, at 2 less than on Normal.
+
+**2.1.0, softer drain** (Expand, 2026-12-26: "a little too hard"): drain and wound drain x0.85, night 100 -> 75, on every preset. Real minutes
+from full psy health to 60 / 50 / 40 / 30 / 25 % / death, without rest: Normal by day 27/34/41/48/51/67, Normal at night with 60 % health
+12/14/17/20/22/31, Hard the same 9/12/14/16/17/24.
+
+What it means in play **before 2.1.0** (drain 65 / 104 / 130, night 100; mod's code run offline, not measured in game; % psy health per game hour = 10 real minutes):
 
 | | Easy | Normal | Hard |
 |---|---|---|---|
@@ -50,6 +77,15 @@ What it means in play (mod's code run offline, not measured in game; % psy healt
 | Psi-storm strike next to the player, total | 8 | 12 | 18 |
 
 On Easy a camp stops restoring once hunger, thirst and sleepiness add up to three levels.
+
+## Effects preset and blur pulses (2.1.0, approved by Expand, 2026-12-26)
+
+- `effects_presets` in `stress_mcm.script`: Weak / Normal / Strong fill ten sliders (plain MCM preset; no "custom" checkbox, the sliders always
+  decide). Separate from the balance preset: balance already sets how soon effects come and how long they last. Camera shake moves the aim
+  and phantoms cost ammo: intended.
+- Start thresholds (60 / 50 / 40 / 30 / 25) belong to no preset: they also set the stamina penalty and nightmare chance. 40 and 50 match levels other
+  mods hard-code (Silent Protagonist voice lines below 0.4, New Player Experience "madness" below 0.5).
+- Blur: no constant blur (Expand dislikes it). Pulses in `psy_stress_effects.stress_blur_update`, pauses / hold / share **fixed** there.
 
 ## Settings moved in 1.11.0
 

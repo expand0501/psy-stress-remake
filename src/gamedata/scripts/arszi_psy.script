@@ -1,5 +1,5 @@
 --------------------------------------------------------------------------------
---Psy Stress Remake by Expand 2.0.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
+--Psy Stress Remake by Expand 2.1.0 - based on STRESSFULL ZONE v1.06.04 by livvan-
 
 --PPE SETTINGS------------------------------------------------------------------
 local sound_mods_compatibility = stress_mcm.get_config("sound_mods_compatibility") ~= false    --remove some sound effects for sound/voice mods compatibility
@@ -10,13 +10,7 @@ local function get_double_vision_strength()
 end
 local c_double_vision_strength = get_double_vision_strength()
 local psy_audio_shock_active = false
-local function get_blur_strength()
-	--screen blur strength at stress stages 1 and 2: 0 = no blur, 1 = full blur.ppe (factor 0..1)
-	return clamp(( stress_mcm.get_config("blur_strength") ) / 100, 0, 1)
-end
-local c_blur_strength = get_blur_strength()
 
-local c_id_ppe_blur = 5600
 local c_id_ppe_black_infinite = 5606
 local c_id_ppe_audio_shock = 5607
 local c_id_ppe_radiation = 5608
@@ -527,15 +521,6 @@ function mcm_reinitialization()
 		c_psy_stage_2 = ( stress_mcm.get_config("stage_2") ) / 100
 		c_psy_stage_phantoms = ( stress_mcm.get_config("stage_phantoms") ) / 100
 		c_psy_voices = ( stress_mcm.get_config("voices") ) / 100
-		local blur_strength = get_blur_strength()
-		if blur_strength ~= c_blur_strength then
-			c_blur_strength = blur_strength
-			--apply live when the blur is already on screen
-			local stage = psy_table and psy_table.current_stage
-			if db.actor and level.present() and (stage == c_stage_1 or stage == c_stage_2) then
-				add_psy_blur()
-			end
-		end
 		c_psy_stage_2 = clamp(c_psy_stage_2, 0, c_psy_stage_1 - 0.01)
 		PSY_DEBUG = DEV_DEBUG and stress_mcm.get_config("psy_debug")
 	end
@@ -558,8 +543,8 @@ function mcm_reinitialization()
 	  hunger_stress_increase, thirst_stress_increase, sleepness_stress_increase)
 	printdbg("  campfire regen     %f |",
 	  c_psy_health_cozy_campfire_regen)
-	printdbg("  stress effects     stage1 %.2f / stage2 %.2f / voices %.2f / blur %.2f |",
-	  c_psy_stage_1, c_psy_stage_2, c_psy_voices, c_blur_strength)
+	printdbg("  stress effects     stage1 %.2f / stage2 %.2f / voices %.2f |",
+	  c_psy_stage_1, c_psy_stage_2, c_psy_voices)
 	printdbg("  voices gain:       minimal %.2f / maximum %.2f |",
 	  c_sound_zombified_volume_min, c_sound_zombified_volume_max)
 	printdbg("  phantoms:          stage %.2f / max count %u |",
@@ -973,7 +958,6 @@ function manage_ppe_effects()
 			if PSY_DEBUG then printdbg_psy(true, "STAGE 1: health %.2f, previous stage %d", psy_health, psy_table.current_stage) end
 			
 			remove_all_psy_ppe_effects()
-			add_psy_blur()
 			psy_table.current_stage = c_stage_1
 		end
 	elseif (psy_health < c_psy_stage_2)  and psy_table.current_stage ~= c_stage_dead then
@@ -982,7 +966,6 @@ function manage_ppe_effects()
 			if PSY_DEBUG then printdbg_psy(true, "STAGE 0: health %.2f, previous stage %d", psy_health, psy_table.current_stage) end
 			
 			remove_all_psy_ppe_effects()
-			add_psy_blur()
 			psy_table.current_stage = c_stage_2
 		end
 		sync_psy_audio_shock(c_stage_2)
@@ -1272,17 +1255,7 @@ function manage_psy_bar()
 end
 
 
-function add_psy_blur()
-	--(re)adds the stress blur at the MCM strength; 0 = no blur
-	level.remove_pp_effector(c_id_ppe_blur)
-	if c_blur_strength <= 0 then return end
-	level.add_pp_effector("blur.ppe", c_id_ppe_blur, true)
-	level.set_pp_effector_factor(c_id_ppe_blur, c_blur_strength)
-end
-
-
 function remove_all_psy_ppe_effects()
-	level.remove_pp_effector(c_id_ppe_blur)
 	level.remove_pp_effector(c_id_ppe_black_infinite)
 	level.remove_pp_effector(c_id_ppe_audio_shock)
 	psy_audio_shock_active = false

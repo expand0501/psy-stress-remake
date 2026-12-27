@@ -1,13 +1,14 @@
 --------------------------------------------------------------------------------
--- Psy Stress Remake by Expand 2.0.0 - stress effects
+-- Psy Stress Remake by Expand 2.1.0 - stress effects
 --
--- Effects of psy stress on top of Psy Stress's own blur, voices and phantoms:
+-- Effects of psy stress on top of Psy Stress's own voices and phantoms:
 --   nightmares     sleeping under stress may end in a nightmare: the player wakes up early (sleep dialog of
 --                  G.A.M.M.A. Sleep Balance / Sleep Animation), recovers less psy health and wakes with a jolt
 --   reading rest   time skipped by reading (G.A.M.M.A. Books Pass Time) counts as rest, not as awake time
 --   fake sounds    under stress the player hears things that aren't there: steps, rustling, eerie noises,
 --                  distant shots, mutants; 3D sounds behind the player, never heard by NPCs or mutants
 --   stamina        stamina recovers slower under stress; uneven breathing at medium stamina
+--   blur           the screen blurs for a moment now and then, longer and more often at the deeper stages
 --   shaking        the hands tremble under stress (own additive HUD anim); below the severe threshold the
 --                  camera trembles too (own camera effector, moves the aim)
 --   coping         calm activities lower stress: a finished guitar song or petting the hideout cat restores psy health
@@ -23,7 +24,7 @@ local sformat, tostring, tonumber, type, select, unpack = string.format, tostrin
 
 -- settings read from stress_mcm.script (MCM value or its default)
 local CFG_KEYS = {
-	"severe_threshold", "nightmares_enabled", "nightmare_chance", "nightmare_wake_early",
+	"blur_strength", "severe_threshold", "nightmares_enabled", "nightmare_chance", "nightmare_wake_early",
 	"nightmare_forced_sleep", "nightmare_recovery", "nightmare_psy_loss", "nightmare_scare_effect",
 	"reading_rest", "fake_sounds_enabled", "fake_sounds_frequency", "fake_sounds_volume", "fake_sounds_mutants",
 	"fake_sounds_in_camps", "stamina_penalty_stage_1", "stamina_penalty_stage_2", "breathing_enabled",
@@ -45,7 +46,7 @@ local c_roll_valid_ms = 10000       -- a roll made in the sleep dialog belongs t
 local c_anim_roll_valid_ms = 180000 -- SleepAnimationImSleep: actor_on_sleep comes after the lying-down animation
 local c_scare_delay = 0.8           -- seconds after control comes back
 local c_wake_wait_ms = 60000        -- play anyway if the sleep flags stay longer than this
-local c_id_cam_scare = 5610         -- arszi_psy uses 5600-5609
+local c_id_cam_scare = 5610         -- arszi_psy uses 5601-5609
 local c_id_ppe_scare = 5611
 local c_ev_id = "psy_stress_effects"
 local c_ev_wake = "wake"
@@ -769,6 +770,55 @@ end
 
 
 --------------------------------------------------------------------------------
+-- Blur pulses
+--------------------------------------------------------------------------------
+-- The screen blurs for a moment, then stays clear until the next pulse. A deeper stage starts with a pulse, so that
+-- the player notices it. The engine fades by itself (CPostprocessAnimator::Process): two calls per pulse.
+local c_id_ppe_blur = 5600
+local c_blur_pause_ms = { { 60000, 90000 }, { 35000, 60000 }, { 20000, 35000 } }  -- stress level 1 / 2 / severe
+local c_blur_hold_ms = { 900, 1200, 1500 }   -- until the fade-out, which takes about as many seconds as the share
+local c_blur_share = { 0.6, 0.8, 1.0 }       -- of the "Screen blur strength" slider
+local c_blur_gap_ms = 20000                  -- at least this long between two pulses
+local c_blur_fade_in = 6                     -- speed: about half a second
+local blur_next_tick = 0
+local blur_on = false
+local blur_level = 0                         -- stress level at the last check
+local blur_next = 0                          -- time_global of the next pulse
+local blur_last = 0                          -- time_global of the last pulse
+
+local function blur_stop()
+	if not blur_on then return end
+	blur_on = false
+	level.remove_pp_effector(c_id_ppe_blur)  -- fades out
+end
+
+-- actor_on_update: real-time gate first, then once per second (and at the end of a pulse)
+function stress_blur_update()
+	local tg = time_global()
+	if tg < blur_next_tick then return end
+	blur_next_tick = tg + 1000
+	blur_stop()
+	local actor = db.actor
+	if not (cfg_loaded and actor and actor:alive()) then return end
+	local strength = clamp(cfg.blur_strength / 100, 0, 1)
+	local now = stress_level()
+	if strength <= 0 or actor:has_info("actor_is_sleeping") or actor:has_info("sleep_active") then now = 0 end
+	if now > blur_level then blur_next = blur_last + c_blur_gap_ms end
+	blur_level = now
+	if now == 0 or tg < blur_next then return end
+
+	level.add_pp_effector("blur.ppe", c_id_ppe_blur, true)
+	level.set_pp_effector_factor(c_id_ppe_blur, 0.01)  -- not 0: the engine drops an effector at 0
+	level.set_pp_effector_factor(c_id_ppe_blur, c_blur_share[now] * strength, c_blur_fade_in)
+	blur_on = true
+	blur_last = tg
+	blur_next = tg + random(c_blur_pause_ms[now][1], c_blur_pause_ms[now][2])
+	blur_next_tick = tg + c_blur_hold_ms[now]
+	dbg("blur pulse (stress level %d)", now)
+end
+
+
+--------------------------------------------------------------------------------
 -- Coping habits
 --------------------------------------------------------------------------------
 -- Rewards (psy health once, cooldown in game hours, saved): a guitar / harmonica song played to the end
@@ -990,6 +1040,10 @@ local function reset_state()
 	shake_hands = 0
 	shake_cam = 0
 	shake_next_tick = 0
+	blur_on = false
+	blur_level = 0
+	blur_next_tick = 0
+	blur_last = time_global()       -- no pulse right after a load
 	-- coping: arszi_psy resets its calming on load; cooldowns come from load_state; TV ids stay (objects rebind)
 	song_start = nil
 	song_input_locked = false
@@ -1025,6 +1079,7 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_update", fake_sounds_update)
 	RegisterScriptCallback("actor_on_update", stress_body_update)
 	RegisterScriptCallback("actor_on_update", stress_shake_update)
+	RegisterScriptCallback("actor_on_update", stress_blur_update)
 	RegisterScriptCallback("actor_on_update", coping_update)
 	RegisterScriptCallback("on_option_change", on_option_change)
 end
