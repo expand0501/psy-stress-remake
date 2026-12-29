@@ -303,3 +303,15 @@ Profile `Claude Test`, save `claude_test`, Quark, `-Isolated`.
 - Both runs warned that mod files changed during the run.
 - Not run: psi-storm drain, effects, sounds, habits, NPC lines, death scenes. Not covered by the suite: MCM pages, Easy / Hard.
 - Runner's `psy_hit_flat` fixed (difficulty after protection); run `20261224-141704` (`hits`): PASS 1 (12 checks), FAIL 0.
+
+## 2.1.0 autotest (2026-12-29, live link)
+
+Profile `Claude Test`, save `claude_test`, Quark, `-Isolated`, code of commit `d6d6289`. 9 scenarios, 184 checks: PASS 9, FAIL 0, UNCLEAR 0.
+- Run `20261229-120620`: `presets_210` 19, `blur_pulses` 17.
+- Run `20261229-121052`: `basics` 18, `logic` 60, `live` 6, `regen_zero` 11, `fx_basics` 21, `shake_stages` 25, `perf` 7 (blur update 2 us per call).
+- Lua errors of the mod: 0 (only `footstep_script` of Audio Expansion). The triage's "FATAL blocks" are the load line `[GHOST] Fatal Error patch`
+  (verified in the first run; one per load in both).
+- Blur on screen (`reports\shots-psy210_blur`): sharpness of one crop 3.3 before, 1.7 during a severe pulse, 1.9 about 0.5 s later.
+- Real minutes from 100 to 60 % psy health, unhurt by day: Easy 44, Moderate 33, Normal 27, Tough 24, Hard 22.
+- Not tested: how the blur feels in play, look of the MCM pages, a real emission or psi-storm, blur during sleep and after death
+  (offline test only), profile `G.A.M.M.A`.

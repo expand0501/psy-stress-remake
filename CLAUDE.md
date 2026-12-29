@@ -82,6 +82,7 @@ After loading a save the log should contain:
 `[psy_stress_dogma_patch] D.O.G.M.A. Campfire Healing psy heal turned off`.
 
 ## Open items
+- 2.1.0: autotest passed (`docs/history.md`, "2.1.0 autotest"). For Expand: feel of the blur pulses, how mild Normal is now, look of both MCM pages.
 - 1.11.0 is only partly tested in game (`basics`, `hits`, `drain_emission` pass; `docs/history.md`, "1.11.0 autotest"). Not tested: MCM pages in both
   languages, settings kept after the update, the five presets in play.  Offline tests: `tests/unit/`, workspace `tools/lua-test/mcm_balance_test.lua`.
 - Design question from the 1.0.1 tests (ask Expand): psy anomalies scale with difficulty twice (base GAMMA balancer). Details:

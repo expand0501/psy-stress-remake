@@ -10,7 +10,7 @@ For Expand, in game:
    2.1.0, blur: no constant blur; a short pulse on entering 60 / 40 / 25 % psy health, then one now and then; none in sleep; strength 0 = none.
 4. "Emissions and psi-storms drain psy health" on: an emission in the open takes far more than one in a house.
 
-Autotest of 2.1.0 (one launch, about 8 min, profile `Claude Test`, save `claude_test`, not run yet):
+Autotest of 2.1.0 (profile `Claude Test`, save `claude_test`; 2026-12-29: all 9 scenarios PASS, `docs\history.md`, "2.1.0 autotest"):
 `tools\autotest\run.ps1 -Suite psy -Isolated -Scenarios basics,logic,live,regen_zero,fx_basics,shake_stages,perf,presets_210,blur_pulses`
 (new: `presets_210`, `blur_pulses`; what they prove: `tools\autotest\suites\psy.md`).
 
